@@ -1,0 +1,43 @@
+name: XPlayer
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          token: ${{ secrets.XPLAYER_CHECKOUT_TOKEN || github.token }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - name: Install build and Python dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake libevent-dev libxml2-dev libcunit1-dev
+          python -m pip install -r script/requirements-xplayer.txt
+      - name: Build pinned BoringSSL
+        run: |
+          cmake -S third_party/xquic/third_party/boringssl \
+            -B third_party/xquic/third_party/boringssl/build \
+            -DBUILD_SHARED_LIBS=0 -DCMAKE_C_FLAGS=-fPIC -DCMAKE_CXX_FLAGS=-fPIC
+          cmake --build third_party/xquic/third_party/boringssl/build \
+            --target ssl crypto --parallel 4
+      - name: Build and test XPlayer
+        env:
+          XPLAYER_PYTHON: python
+        run: ./script/validate.sh test
+      - name: Retain test evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: xplayer-validation
+          path: build/artifacts/

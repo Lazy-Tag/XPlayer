@@ -1,0 +1,2 @@
+script/plan/patches/*.patch -whitespace
+script/plan/patches/**/*.patch -whitespace
