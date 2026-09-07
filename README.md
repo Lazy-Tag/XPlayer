@@ -9,15 +9,15 @@ allocation with a real HTTP/3 and multi-path QUIC transport stack built on
 XQUIC. This common pipeline supports controlled comparisons of short-video
 algorithms at both the application and transport layers.
 
-The Linux player downloads DASH video over the network, parses MPD manifests
-and fragmented MP4 data, and uses a timed playback consumer to track playback,
-buffer occupancy, stalls, and video switches. Its main features are:
+The simulation player downloads DASH videos over networks emulated by multipath Mahimahi. It parses MPD manifests and fragmented MP4 segments. A timed playback consumer emulates video playback and tracks playback progress, buffer occupancy, rebuffering events, and video switches.
+
+Its main features include:
 
 - **Multi-video preloading and ABR.** Pluggable policies include Dashlet,
   DeLoad, Gamora, and Amphi. Dashlet and DeLoad use MPC-based bitrate selection;
   Gamora jointly selects a chunk and its representation using a learned
   policy. A throughput-based ABR option is also available.
-- **Amphi scheduling.** The Multi-Stream Scheduler uses a semi-Markov decision
+- **Amphi multi-stream scheduling.** The Multi-Stream Scheduler uses a semi-Markov decision
   process (SMDP) to allocate bandwidth using user-swipe distributions and
   playback/download states. The default experiments use three concurrent
   video slots and a lookahead horizon of three transitions. Amphi combines
