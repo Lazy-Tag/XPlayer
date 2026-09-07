@@ -3,13 +3,13 @@
 """
 plot_dual_mm_throughput.py
 
-功能：
-  • 读取两个 mahimahi mm-link downlink 日志（如 Wi-Fi 与 Cellular）。
-  • 以 100 ms 为时间分桶，计算每个桶内的吞吐量（Mbps）。
-  • 将两条吞吐曲线绘制在同一张图上（阶梯线）。
-  • 输出 PNG 文件（dpi=500）。可选 --sec 把横轴改成秒。
+Features:
+  • Read two Mahimahi mm-link downlink logs, such as Wi-Fi and cellular logs.
+  • Compute throughput in Mbps over 200 ms bins.
+  • Plot both throughput curves in one figure.
+  • Write a PNG at 500 dpi; optionally use --sec for an x-axis in seconds.
 
-用法示例：
+Usage examples:
   python plot_dual_mm_throughput.py wifi_down.log cell_down.log --out tp.png
   python plot_dual_mm_throughput.py wifi_down.log cell_down.log --sec --out tp_sec.png
 """
@@ -19,17 +19,17 @@ import math
 from pathlib import Path
 import matplotlib.pyplot as plt
 
-BIN_MS = 200        # 分桶间隔（毫秒）
+BIN_MS = 200        # Bin interval in milliseconds
 BITS_PER_BYTE = 8
 MBPS_DENOM = 1e6    # bits / second → Mbps
 
 def load_log(path: str):
     """
-    解析 mm-link downlink 日志为 (timestamps_ms, sizes_bytes)：
-    支持两种常见格式：
-      A) "76 - 52 0"   -> t=76(ms), size=52(bytes)（中间的 '-' 作为分隔占位）
+    Parse an mm-link downlink log into (timestamps_ms, sizes_bytes).
+    Two common formats are supported:
+      A) "76 - 52 0"   -> t=76(ms), size=52(bytes)(the '-' is a separator placeholder)
       B) "76 52"       -> t=76(ms), size=52(bytes)
-    其他以 '#' 开头的行会跳过。
+    Lines starting with '#' are skipped.
     """
     ts, sz = [], []
     with open(path, "r", encoding="utf-8", errors="replace") as f:
@@ -39,11 +39,11 @@ def load_log(path: str):
                 continue
             parts = line.split()
             try:
-                # 形式 A: t  -  size  ...
+                # Format A: t  -  size  ...
                 if len(parts) >= 3 and parts[1] == "-":
                     t_ms = float(parts[0])
                     size_b = int(parts[2])
-                # 形式 B: t  size
+                # Format B: t  size
                 elif len(parts) >= 2:
                     t_ms = float(parts[0])
                     size_b = int(parts[1])
@@ -52,17 +52,17 @@ def load_log(path: str):
                 ts.append(t_ms)
                 sz.append(size_b)
             except (ValueError, IndexError):
-                # 非法行直接忽略
+                # Ignore invalid lines
                 continue
     return ts, sz
 
 def calc_throughput(timestamps_ms, sizes_bytes, bin_ms=BIN_MS):
-    """返回 (bin_starts_ms, throughput_mbps) —— 每个桶起始时间与该桶吞吐。"""
+    """Return (bin_starts_ms, throughput_mbps): each bin's start time and throughput."""
     if not timestamps_ms:
         return [], []
     start = min(timestamps_ms)
     end   = max(timestamps_ms)
-    # 桶数量：覆盖 [start, end]，右端包含，使用 // 对齐到起点
+    # Cover [start, end] inclusively; floor division aligns bins to the start
     n_bins = int(math.floor((end - start) / bin_ms)) + 1
     bins_bits = [0] * n_bins
 
@@ -100,7 +100,7 @@ def main():
     else:
         x_label = "Time (ms)"
 
-    # 绘图：阶梯线 + 顶部图例 + 统一样式
+    # Plot throughput curves with a shared style and a legend above them
     plt.figure(figsize=(10, 4.5))
     plt.plot(wifi_bins, wifi_tp, label="Wi-Fi")
     plt.plot(cell_bins, cell_tp, label="Cellular")

@@ -45,7 +45,7 @@ class ProjectLayoutTest(unittest.TestCase):
     def test_missing_trace_submodule_has_initialization_hint(self):
         with tempfile.TemporaryDirectory() as missing:
             with mock.patch.object(dataset, "PACKAGED_DATASET_DIR", missing):
-                with self.assertRaisesRegex(RuntimeError, "git submodule update"):
+                with self.assertRaisesRegex(RuntimeError, "README.md"):
                     dataset.packaged_trace_set_dir()
 
     def test_incomplete_trace_submodule_rejects_missing_switches(self):
@@ -64,17 +64,21 @@ class ProjectLayoutTest(unittest.TestCase):
                 stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("XQUIC submodule missing", result.stdout)
-        self.assertIn("git submodule update", " ".join(result.stdout.split()))
+        self.assertIn("README.md", result.stdout)
 
     def test_missing_nested_boringssl_has_initialization_hint(self):
         with tempfile.TemporaryDirectory() as root:
+            xquic = Path(root, "xquic")
+            xquic.mkdir()
+            (xquic / "CMakeLists.txt").write_text("")
             result = subprocess.run(
                 ["cmake", "-S", str(paths.PROJECT_ROOT), "-B", root,
+                 f"-DXPLAYER_XQUIC_DIR={xquic}",
                  "-DSSL_TYPE=boringssl", f"-DSSL_PATH={root}/missing"],
                 stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("BoringSSL source missing", result.stdout)
-        self.assertIn("git submodule update", " ".join(result.stdout.split()))
+        self.assertIn("docs/development.md", result.stdout)
 
     def test_server_uses_build_binary_in_isolated_run(self):
         with tempfile.TemporaryDirectory() as root:

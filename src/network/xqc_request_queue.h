@@ -5,7 +5,7 @@
 
 #define MAX_QUEUE_SIZE         10
 
-/* 你给的状态结构体 */
+/* Pending request state */
 typedef struct {
     int    video_index;
     int    chunk_index;
@@ -19,74 +19,74 @@ typedef struct {
     int    first_frame_ready;
 } xqc_request_state_t;
 
-/* 队列结构体：循环数组实现 */
+/* Queue implemented as a circular array */
 typedef struct {
-    xqc_request_state_t  *data;    /* 存放元素的数组 */
-    size_t                capacity; /* 最大容量（元素个数） */
-    size_t                head;     /* 队头下标 */
-    size_t                tail;     /* “下一个写入位置”的下标 */
-    size_t                size;     /* 当前元素个数 */
+    xqc_request_state_t  *data;    /* Array storing queue elements */
+    size_t                capacity; /* Maximum number of elements */
+    size_t                head;     /* Head index */
+    size_t                tail;     /* Index of the next write position */
+    size_t                size;     /* Current number of elements */
 } xqc_request_queue_t;
 
 /**
- * 初始化队列
- * @param q        队列指针
- * @param capacity 容量（最多能存多少个 xqc_request_state_t）
- * @return 0 成功，非 0 失败
+ * Initialize the queue
+ * @param q        Queue pointer
+ * @param capacity Maximum number of xqc_request_state_t elements
+ * @return 0 on success, nonzero on failure
  */
 int xqc_request_queue_init(xqc_request_queue_t *q, size_t capacity);
 
 /**
- * 释放队列内部内存
+ * Free the queue's internal storage
  */
 void xqc_request_queue_destroy(xqc_request_queue_t *q);
 
 /**
- * 判空
- * @return 1 为空，0 非空
+ * Check whether the queue is empty
+ * @return 1 if empty, 0 otherwise
  */
 int xqc_request_queue_is_empty(const xqc_request_queue_t *q);
 
 /**
- * 判满
- * @return 1 为满，0 未满
+ * Check whether the queue is full
+ * @return 1 if full, 0 otherwise
  */
 int xqc_request_queue_is_full(const xqc_request_queue_t *q);
 
 /**
- * 入队
- * @param q   队列
- * @param val 要入队的元素（按值拷贝）
- * @return 0 成功，-1 队满或参数非法
+ * Enqueue an element
+ * @param q   Queue
+ * @param val Element to enqueue, copied by value
+ * @return 0 on success, -1 if full or arguments are invalid
  */
 int xqc_request_queue_enqueue(xqc_request_queue_t *q,
                               const xqc_request_state_t *val);
 
 /**
- * 出队
- * @param q   队列
- * @param out 用于接收队头元素的指针，可为 NULL（只丢弃）
- * @return 0 成功，-1 队空或参数非法
+ * Dequeue an element
+ * @param q   Queue
+ * @param out Receives the head element; NULL discards it
+ * @return 0 on success, -1 if empty or arguments are invalid
  */
 int xqc_request_queue_dequeue(xqc_request_queue_t *q,
                               xqc_request_state_t *out);
 
 /**
- * 删除从队头开始数的第 pos 个元素，并保持其余元素顺序
- * @param q   队列
- * @param pos 逻辑下标，0 表示队头
- * @param out 用于接收被删除元素的指针，可为 NULL
- * @return 0 成功，-1 参数非法或越界
+ * Remove the element at offset pos from the head, preserving order
+ * @param q   Queue
+ * @param pos Logical index; 0 is the head
+ * @param out Receives the removed element; may be NULL
+ * @return 0 on success, -1 for invalid arguments or an out-of-range index
  */
 int xqc_request_queue_remove(xqc_request_queue_t *q,
                              size_t pos,
                              xqc_request_state_t *out);
 
 /**
- * 查看队头元素但不弹出
- * @param q   队列
- * @param out 用于接收队头元素的指针
- * @return 0 成功，-1 队空或参数非法
+ * Read the head element without removing it
+ * @param q   Queue
+ * @param out Receives the head element
+ * @return 0 on success, -1 if empty or arguments are invalid
  */
 int xqc_request_queue_front(const xqc_request_queue_t *q,
                             xqc_request_state_t *out);

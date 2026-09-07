@@ -17,7 +17,7 @@ BUILD_DIR=${XPLAYER_BUILD_DIR:-$ROOT_DIR/build}
 XQUIC_DIR="$ROOT_DIR/third_party/xquic"
 if [[ ! -f "$XQUIC_DIR/CMakeLists.txt" ]]; then
     echo "XQUIC submodule missing: $XQUIC_DIR" >&2
-    echo "Run git submodule update --init --recursive." >&2
+    echo "See README.md for anonymous dependency download instructions." >&2
     exit 1
 fi
 SSL_TYPE=${XQC_SSL_TYPE:-boringssl}

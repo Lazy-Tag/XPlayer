@@ -200,7 +200,7 @@ def parse_client_output(text: str):
 
     q = QOE_RE.search(text)
     if not q:
-        raise RuntimeError("未在输出中匹配到 QoE 行（请确认服务端已按 '[QoE] ... bitrates={...}' 打印）")
+        raise RuntimeError("No QoE line matched in the output (expected server output in the format '[QoE] ... bitrates={...}')")
 
     qoe = float(q.group("qoe"))
     avg_br = float(q.group("avg_bitrate"))

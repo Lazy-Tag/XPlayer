@@ -11,11 +11,11 @@
 
 typedef struct xqc_box_s {
     char type[5];           /* "ftyp" "moov" ... '\0'  */
-    uint64_t size;          /* 含 header 的总长度      */
-    const uint8_t *payload; /* header 之后的原生字节   */
+    uint64_t size;          /* Total size including the header      */
+    const uint8_t *payload; /* Raw bytes after the header   */
     size_t payload_size;    /* = size - header_len     */
 
-    struct xqc_box_s **children; /* container 的子盒子      */
+    struct xqc_box_s **children; /* Child boxes of the container      */
     size_t child_count;
 } xqc_box_t;
 

@@ -346,7 +346,7 @@ xqc_video_get_inflight_chunk_index(const xqc_video_ctx_t *video_ctx)
 void xqc_video_clone(const xqc_video_ctx_t *src, xqc_video_ctx_t *dst) {
   if (!src || !dst) return;
 
-  /* 清理 dst */
+  /* Clear dst */
   xqc_video_chunks_free(dst);
 
   if (dst->bitrates) {
@@ -362,7 +362,7 @@ void xqc_video_clone(const xqc_video_ctx_t *src, xqc_video_ctx_t *dst) {
     dst->smdp_switch_model = NULL;
   }
 
-  /* 显式拷贝字段（避免 memcpy 复制出一堆共享指针） */
+  /* Copy fields explicitly to avoid sharing pointers through memcpy */
   dst->player         = src->player;
 
   dst->video_ts       = src->video_ts;
@@ -381,13 +381,13 @@ void xqc_video_clone(const xqc_video_ctx_t *src, xqc_video_ctx_t *dst) {
   dst->last_rep_index = src->last_rep_index;
   dst->stats          = src->stats;
 
-  /* chunks：只分配数组，不拷贝每个 chunk */
+  /* chunks: allocate the array without copying individual chunks */
   dst->chunks = NULL;
   if (dst->chunk_count > 0) {
     dst->chunks = (xqc_chunk_t **)calloc((size_t)dst->chunk_count, sizeof(xqc_chunk_t *));
   }
 
-  /* bitrates：按 chunk_count 分配（关键修复点） */
+  /* bitrates: allocate according to chunk_count */
   dst->bitrates = NULL;
   if (src->bitrates && dst->chunk_count > 0) {
     dst->bitrates = (int *)malloc(sizeof(int) * (size_t)dst->chunk_count);
@@ -396,7 +396,7 @@ void xqc_video_clone(const xqc_video_ctx_t *src, xqc_video_ctx_t *dst) {
     }
   }
 
-  /* switch_model：按你的要求不拷贝 */
+  /* switch_model: intentionally not copied */
   dst->switch_model = NULL;
   dst->smdp_switch_model = NULL;
 }

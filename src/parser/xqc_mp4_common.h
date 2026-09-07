@@ -7,7 +7,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-/* ---------- 辅助函数 ---------- */
+/* ---------- Helper functions ---------- */
 uint32_t xqc_be32(const uint8_t *p);
 
 uint64_t xqc_be64(const uint8_t *p);

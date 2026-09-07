@@ -1,16 +1,16 @@
 # Video Resources
 
-`script/video_resources/` 保存 XPlayer 实验使用的本地视频资源。
-MP4 文件较大，不提交到 Git；Git 只保存
-[`source_catalog.json`](../script/video_resources/source_catalog.json)、
-清单格式和目录约定。使用已有视频资源时，
-保持下面的目录布局、MPD 和媒体内容一致。
+`script/video_resources/` stores the local media used by XPlayer experiments.
+Large MP4 files are not committed to Git. The repository records
+[`source_catalog.json`](../script/video_resources/source_catalog.json),
+manifest conventions, and the directory layout. When using existing media,
+keep the directory layout, MPD, and encoded content consistent.
 
-## 固定码率梯度
+## Fixed Bitrate Ladder
 
-所有运行时视频都使用与 Big Buck Bunny 相同的六档视频梯度：
+All runtime videos use the same six-level bitrate ladder as Big Buck Bunny:
 
-| 档位 | 分辨率 | 码率（kbps） |
+| Level | Resolution | Bitrate (kbps) |
 | ---: | ---: | ---: |
 | 0 | 320x180 | 300 |
 | 1 | 640x360 | 750 |
@@ -19,34 +19,36 @@ MP4 文件较大，不提交到 Git；Git 只保存
 | 4 | 1280x720 | 2850 |
 | 5 | 1280x720 | 4300 |
 
-固定数组为 `[300, 750, 1200, 1850, 2850, 4300] kbps`。播放器和测试脚本
-都会校验 MPD 的六个 `Representation@bandwidth` 完全匹配该数组，避免只修改
-MPD 标签却继续使用其他实际码率的媒体。
+The fixed ladder is `[300, 750, 1200, 1850, 2850, 4300] kbps`. Both the player
+and experiment scripts verify that the six MPD `Representation@bandwidth`
+values exactly match this array. The encoded media must also match the ladder;
+changing only the MPD labels does not change the media bitrate.
 
-## 目录布局
+## Directory Layout
 
 ```text
 video_resources/
-  source_catalog.json             # 公网来源、大小、SHA256、截取位置
-  bbb/default/video_set/       # 默认 BBB，原生固定六档
-  fixed-bbb/<video-id>/        # 其他内容，重新编码为固定六档
+  source_catalog.json        # Public sources, sizes, SHA256 hashes, clip offsets
+  bbb/default/video_set/     # Default BBB with the native fixed six-level ladder
+  fixed-bbb/<video-id>/      # Other content re-encoded to the fixed ladder
     manifest.mpd
     v*.mp4
-  1080p/<video-id>/            # 资源构造输入，不直接用于实验
+  1080p/<video-id>/          # Media preparation inputs, not used directly in runs
 ```
 
-每次实验直接通过 `-U` 传入一个 `manifest.mpd`。旧版播放器自动让十个逻辑
-视频位置共享该 MPD，因此每个 resource case 只请求和初始化一次六档格式，
-不需要 playlist，也不会为十个位置分别初始化媒体格式。
+Each experiment passes one `manifest.mpd` directly through `-U`. The legacy
+player shares that MPD across ten logical video positions. Each resource case
+therefore requests and initializes the six representations only once, without
+a playlist or separate media-format initialization for every position.
 
-## 实验入口
+## Experiment Entry Points
 
-以下命令在 `script/` 下执行：
+Run these commands from `script/`:
 
-- `./qoe_test.py`：十个位置均使用 BBB。
-- `./qoe_test.py --video charge`：十个位置均使用 Charge。
-- `./qoe_test.py --resource`：依次遍历 `BBB`、`Daily`、`Charge`、`Coffee`。
-- `./qoe_test.py --resource daily-dweebs coffee-run`：只遍历指定来源。
+- `./qoe_test.py`: use BBB for all ten positions.
+- `./qoe_test.py --video charge`: use Charge for all ten positions.
+- `./qoe_test.py --resource`: iterate over `BBB`, `Daily`, `Charge`, and `Coffee`.
+- `./qoe_test.py --resource daily-dweebs coffee-run`: iterate only over the selected sources.
 
-所有来源共用 `rl/models/gamora/policy.pt`，ABR、SMDP 和 Gamora 看到的动作序号均
-直接对应同一套 BBB 六档码率。
+All sources share `rl/models/gamora/policy.pt`. Action indices used by ABR,
+SMDP, and Gamora map directly to the same six-level BBB bitrate ladder.

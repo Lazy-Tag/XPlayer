@@ -7,20 +7,20 @@
 
 #include "src/http3/xqc_h3_conn.h"
 
-/* ======================= 内部结构定义 ======================= */
+/* ======================= Internal structures ======================= */
 
 typedef struct {
     char     scheme[8];   /* "http" / "https" */
-    char     host[256];   /* 不含端口 */
-    uint16_t port;        /* 例：8443 */
-    char     path[1024];  /* 以 / 开头的路径 */
+    char     host[256];   /* Host without a port */
+    uint16_t port;        /* For example, 8443 */
+    char     path[1024];  /* Path beginning with / */
 } xqc_dl_url_t;
 
-/* 前向声明 */
+/* Forward declarations */
 typedef struct xqc_dl_stream_s xqc_dl_stream_t;
 typedef struct xqc_dl_task_s xqc_dl_task_t;
 
-/* 最多支持多少条 path，根据需要可以调大 */
+/* Maximum supported paths; increase if needed */
 #define XQC_DL_MAX_PATHS 4
 #define XPLAYER_TLS_GROUPS "X25519:P-256:P-384:P-521"
 
@@ -49,23 +49,23 @@ struct xqc_downloader_s {
     int           total_path_cnt;
     int           active_path_cnt;
 
-    /* 远端地址（所有 path 共享同一个 peer） */
+    /* Remote address shared by all paths */
     struct sockaddr_storage peer_addr;
     socklen_t               peer_addrlen;
 
-    /* xquic engine + 连接 */
+    /* XQUIC engine and connection */
     xqc_engine_t *engine;
     xqc_h3_conn_t *h3_conn;
     xqc_cid_t     cid;
 
-    /* 基础 URL（来自第一个请求的 URL） */
+    /* Base URL taken from the first request */
     xqc_dl_url_t base_url;
 
-    /* 回调与上层上下文 */
+    /* Callbacks and application context */
     xqc_downloader_callbacks_t cbs;
     void *user_ctx;
 
-    /* 在飞请求数量 */
+    /* Number of in-flight requests */
     int inflight;
     int break_on_idle;
     xqc_dl_stream_t *active_streams;
@@ -75,10 +75,10 @@ struct xqc_downloader_s {
     xqc_dl_task_t  *task_head;
     xqc_dl_task_t  *task_tail;
 
-    /* 连接是否已经关闭 */
+    /* Whether the connection is closed */
     int closed;
 
-    /* 连接参数（包含 net_cfg.iflist 等） */
+    /* Connection settings, including net_cfg.iflist */
     xqc_player_client_args_t *args;
 };
 
@@ -117,7 +117,7 @@ xqc_dl_write_xquic_log(xqc_log_level_t lvl, const void *buf, size_t size,
     (void)newline_written;
 }
 
-/* 每个请求对应一个 stream 的内部结构 */
+/* Internal state for one stream per request */
 struct xqc_dl_stream_s {
     xqc_downloader_t *dl;
 
@@ -129,16 +129,16 @@ struct xqc_dl_stream_s {
     char              **extra_hdr_value_dup;
     size_t              extra_hdr_dup_count;
 
-    char   *authority_dup;  /* "host:port" 的堆内存副本 */
+    char   *authority_dup;  /* Heap-allocated copy of "host:port" */
 
     int      hdr_sent;
     uint8_t  recv_fin;
     uint64_t start_time; /* xqc_now() */
 
-    /* 请求描述（和回调里的一致） */
+    /* Request descriptor shared with callbacks */
     xqc_downloader_request_t req;
 
-    /* 为 :path 准备的本地副本 */
+    /* Local copy for :path */
     char path[1024];
 
     xqc_dl_stream_t *next_active;
@@ -202,7 +202,7 @@ typedef struct {
     int before_chunk;
 } xqc_dl_cancel_video_task_t;
 
-/* ======================= 前向声明（修编译错误） ======================= */
+/* ======================= Forward declarations ======================= */
 
 static void xqc_dl_engine_event_cb(int fd, short what, void *arg);
 static void xqc_dl_socket_read_cb(int fd, short what, void *arg);
@@ -373,7 +373,7 @@ xqc_dl_init_wakeup(xqc_downloader_t *dl)
     return 0;
 }
 
-/* ======================= 0-RTT 辅助工具函数 ======================= */
+/* ======================= 0-RTT helpers ======================= */
 
 static int
 xqc_dl_read_file_data(unsigned char *buf, size_t max_len, const char *file)
@@ -401,7 +401,7 @@ xqc_dl_read_token(unsigned char *token, unsigned token_len)
     return (int)n;
 }
 
-/* 和 xqc_player_init_0rtt 一样，把 session / tp / token 从文件读进 args->quic_cfg */
+/* Load session / tp / token files into args->quic_cfg, as in xqc_player_init_0rtt */
 static void
 xqc_dl_init_0rtt(xqc_player_client_args_t *args)
 {
@@ -424,7 +424,7 @@ xqc_dl_init_0rtt(xqc_player_client_args_t *args)
     args->quic_cfg.token_len = ret > 0 ? ret : 0;
 }
 
-/* 和 xqc_player_init_conn_ssl_config 一样，把 st/tp 填进 conn_ssl_config */
+/* Populate conn_ssl_config with st/tp, as in xqc_player_init_conn_ssl_config */
 static void
 xqc_dl_init_conn_ssl_config(xqc_conn_ssl_config_t *conn_ssl_config,
                             xqc_player_client_args_t *args)
@@ -442,7 +442,7 @@ xqc_dl_init_conn_ssl_config(xqc_conn_ssl_config_t *conn_ssl_config,
     }
 }
 
-/* ======================= 工具函数：解析 URL ======================= */
+/* ======================= URL parsing helpers ======================= */
 
 static int
 xqc_dl_parse_url(const char *url, xqc_dl_url_t *out)
@@ -468,7 +468,7 @@ xqc_dl_parse_url(const char *url, xqc_dl_url_t *out)
     const char *path_begin = strchr(host_begin, '/');
     const char *host_end   = path_begin ? path_begin : url + strlen(url);
 
-    /* 解析 host:port */
+    /* Parse host:port */
     const char *colon = memchr(host_begin, ':', host_end - host_begin);
     if (colon) {
         size_t host_len = (size_t)(colon - host_begin);
@@ -519,9 +519,9 @@ xqc_dl_parse_url(const char *url, xqc_dl_url_t *out)
     return 0;
 }
 
-/* ======================= UDP socket & libevent （按 iflist 创建 socket） ======================= */
+/* ======================= UDP sockets and libevent; create sockets using iflist ======================= */
 
-/* 根据 base_url 解析远端地址 + 创建 UDP socket，并根据 path_seq 绑定到指定 iflist */
+/* Resolve base_url, create a UDP socket, and bind to iflist[path_seq] */
 static int
 xqc_dl_create_udp_socket(xqc_downloader_t *dl, int path_seq,
                          struct sockaddr_storage *peer,
@@ -563,7 +563,7 @@ xqc_dl_create_udp_socket(xqc_downloader_t *dl, int path_seq,
         setsockopt(fd, SOL_SOCKET, SO_RCVBUF, &size, sizeof(size));
         setsockopt(fd, SOL_SOCKET, SO_SNDBUF, &size, sizeof(size));
 
-        /* 根据 iflist 绑定到指定网卡（类似 xqc_player_create_socket） */
+        /* Bind to the interface in iflist, as in xqc_player_create_socket */
         if (dl->args && dl->args->net_cfg.ifcnt > 0 &&
             path_seq < dl->args->net_cfg.ifcnt) {
 #if !defined(XQC_SYS_WINDOWS)
@@ -601,7 +601,7 @@ xqc_dl_create_udp_socket(xqc_downloader_t *dl, int path_seq,
     return fd;
 }
 
-/* 初始化第 0 条 path（对应 path_id=0，使用 iflist[0]） */
+/* Initialize path 0 with path_id=0 and iflist[0] */
 static int
 xqc_dl_init_first_path(xqc_downloader_t *dl)
 {
@@ -649,7 +649,7 @@ xqc_dl_init_first_path(xqc_downloader_t *dl)
     return 0;
 }
 
-/* 后续新建 path 的通用函数（类似 xqc_player_init_user_path），使用 iflist[path_seq] */
+/* Create subsequent paths using iflist[path_seq], as in xqc_player_init_user_path */
 static int
 xqc_dl_init_path(xqc_downloader_t *dl, int path_seq, uint64_t path_id)
 {
@@ -715,7 +715,7 @@ xqc_dl_set_event_timer(xqc_usec_t wake_after, void *user_data)
     evtimer_add(dl->ev_engine, &tv);
 }
 
-/* 没有 path_id 的版本，默认走 path 0 */
+/* Variant without path_id; defaults to path 0 */
 static ssize_t
 xqc_dl_write_socket(const unsigned char *buf, size_t size,
                     const struct sockaddr *peer_addr, socklen_t peer_addrlen,
@@ -803,7 +803,7 @@ xqc_dl_write_socket(const unsigned char *buf, size_t size,
                                   conn_user_data);
 }
 
-/* ======================= 保存 session / tp / token ======================= */
+/* ======================= Save session / tp / token ======================= */
 
 static void
 xqc_dl_save_session_cb(const char *data, size_t data_len, void *conn_user_data)
@@ -883,7 +883,7 @@ xqc_dl_conn_update_cid_notify(xqc_connection_t *conn,
     }
 }
 
-/* ready_to_create_path_notify：参考 xplayer 实现 multipath + iflist 限制 */
+/* ready_to_create_path_notify: apply XPlayer's multipath and iflist limits */
 static void
 xqc_dl_ready_to_create_path_notify(const xqc_cid_t *cid, void *conn_user_data)
 {
@@ -894,7 +894,7 @@ xqc_dl_ready_to_create_path_notify(const xqc_cid_t *cid, void *conn_user_data)
     int ifcnt = dl->args ? dl->args->net_cfg.ifcnt : 0;
     uint32_t init_max_path_id = dl->args ? dl->args->quic_cfg.init_max_path_id : XQC_DL_MAX_PATHS;
 
-    /* 限制 path 数量：不能超过 XQC_DL_MAX_PATHS / ifcnt / init_max_path_id */
+    /* Limit path count to XQC_DL_MAX_PATHS, ifcnt, and init_max_path_id */
     if (dl->total_path_cnt >= XQC_DL_MAX_PATHS) {
         LOGW("Path", "max path cnt reached (XQC_DL_MAX_PATHS)");
         return;
@@ -912,7 +912,7 @@ xqc_dl_ready_to_create_path_notify(const xqc_cid_t *cid, void *conn_user_data)
     int backup = 0;
 
     int ret = xqc_conn_create_path(dl->engine,
-                                   XQC_LINK_CELL,   /* 和 xplayer 保持一致 */
+                                   XQC_LINK_CELL,   /* Match XPlayer */
                                    &dl->cid,
                                    &path_id,
                                    backup);
@@ -921,7 +921,7 @@ xqc_dl_ready_to_create_path_notify(const xqc_cid_t *cid, void *conn_user_data)
         return;
     }
 
-    /* 新 path 的 path_seq = 当前 total_path_cnt，对应 iflist[path_seq] */
+    /* The new path uses path_seq = total_path_cnt and iflist[path_seq] */
     int path_seq = dl->total_path_cnt;
     if (xqc_dl_init_path(dl, path_seq, path_id) < 0) {
         LOGE("Path", "init extra path failed, close path %" PRIu64, path_id);
@@ -966,7 +966,7 @@ xqc_dl_path_removed_notify(const xqc_cid_t *cid, uint64_t path_id,
     }
 }
 
-/* ======================= H3 连接 & 请求回调 ======================= */
+/* ======================= H3 connection and request callbacks ======================= */
 
 static void
 xqc_dl_h3_conn_handshake_finished(xqc_h3_conn_t *h3_conn, void *user_data)
@@ -1021,8 +1021,8 @@ xqc_dl_h3_conn_close_notify(xqc_h3_conn_t *h3_conn,
         dl->h3_conn = NULL;
     }
     dl->closed = 1;
-    /* 如果还有 in-flight 请求，on_complete 会负责 loopbreak；
-       如果已经没有请求了，可以额外保险一下： */
+    /* With in-flight requests, on_complete breaks the event loop;
+       otherwise, break it here as well. */
     if (dl->inflight == 0 && dl->eb && (dl->break_on_idle || dl->closed)) {
         event_base_loopbreak(dl->eb);
     }
@@ -1045,7 +1045,7 @@ xqc_dl_h3_request_close_notify(xqc_h3_request_t *h3_request, void *user_data)
     return 0;
 }
 
-/* 发送 header 的小工具函数 */
+/* Helper for sending headers */
 static int
 xqc_dl_h3_request_send(xqc_dl_stream_t *s)
 {
@@ -1071,14 +1071,14 @@ xqc_dl_h3_request_write_notify(xqc_h3_request_t *h3_request, void *user_data)
     return xqc_dl_h3_request_send(s);
 }
 
-/* stream 结束时的统一收尾逻辑（不再 free(s)） */
+/* Shared stream completion logic; does not free(s) */
 static void
 xqc_dl_stream_finish(xqc_dl_stream_t *s, int error_code)
 {
     if (!s || !s->dl) return;
     xqc_downloader_t *dl = s->dl;
 
-    /* 防止重复 finish */
+    /* Prevent duplicate completion */
     if (s->recv_fin && s->h3_request == NULL) {
         return;
     }
@@ -1120,10 +1120,10 @@ xqc_dl_stream_finish(xqc_dl_stream_t *s, int error_code)
         event_base_loopbreak(dl->eb);
     }
 
-    /* 注意：这里不 free(s)，避免回调期间/之后的野指针问题 */
+    /* Do not free(s) here, to avoid dangling pointers during or after callbacks */
 }
 
-/* 读取 header & body */
+/* Read headers and body */
 static int
 xqc_dl_h3_request_read_notify(xqc_h3_request_t *h3_request,
                               xqc_request_notify_flag_t flag,
@@ -1134,7 +1134,7 @@ xqc_dl_h3_request_read_notify(xqc_h3_request_t *h3_request,
 
     unsigned char fin = 0;
 
-    /* 先处理 header */
+    /* Process headers first */
     if (flag & XQC_REQ_NOTIFY_READ_HEADER) {
         xqc_http_headers_t *hdrs = xqc_h3_request_recv_headers(h3_request, &fin);
         if (!hdrs) {
@@ -1210,9 +1210,9 @@ xqc_dl_h3_request_read_notify(xqc_h3_request_t *h3_request,
     return 0;
 }
 
-/* ======================= engine & socket 事件回调 ======================= */
+/* ======================= Engine and socket event callbacks ======================= */
 
-/* 多 path 版本的 read 回调：仿照 xqc_player_socket_read_handler */
+/* Multipath read callback based on xqc_player_socket_read_handler */
 static void
 xqc_dl_socket_read_cb(int fd, short what, void *arg)
 {
@@ -1328,7 +1328,7 @@ xqc_dl_wakeup_cb(int fd, short what, void *arg)
     }
 }
 
-/* ======================= engine & h3 ctx 初始化 ======================= */
+/* ======================= Engine and H3 context initialization ======================= */
 
 static int
 xqc_dl_init_engine(xqc_downloader_t *dl)
@@ -1402,7 +1402,7 @@ xqc_dl_init_engine(xqc_downloader_t *dl)
     return 0;
 }
 
-/* 初始化连接参数（从 xplayer 抄过来的） */
+/* Initialize connection settings following XPlayer */
 static void
 xqc_player_init_conneciton_settings(xqc_conn_settings_t *settings,
                                     xqc_player_client_args_t *args)
@@ -1489,7 +1489,7 @@ xqc_player_init_conneciton_settings(xqc_conn_settings_t *settings,
     settings->mp_ack_scheduler_params.delta = 0;
 }
 
-/* 建立 H3 连接 */
+/* Establish an H3 connection */
 static int
 xqc_dl_connect(xqc_downloader_t *dl)
 {
@@ -1525,13 +1525,13 @@ xqc_dl_connect(xqc_downloader_t *dl)
 
     memcpy(&dl->cid, cid, sizeof(*cid));
 
-    /* 手动触发一次 main_logic，让握手包发出去 */
+    /* Invoke main_logic once to send the handshake packets */
     xqc_engine_main_logic(dl->engine);
 
     return 0;
 }
 
-/* ======================= 公共 API ======================= */
+/* ======================= Public API ======================= */
 
 xqc_downloader_t *
 xqc_downloader_create(xqc_player_client_args_t *args,
@@ -1563,7 +1563,7 @@ xqc_downloader_create(xqc_player_client_args_t *args,
         return NULL;
     }
 
-    /* 用 base_url 解析出 scheme/host/port/path */
+    /* Parse scheme/host/port/path from base_url */
     const char *first_url = args->net_cfg.base_url;
     if (xqc_dl_parse_url(first_url, &dl->base_url) < 0) {
         LOGE("DL", "parse base url failed: %s", first_url);
@@ -1591,7 +1591,7 @@ xqc_downloader_create(xqc_player_client_args_t *args,
         return NULL;
     }
 
-    /* 初始化第一个 path（fd + ev_socket + peer_addr），使用 iflist[0] */
+    /* Initialize the first path (fd, ev_socket, peer_addr) using iflist[0] */
     if (xqc_dl_init_first_path(dl) < 0) {
         xqc_dl_cleanup_resources(dl);
         free(dl);
@@ -1637,7 +1637,7 @@ xqc_downloader_send(xqc_downloader_t *dl,
         return -1;
     }
 
-    /* 简单防御：host:port 要和 base_url 一致 */
+    /* Require host:port to match base_url */
     if (strcmp(u.host, dl->base_url.host) != 0 || u.port != dl->base_url.port) {
         LOGE("DL", "send: host/port mismatch with base_url "
                    "(%s:%u) vs (%s:%u)",
@@ -1660,10 +1660,10 @@ xqc_downloader_send(xqc_downloader_t *dl,
     s->extra_hdr_value_dup = NULL;
     s->extra_hdr_dup_count = 0;
 
-    /* 拷贝一份 request 描述（浅拷贝，里面都是指针） */
+    /* Shallow-copy the request descriptor and its pointers */
     s->req = *req;
 
-    /* 记录 path 副本 */
+    /* Save a copy of the path */
     strncpy(s->path, u.path, sizeof(s->path) - 1);
     s->path[sizeof(s->path) - 1] = '\0';
 
@@ -1727,7 +1727,7 @@ xqc_downloader_send(xqc_downloader_t *dl,
     s->hdr_buf[idx].value.iov_len  = strlen(s->path);
     idx++;
 
-    /* 额外请求头 */
+    /* Additional request headers */
     for (size_t i = 0; i < extra_count; ++i) {
         s->extra_hdr_name_dup[i] = strdup(req->headers[i].name);
         s->extra_hdr_value_dup[i] = strdup(req->headers[i].value);

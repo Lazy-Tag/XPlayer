@@ -51,9 +51,10 @@ experiments/qoe.py and experiments/overall.py also works from another working
 directory. Relative user-supplied paths retain their existing interpretation.
 Use XPLAYER_BUILD_DIR to select binaries from another build directory.
 
-The emulator source is the pinned third_party/mpshell submodule. Experiments
+The emulator source belongs in third_party/mpshell. Obtain the anonymous
+snapshot using the dependency links in the root README. Experiments
 continue to invoke the installed mpshell from PATH, with the existing
-namespace, TUN and sudo setup. Git initialization does not install or replace
+namespace, TUN and sudo setup. Downloading sources does not install or replace
 the privileged executable.
 
 ## Path migration
@@ -66,10 +67,9 @@ the privileged executable.
 | tools/generate_cellular_uplinks.py | analysis/ |
 | Log-analysis tools/*.py | analysis/ |
 | log_picture.py | plot/log_picture.py |
-| kill.sh, file_scp.sh and nload.sh | analysis/ |
+| kill.sh and nload.sh | analysis/ |
 | models/ | rl/models/ |
 
 The two root experiment launchers remain stable. Use the current paths in new
 automation. Maintenance commands run only when explicitly invoked;
-file_scp.sh retains the existing machine-specific destination, and
 generate_cellular_uplinks.py intentionally changes trace data when run.

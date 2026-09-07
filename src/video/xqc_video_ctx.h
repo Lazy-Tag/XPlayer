@@ -13,7 +13,7 @@
 
 #include "xqc_video_buffer.h"
 
-/* ---- 一些宏定义 ---- */
+/* ---- Macro definitions ---- */
 #define META_LEN           4096
 #define DASH_MAX_REQ       2
 #define VIDEO_SOURCE_INDEX 0

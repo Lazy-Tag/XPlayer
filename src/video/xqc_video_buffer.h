@@ -8,10 +8,10 @@
 #include <string.h>
 
 typedef struct xqc_player_buffer_s {
-    uint8_t *data;       /* 环形缓冲区 */
-    size_t   cap;        /* 容量 */
-    _Atomic size_t head; /* 写者索引 */
-    _Atomic size_t tail; /* 读者索引 */
+    uint8_t *data;       /* Ring buffer */
+    size_t   cap;        /* Capacity */
+    _Atomic size_t head; /* Writer index */
+    _Atomic size_t tail; /* Reader index */
 } xqc_player_buffer_t;
 
 int    xqc_player_buffer_init(xqc_player_buffer_t *b, size_t capacity);

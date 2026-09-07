@@ -47,7 +47,50 @@ recursive checkout can fetch the pinned commit. Dataset updates likewise
 require an explicit pin change and comparison of experiment input bytes.
 Do not run `git submodule update --remote` as routine setup.
 
-Private dependency clones require Git credentials with read access to XPlayer,
-XQUIC and mpshell. CI must use a checkout token authorized for the private
-submodule, because the parent repository's default token is scoped to that
-repository. Never embed credentials in .gitmodules or scripts.
+The anonymous URLs in `.gitmodules` identify browsable snapshots rather than
+Git remotes. Download them through the links in the root README and extract
+their contents into the corresponding `third_party/` directories. The gitlink
+revisions are retained as version records; a downloaded snapshot has no Git
+history with which to verify those revisions. Recursive Git checkout,
+including the existing CI checkout step, requires Git-capable dependency
+URLs and cannot use these anonymous browsing URLs directly.
+
+## Experiment setup
+
+Run experiments on Linux with network namespaces, TUN support, and the sudo
+permissions needed by the launchers. From the repository root, install the
+player and Python dependencies on Debian/Ubuntu:
+
+```bash
+sudo apt-get install build-essential cmake pkg-config libevent-dev \
+    libxml2-dev libcunit1-dev openssl python3 python3-venv \
+    iproute2 util-linux procps time
+python3 -m venv script/.venv
+source script/.venv/bin/activate
+python -m pip install numpy torch tqdm pandas matplotlib scipy
+```
+
+Prepare the three anonymous dependency snapshots listed in the root README.
+Prepare XQUIC's nested BoringSSL source at
+`third_party/xquic/third_party/boringssl/` using XQUIC's build instructions.
+Build and install the patched `third_party/mpshell/` emulator with its own
+dependencies, and ensure that `mpshell` is available on `PATH`.
+
+```bash
+cmake -S third_party/xquic/third_party/boringssl -B build/boringssl \
+    -DBUILD_SHARED_LIBS=0 -DCMAKE_C_FLAGS=-fPIC -DCMAKE_CXX_FLAGS=-fPIC
+cmake --build build/boringssl --target ssl crypto --parallel 4
+export XQC_SSL_LIBS="$PWD/build/boringssl/libssl.a;$PWD/build/boringssl/libcrypto.a"
+./script/validate.sh build
+./script/validate.sh test
+```
+
+Keep `XQC_SSL_LIBS` set for subsequent validation with this BoringSSL build.
+The build prepares the player, experiment server, and local TLS files.
+Prepare the media separately under `script/video_resources/bbb/default/video_set/`
+following the [video resource instructions](video-resources.md). The default
+media uses 2-second chunks and the fixed six-level bitrate ladder.
+
+Keep the Python environment active when running the two commands in the root
+README. Run both from `script/`; the experiment writes results to
+`script/stats_<timestamp>/`.

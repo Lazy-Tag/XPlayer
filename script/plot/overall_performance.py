@@ -521,7 +521,7 @@ def _auto_fig_width(n_groups: int, show_legend: bool) -> float:
     w = base + (n_groups - 1) * step
     if show_legend:
         w += 0.6
-    return float(max(6.0, min(w, 18.0)))  # 允许更多指标时更宽一点
+    return float(max(6.0, min(w, 18.0)))  # Allow a wider figure for additional metrics
 
 def plot_bar_metrics(
         metrics: List[Tuple[Dict[str, Tuple[float, float, float]], str]],

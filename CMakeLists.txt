@@ -13,7 +13,7 @@ set(XPLAYER_XQUIC_DIR "${CMAKE_CURRENT_SOURCE_DIR}/third_party/xquic"
 if(NOT EXISTS "${XPLAYER_XQUIC_DIR}/CMakeLists.txt")
     message(FATAL_ERROR
         "XQUIC submodule missing: ${XPLAYER_XQUIC_DIR}. "
-        "Run git submodule update --init --recursive.")
+        "See README.md for anonymous dependency download instructions.")
 endif()
 
 if(NOT CMAKE_BUILD_TYPE)
@@ -34,7 +34,7 @@ if(SSL_TYPE STREQUAL "boringssl")
     if(NOT EXISTS "${xplayer_ssl_include}/openssl/ssl.h")
         message(FATAL_ERROR
             "BoringSSL source missing: ${xplayer_ssl_include}. "
-            "Run git submodule update --init --recursive, "
+            "See docs/development.md for dependency setup instructions, "
             "or configure an existing TLS backend.")
     endif()
 endif()

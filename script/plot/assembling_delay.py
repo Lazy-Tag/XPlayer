@@ -3,26 +3,26 @@
 """
 qos_assembling_delay.py
 ───────────────────────────────────────────────────────────────────────────────
-从 result_*.csv 中提取 assembling_delay 字段（空格分隔的整数，单位 µs），
-统一 /1000 转为 ms，按 test_name 聚合后：
-  • 绘制 CDF（横轴对数坐标，标注给定百分位值）
-  • 绘制均值柱状图（带 95% CI）
+Extract assembling_delay from result_*.csv as space-separated integers in microseconds,
+divide by 1000 to convert to milliseconds, and aggregate by test_name:
+  • Plot a CDF with a logarithmic x-axis and the requested percentile annotation
+  • Plot mean values with 95% confidence intervals
 
-默认输入与曲线：
+Default input and series:
   • result_nsdi27/ablation_study/transport.csv
-  • MS 与 MS+DS
+  • MS and MS+DS
 
-输入支持：
-  • legacy/result CSV 文件或 glob
-  • 当前 qoe_test.py 结果目录 stats_*/，自动读取其中 transport.csv
-  • 包含多个 stats_* 子目录的父目录，自动读取一层子目录里的 transport.csv
+Supported inputs:
+  • Legacy/result CSV files or glob patterns
+  • Current qoe_test.py result directories stats_*/, reading transport.csv automatically
+  • Parent directories with stats_* children, reading transport.csv one level below
 
-新增：
-  • 终端打印每个 test_name 的 p25 / p50 / p75（ms）
-  • 可选用 delay 列（每行一个数，单位 µs）替代 assembling_delay
-  • --repeat N 只统计指定 repeat；不传时统计全部 repeat
+Additional options:
+  • Print p25 / p50 / p75 in milliseconds for each test_name
+  • Optionally use the delay column (one value per row, in microseconds) instead of assembling_delay
+  • --repeat N selects one repeat; by default, include all repeats
 
-输出：
+Outputs:
   • delay.png
   • delay.pdf
 """
@@ -78,7 +78,7 @@ except ImportError:
         enable_quiet_mode,
     )
 
-# ──────────────────────────── 全局美化 ────────────────────────────
+# ──────────────────────────── Shared plot styling ────────────────────────────
 apply_plot_style()
 
 DEFAULT_TEST_NAMES = ("MS", "MS+DS")
@@ -107,47 +107,47 @@ def parse_args() -> argparse.Namespace:
     )
     ap.add_argument(
         "inputs", nargs="*", default=[DEFAULT_INPUT],
-        help=("CSV/glob，或 qoe_test.py 输出目录 stats_*；默认读取 "
+        help=("CSV/glob or qoe_test.py result directories stats_*; defaults to "
               "result_nsdi27/ablation_study")
     )
 
     ap.add_argument("-p", "--percentile", type=float, default=90.0,
-                    help="CDF 图上标注与打印的百分位（默认 90）")
+                    help="Percentile to annotate and print on the CDF; default 90")
     ap.add_argument(
         "--cdf-out", default="delay.png",
-        help="CDF 输出路径或文件名前缀；始终同时生成 .png 和 .pdf"
+        help="CDF output path or filename prefix; always write both .png and .pdf"
     )
     ap.add_argument(
         "--bar-out", default=None,
-        help="可选的均值柱状图输出文件名；默认不生成"
+        help="Optional output filename for the mean bar chart; disabled by default"
     )
 
-    # ✅ 新增：选择用哪个列
+    # ✅ Select the input column
     ap.add_argument("--use-delay-col", action="store_true",
-                    help="用 delay 列（每行一个数，单位 µs）替代 assembling_delay（空格分隔多个数，单位 µs）")
+                    help="Use delay (one value per row, in microseconds) instead of assembling_delay (space-separated values, in microseconds)")
     ap.add_argument("--delay-col-name", default="delay",
-                    help="delay 列名（默认 delay），仅在 --use-delay-col 时生效")
+                    help="Name of the delay column; default delay, used only with --use-delay-col")
     ap.add_argument("--assembling-col-name", default="assembling_delay",
-                    help="assembling_delay 列名（默认 assembling_delay），默认模式下生效")
+                    help="Name of the assembling_delay column; default assembling_delay, used in the default mode")
     ap.add_argument(
         "--test-names", default=",".join(DEFAULT_TEST_NAMES),
-        help="逗号分隔的 test_name 及绘图顺序；空字符串表示全部"
+        help="Comma-separated test_name values in plot order; an empty string selects all"
     )
     ap.add_argument("--group", default=None,
-                    help="只包含指定 group 的行")
+                    help="Include only rows from the specified group")
     ap.add_argument("--max-group", type=int, default=None,
-                    help="只包含 group <= MAX_GROUP 的行")
+                    help="Include only rows with group <= MAX_GROUP")
     ap.add_argument("--repeat", type=int, default=None,
-                    help="只统计指定 repeat 的延迟及 tail 日志；默认统计全部 repeat")
+                    help="Select delay and tail logs for one repeat; include all repeats by default")
     ap.add_argument("--tail-threshold-ms", type=float, default=0.0,
-                    help="打印日志中 assembling delay 大于该阈值的 Transport 行；<=0 关闭")
+                    help="Print Transport log lines whose assembling delay exceeds this threshold; <=0 disables")
     ap.add_argument("--log-dir", default=None,
-                    help="xplayer_log 目录；默认使用 script/xplayer_log")
+                    help="Path to xplayer_log; default script/xplayer_log")
     ap.add_argument("--tail-limit", type=int, default=80,
-                    help="tail report 最多打印多少条样本")
+                    help="Maximum number of samples in the tail report")
     ap.add_argument("--tail-context", type=int, default=8,
-                    help="每个 tail 样本向前扫描多少行上下文")
-    ap.add_argument("--quiet", action="store_true", help="只生成图片，不打印输出")
+                    help="Number of preceding context lines to scan for each tail sample")
+    ap.add_argument("--quiet", action="store_true", help="Write figures without printing output")
 
     args = ap.parse_args()
     if args.repeat is not None and args.repeat < 1:
@@ -179,7 +179,7 @@ def resolve_input_paths(inputs: List[str]) -> List[str]:
     return sorted(paths)
 
 
-# ─────────────── 数据载入 ───────────────
+# ─────────────── Data loading ───────────────
 def filter_group_rows(df: pd.DataFrame,
                       group: str | None,
                       max_group: int | None,
@@ -226,24 +226,24 @@ def load_delays(files: List[str],
         try:
             df = pd.read_csv(f)
         except Exception as e:
-            print(f"[WARN] 读取失败 {f}: {e}", file=sys.stderr)
+            print(f"[WARN] Failed to read {f}: {e}", file=sys.stderr)
             continue
 
         df = filter_group_rows(df, group, max_group, f, repeat)
         if df.empty:
             continue
 
-        # 必备列
+        # Required columns
         if "test_name" not in df.columns:
-            print(f"[WARN] {os.path.basename(f)} 缺少字段 ['test_name']，已跳过", file=sys.stderr)
+            print(f"[WARN] {os.path.basename(f)} is missing column ['test_name']; skipping", file=sys.stderr)
             continue
 
         if use_delay_col:
             if delay_col_name not in df.columns:
-                print(f"[WARN] {os.path.basename(f)} 缺少字段 ['{delay_col_name}']，已跳过", file=sys.stderr)
+                print(f"[WARN] {os.path.basename(f)} is missing column ['{delay_col_name}']; skipping", file=sys.stderr)
                 continue
 
-            # delay：每行一个数（可能是 str/float/int），单位 µs -> ms
+            # delay: one value per row (str/float/int); convert microseconds to milliseconds
             series = df[delay_col_name]
             for tn, v in zip(df["test_name"], series):
                 if pd.isna(v):
@@ -254,7 +254,7 @@ def load_delays(files: List[str],
                         continue
                     agg[tn].append(x / 1000.0)
                 except Exception:
-                    # 某些情况下可能是 "1234 " 这种字符串
+                    # Values may be strings with trailing spaces, such as "1234 "
                     try:
                         s = str(v).strip()
                         if s == "":
@@ -266,14 +266,14 @@ def load_delays(files: List[str],
                         continue
         else:
             if assembling_col_name not in df.columns:
-                print(f"[WARN] {os.path.basename(f)} 缺少字段 ['{assembling_col_name}']，已跳过", file=sys.stderr)
+                print(f"[WARN] {os.path.basename(f)} is missing column ['{assembling_col_name}']; skipping", file=sys.stderr)
                 continue
 
-            # assembling_delay：每行空格分隔多个整数 µs
+            # assembling_delay: space-separated integer microsecond values per row
             for tn, delays_str in zip(df["test_name"], df[assembling_col_name].fillna("")):
                 if isinstance(delays_str, str):
                     for x in delays_str.split():
-                        # 你原逻辑：只收集纯数字
+                        # Collect digit-only values
                         if x.isdigit():
                             agg[tn].append(int(x) / 1000.0)  # µs -> ms
 
@@ -327,7 +327,7 @@ def add_better_arrow(ax: Any) -> None:
     add_shared_better_arrow(ax, "assembling_delay")
 
 
-# ─────────────── CDF 绘图（带百分位标注） ───────────────
+# ─────────────── CDF plot with percentile annotations ───────────────
 def plot_cdf(agg_ms: Dict[str, List[float]],
              perc_to_print: float,
              output: str) -> tuple[Dict[str, float], Path, Path]:
@@ -437,7 +437,7 @@ def plot_cdf(agg_ms: Dict[str, List[float]],
     return perc_vals, png_path, pdf_path
 
 
-# ─────────────── 均值柱状图 ───────────────
+# ─────────────── Mean bar chart ───────────────
 def calc_stats(agg_ms: Dict[str, List[float]]) -> pd.DataFrame:
     recs = []
     for lb, vals in agg_ms.items():
@@ -775,7 +775,7 @@ def print_reductions(stats_df: pd.DataFrame) -> None:
     )
 
 
-# ─────────────── 主程序 ───────────────
+# ─────────────── Main routine ───────────────
 def main() -> None:
     args = parse_args()
     enable_quiet_mode(args.quiet)

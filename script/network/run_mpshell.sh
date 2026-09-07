@@ -1,24 +1,24 @@
 #!/usr/bin/env bash
-# run_mpshell.sh  ——  带 BDP 倍数的版本（支持从参数传入 Wi-Fi/LTE 丢包率）
-# 用法：
+# run_mpshell.sh  ——  BDP multiplier support with configurable Wi-Fi/LTE loss rates
+# Usage:
 #   ./network/run_mpshell.sh <cell_ul> <cell_dl> <wifi_ul> <wifi_dl> [bdp_factor] <mode> <group> <wifi_delay_or_rtt_trace> <cell_delay_or_rtt_trace> <wifi_loss> <cell_loss> [client_args...]
 #
-# 示例：
+# Example:
 #   ./network/run_mpshell.sh cell.up trace cell.down trace wifi.up trace wifi.down trace 5 qos 001 20 40 0.01 0.02 -M -X
 #
-# 参数说明：
-#   <cell_ul>      Cell 上行 trace
-#   <cell_dl>      Cell 下行 trace
-#   <wifi_ul>      Wi-Fi 上行 trace
-#   <wifi_dl>      Wi-Fi 下行 trace
-#   [bdp_factor]   (可选) 将基础 BDP 乘以该倍数，缺省 5
+# Arguments:
+#   <cell_ul>      Cell uplink trace
+#   <cell_dl>      Cell downlink trace
+#   <wifi_ul>      Wi-Fi uplink trace
+#   <wifi_dl>      Wi-Fi downlink trace
+#   [bdp_factor]   (optional) Multiply the base BDP by this factor; default 3
 #   <mode>         qos | qoe
-#   <group>        测试组编号/标识（用于日志前缀）
-#   <wifi_delay_or_rtt_trace> Wi-Fi RTT/2（ms）或 mpshell rtt-trace-v1 文件
-#   <cell_delay_or_rtt_trace> LTE/Cell RTT/2（ms）或 mpshell rtt-trace-v1 文件
-#   <wifi_loss>    Wi-Fi 丢包率（如 0.01 表示 1%）
-#   <cell_loss>    LTE/Cell 丢包率
-#   [client_args]  传给测试脚本的其它参数
+#   <group>        Test-group ID used as the log prefix
+#   <wifi_delay_or_rtt_trace> Wi-Fi RTT/2 in ms, or an mpshell rtt-trace-v1 file
+#   <cell_delay_or_rtt_trace> LTE/Cell RTT/2 in ms, or an mpshell rtt-trace-v1 file
+#   <wifi_loss>    Wi-Fi loss rate; for example, 0.01 means 1%
+#   <cell_loss>    LTE/Cell loss rate
+#   [client_args]  Additional arguments passed to the test script
 
 set +e
 set -o pipefail
@@ -30,8 +30,8 @@ Usage:
   ./network/run_mpshell.sh <cell_ul> <cell_dl> <wifi_ul> <wifi_dl> [bdp_factor] <mode> <group> <wifi_delay_or_rtt_trace> <cell_delay_or_rtt_trace> <wifi_loss> <cell_loss> [client_args...]
 
 Notes:
-  - bdp_factor 缺省为 5
-  - wifi_loss / cell_loss 为 0~1 的小数（例如 0.02 = 2%）
+  - bdp_factor defaults to 3
+  - wifi_loss / cell_loss are fractions between 0 and 1 (for example, 0.02 = 2%)
 EOF
   exit 1
 }
@@ -62,7 +62,7 @@ cleanup() {
 }
 trap cleanup EXIT INT TERM
 
-# ---------- 参数解析 ----------
+# ---------- Argument parsing ----------
 [[ $# -lt 10 ]] && usage
 
 CELL_UL=$1;   shift
@@ -70,7 +70,7 @@ CELL_DL=$1;   shift
 WIFI_UL=$1;   shift
 WIFI_DL=$1;   shift
 
-# 若下一个参数是纯数字或浮点 → 视为 BDP_FACTOR；否则用默认 5
+# Treat a numeric next argument as BDP_FACTOR; otherwise default to 3
 if [[ $1 =~ ^[0-9]+([.][0-9]+)?$ ]]; then
   BDP_FACTOR=$1; shift
 else
@@ -81,8 +81,8 @@ MODE=$1;        shift
 index=$1;       shift
 WIFI_DELAY=$1;  shift   # ms (RTT/2) or rtt-trace-v1 path
 CELL_DELAY=$1;  shift   # ms (RTT/2) or rtt-trace-v1 path
-WIFI_LOSS_RATE=$1; shift  # 例如 0.01
-CELL_LOSS_RATE=$1; shift  # 例如 0.02
+WIFI_LOSS_RATE=$1; shift  # For example, 0.01
+CELL_LOSS_RATE=$1; shift  # For example, 0.02
 
 CLIENT_ARGS=("$@")
 
@@ -113,7 +113,7 @@ for f in "$CELL_UL" "$CELL_DL" "$WIFI_UL" "$WIFI_DL"; do
   [[ -f $f ]] || { echo "❌ Trace file not found: $f" >&2; exit 1; }
 done
 
-# ---------- 计算每秒统计吞吐带宽，取50th值 ----------
+# ---------- Compute per-second throughput and take the 50th percentile ----------
 calc_avg_bps() {
   python3 - "$1" "$MTU" <<'PY'
 import sys, collections, math
@@ -187,9 +187,9 @@ calc_bdp() {
 import sys, math
 bps   = float(sys.argv[1])          # bit/s
 delay = float(sys.argv[2])          # ms (RTT/2)
-k     = float(sys.argv[3])          # 倍数
+k     = float(sys.argv[3])          # Multiplier
 minimum = int(sys.argv[4])
-bdp = int(bps * delay * 2 / 8000 * k)  # Byte (2×因为 RTT/2 → RTT)
+bdp = int(bps * delay * 2 / 8000 * k)  # Byte (Multiply by 2 to convert RTT/2 to RTT)
 print(max(bdp, minimum))
 PY
 }
@@ -208,7 +208,7 @@ echo   "▶ Loss rate  : wifi $WIFI_LOSS_RATE  cell $CELL_LOSS_RATE"
 echo   "▶ Final BDP  : cell $CELL_UP_BDP/$CELL_DN_BDP  wifi $WIFI_UP_BDP/$WIFI_DN_BDP"
 echo
 
-# ---------- 选择测试脚本 ----------
+# ---------- Select the test script ----------
 case "$MODE" in
   qos) TEST_SCRIPT="$EXP_DIR/mahimahi_qos_test.sh" ;;
   qoe) TEST_SCRIPT="$SCRIPT_DIR/mahimahi_qoe_test.sh" ;;
@@ -217,7 +217,7 @@ esac
 
 rm -f "$MPSHELL_STATUS_FILE" "$MPSHELL_READY_FILE"
 
-# ---------- 运行 mpshell ----------
+# ---------- Run mpshell ----------
 if [[ "$PARALLEL_RUN" != "1" ]]; then
   rm -f clog.log
   for f in slog.log skeys.log; do : > "$f"; done

@@ -21,15 +21,15 @@ typedef struct xqc_frag_sample_s {
   uint32_t size;
 } xqc_frag_sample_t;
 
-/* 一帧信息 */
+/* Information for one frame */
 typedef struct xqc_frame_info_s {
-  double start; /* 起始时间（秒） */
-  double dur;   /* 持续时长（秒） */
-  size_t bytes; /* 大小（字节） */
-  double kbps;  /* 码率（kbit/s） */
+  double start; /* Start time in seconds */
+  double dur;   /* Duration in seconds */
+  size_t bytes; /* Size in bytes */
+  double kbps;  /* Bitrate in kbit/s */
 } xqc_frame_info_t;
 
-/* 一个 chunk 的所有帧 */
+/* All frames in one chunk */
 typedef struct xqc_chunk_info_s {
   uint32_t          frame_count;
   xqc_frame_info_t *frames;

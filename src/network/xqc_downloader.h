@@ -26,16 +26,16 @@
 
 #define XQC_PLAYER_TOKEN_LEN 8192
 
-/* 取消请求的 error_code（on_complete 里可以识别是“主动中断”） */
+/* Cancellation error_code, identifiable in on_complete */
 #define XQC_DL_ERR_CANCELLED 1
 
-/* 请求头（用于请求时传入） */
+/* Headers supplied with a request */
 typedef struct {
     const char *name;
     const char *value;
 } xqc_downloader_header_t;
 
-/* 响应头视图（用于回调中查看） */
+/* Response header view exposed to callbacks */
 typedef struct {
     const char *name;
     const char *value;
@@ -46,19 +46,19 @@ typedef struct {
     size_t count;
 } xqc_downloader_resp_headers_t;
 
-/* 请求描述：既用于 send() 入参，也用于回调里返回 */
+/* Request descriptor passed to send() and returned in callbacks */
 typedef struct {
     const char *method;                      /* e.g. "GET" */
     const char *url;                         /* e.g. "https://host:port/path" */
 
-    const xqc_downloader_header_t *headers;  /* 额外请求头，可以为 NULL */
-    size_t headers_count;                    /* headers 数量，0 为无额外头 */
+    const xqc_downloader_header_t *headers;  /* Additional request headers; may be NULL */
+    size_t headers_count;                    /* Number of headers; 0 means no additional headers */
 
-    ssize_t recv_len;                        /* 已接收 body 长度 */
-    void   *user_tag;                        /* 用户自定义指针，原样带回 */
+    ssize_t recv_len;                        /* Number of body bytes received */
+    void   *user_tag;                        /* User pointer returned unchanged */
     xqc_h3_request_t *h3_request;
 
-    xqc_request_type_t request_type;         /* MPD_FILE/VIDEO_CHUNK 等 */
+    xqc_request_type_t request_type;         /* MPD_FILE, VIDEO_CHUNK, etc. */
     int video_index;
     int chunk_index;
     int rep_index;
@@ -68,16 +68,16 @@ typedef struct {
     int recv_fin;
 } xqc_downloader_request_t;
 
-/* 一些简单的统计数据 */
+/* Basic request statistics */
 typedef struct {
     uint64_t     recv_body_size;
     uint64_t     out_of_order_count;
-    double       elapsed_sec;    /* 整个请求时间（秒） */
+    double       elapsed_sec;    /* Total request time in seconds */
     const char  *assembling_delay;
     int          stream_id;
 } xqc_downloader_stats_t;
 
-/* 回调类型 */
+/* Callback types */
 typedef void (*xqc_downloader_on_header_pt)(
     xqc_downloader_t *dl,
     const xqc_downloader_request_t *req,
@@ -94,8 +94,8 @@ typedef void (*xqc_downloader_on_body_pt)(
 typedef void (*xqc_downloader_on_complete_pt)(
     xqc_downloader_t *dl,
     const xqc_downloader_request_t *req,
-    int error_code,                                  /* 0=正常完成，非0=错误/取消 */
-    const xqc_downloader_stats_t *stats,             /* 正常完成时可能有统计数据 */
+    int error_code,                                  /* 0 on success, nonzero on error or cancellation */
+    const xqc_downloader_stats_t *stats,             /* Statistics may be available on successful completion */
     void *user_ctx);
 
 typedef void (*xqc_downloader_qoe_update_pt)(
@@ -103,7 +103,7 @@ typedef void (*xqc_downloader_qoe_update_pt)(
 
 typedef void (*xqc_downloader_task_pt)(void *user_ctx);
 
-/* 回调集合 */
+/* Callback set */
 typedef struct {
     xqc_downloader_on_header_pt   on_response_header;
     xqc_downloader_on_body_pt     on_response_body;

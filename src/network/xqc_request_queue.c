@@ -1,7 +1,7 @@
 #include "xqc_request_queue.h"
 #include <stdlib.h>  /* malloc, free */
 
-/* 初始化队列 */
+/* Initialize the queue */
 int
 xqc_request_queue_init(xqc_request_queue_t *q, size_t capacity)
 {
@@ -23,7 +23,7 @@ xqc_request_queue_init(xqc_request_queue_t *q, size_t capacity)
     return 0;
 }
 
-/* 销毁队列 */
+/* Destroy the queue */
 void
 xqc_request_queue_destroy(xqc_request_queue_t *q)
 {
@@ -42,7 +42,7 @@ xqc_request_queue_destroy(xqc_request_queue_t *q)
     q->size     = 0;
 }
 
-/* 判空 */
+/* Check whether the queue is empty */
 int
 xqc_request_queue_is_empty(const xqc_request_queue_t *q)
 {
@@ -52,7 +52,7 @@ xqc_request_queue_is_empty(const xqc_request_queue_t *q)
     return (q->size == 0);
 }
 
-/* 判满 */
+/* Check whether the queue is full */
 int
 xqc_request_queue_is_full(const xqc_request_queue_t *q)
 {
@@ -62,7 +62,7 @@ xqc_request_queue_is_full(const xqc_request_queue_t *q)
     return (q->size == q->capacity);
 }
 
-/* 入队：在 tail 写一个元素，然后 tail = (tail+1) % capacity */
+/* Enqueue at tail, then advance tail = (tail+1) % capacity */
 int
 xqc_request_queue_enqueue(xqc_request_queue_t *q,
                           const xqc_request_state_t *val)
@@ -72,16 +72,16 @@ xqc_request_queue_enqueue(xqc_request_queue_t *q,
     }
 
     if (xqc_request_queue_is_full(q)) {
-        return -1;  /* 队满 */
+        return -1;  /* Queue is full */
     }
 
-    q->data[q->tail] = *val;  /* 按值拷贝整个结构体 */
+    q->data[q->tail] = *val;  /* Copy the entire struct by value */
     q->tail = (q->tail + 1) % q->capacity;
     q->size++;
     return 0;
 }
 
-/* 出队：从 head 读一个元素，然后 head = (head+1) % capacity */
+/* Dequeue at head, then advance head = (head+1) % capacity */
 int
 xqc_request_queue_dequeue(xqc_request_queue_t *q,
                           xqc_request_state_t *out)
@@ -127,7 +127,7 @@ xqc_request_queue_remove(xqc_request_queue_t *q,
     return 0;
 }
 
-/* 查看队头但不删除 */
+/* Read the head without removing it */
 int
 xqc_request_queue_front(const xqc_request_queue_t *q,
                         xqc_request_state_t *out)
