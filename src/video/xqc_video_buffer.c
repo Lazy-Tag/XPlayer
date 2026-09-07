@@ -1,7 +1,7 @@
 
 #include "xqc_video_buffer.h"
 
-/* 一次性分配一个大块内存 */
+/* Allocate the buffer in one block */
 int xqc_player_buffer_init(xqc_player_buffer_t *b, size_t capacity) {
   b->data = malloc(capacity);
   if (!b->data)
@@ -12,14 +12,14 @@ int xqc_player_buffer_init(xqc_player_buffer_t *b, size_t capacity) {
   return 0;
 }
 
-/* 释放内存 */
+/* Free the allocated memory */
 void xqc_player_buffer_destroy(xqc_player_buffer_t *b) {
   if (!b || !b->data) return;
   free(b->data);
   b->data = NULL;
 }
 
-// 一次性写入 up to len 字节，返回实际写入的字节数（<= len）
+/* Write up to len bytes and return the number written (<= len) */
 inline size_t xqc_player_buffer_write(xqc_player_buffer_t *b,
                                            const uint8_t *src, size_t len) {
   size_t head = atomic_load_explicit(&b->head, memory_order_relaxed);
@@ -27,11 +27,11 @@ inline size_t xqc_player_buffer_write(xqc_player_buffer_t *b,
   size_t free_space = (tail + b->cap - head - 1) % b->cap;
 
   if (free_space == 0) {
-    return 0; // 满
+    return 0; /* Full */
   }
   size_t to_write = (len < free_space ? len : free_space);
 
-  // 分两段写：第一段到 buffer 末尾，第二段从头开始
+  /* Write in two parts: to the end of the buffer, then from the beginning */
   size_t chunk = b->cap - head;
   if (chunk > to_write)
     chunk = to_write;
@@ -45,18 +45,18 @@ inline size_t xqc_player_buffer_write(xqc_player_buffer_t *b,
   return to_write;
 }
 
-// 一次性读 up to len 字节，返回实际读到的字节数（<= len）
+/* Read up to len bytes and return the number read (<= len) */
 inline size_t xqc_player_buffer_read(xqc_player_buffer_t *b,
                                           uint8_t *dst, size_t len) {
   size_t tail = atomic_load_explicit(&b->tail, memory_order_relaxed);
   size_t head = atomic_load_explicit(&b->head, memory_order_acquire);
   size_t avail = (head + b->cap - tail) % b->cap;
   if (avail == 0) {
-    return 0; // 空
+    return 0; /* Empty */
   }
   size_t to_read = (len < avail ? len : avail);
 
-  // 分两段读：第一段到 buffer 末尾，第二段从头开始
+  /* Read in two parts: to the end of the buffer, then from the beginning */
   size_t chunk = b->cap - tail;
   if (chunk > to_read)
     chunk = to_read;

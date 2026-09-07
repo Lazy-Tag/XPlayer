@@ -68,9 +68,7 @@ COLOR_STAR = "#A43337"
 COLOR_INSET = "#7373B9"
 REFERENCE_FONT_FAMILY = "Calibri"
 FALLBACK_FONT_FAMILY = "Arial"
-REFERENCE_FONT_PATH = Path(
-    "/Users/bytedance/Library/Fonts/Calibri Regular.ttf"
-)
+REFERENCE_FONT_PATH = Path.home() / "Library" / "Fonts" / "Calibri Regular.ttf"
 EPS = 1e-12
 
 KEY_COLUMNS: Sequence[str] = (

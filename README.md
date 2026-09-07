@@ -1,96 +1,69 @@
 # XPlayer
 
-XPlayer is a short-video player and experiment framework built on a customized
-XQUIC transport. The primary implementation is in `src/`; experiment
-runners, training, plotting and tools are in `script/`.
+## Player overview and features
 
-## Dependencies and checkout
+XPlayer is a multi-stream short-video player and end-to-end experimentation
+platform that contains the implementation of **Amphi**. It connects
+application-layer preloading, adaptive bitrate selection (ABR), and bandwidth
+allocation with a real HTTP/3 and multi-path QUIC transport stack built on
+XQUIC. This common pipeline supports controlled comparisons of short-video
+algorithms at both the application and transport layers.
 
-```bash
-git clone --recurse-submodules https://github.com/Lazy-Tag/XPlayer.git
-cd XPlayer
-# For an existing clone:
-git submodule update --init --recursive
-```
+The Linux player downloads DASH video over the network, parses MPD manifests
+and fragmented MP4 data, and uses a timed playback consumer to track playback,
+buffer occupancy, stalls, and video switches. Its main features are:
 
-The private `third_party/xquic` repository contains the customized protocol
-branch and owns its pinned `third_party/boringssl` submodule. The independent
-`third_party/short-video_streaming_trace_set` repository supplies the network
-and swipe traces. Git credentials must permit access to the private
-repositories. Submodule commits are pinned; ordinary setup must not update
-them to the latest branch head.
+- **Multi-video preloading and ABR.** Pluggable policies include Dashlet,
+  DeLoad, Gamora, and Amphi. Dashlet and DeLoad use MPC-based bitrate selection;
+  Gamora jointly selects a chunk and its representation using a learned
+  policy. A throughput-based ABR option is also available.
+- **Amphi scheduling.** The Multi-Stream Scheduler uses a semi-Markov decision
+  process (SMDP) to allocate bandwidth using user-swipe distributions and
+  playback/download states. The default experiments use three concurrent
+  video slots and a lookahead horizon of three transitions. Amphi combines
+  this allocation with multi-stream-aware MPC, server-side data scheduling,
+  and client-side ACK scheduling through the customized XQUIC stack.
+- **Transport comparisons.** Experiments support single-path and multi-path
+  transmission, including MinRTT, XLINK, and Chorus configurations, as well as
+  selectable congestion-control algorithms.
+- **Trace-driven playback.** The modified `mpshell` replays Wi-Fi and cellular
+  bandwidth and RTT traces. The player samples swipe times from empirical
+  per-video distributions. Within each comparison group, methods use the same
+  media, network conditions, and sampled swipe sequence. Optional experiments
+  cover fast swipes, pause, back navigation, seeking, and playback speed changes.
+- **Evaluation and measurement.** The runners automate baseline comparisons,
+  component ablations, and parameter sweeps, and export QoE, bitrate,
+  rebuffering, startup delay, bandwidth waste, and transport measurements.
+  CPU and memory measurements and plotting scripts are also available.
 
-| Dependency | Repository | Original upstream |
-| --- | --- | --- |
-| XQUIC | [Lazy-Tag/xquic](https://github.com/Lazy-Tag/xquic) | [alibaba/xquic](https://github.com/alibaba/xquic) |
-| mpshell | [Lazy-Tag/mpshell](https://github.com/Lazy-Tag/mpshell) | [yangfurong/mahimahi_mpshell](https://github.com/yangfurong/mahimahi_mpshell) |
-| Trace corpus | [short-video_streaming_trace_set](https://github.com/Lazy-Tag/short-video_streaming_trace_set) | Same repository |
+## Running experiments
 
-BoringSSL is pinned by XQUIC from
-[google/boringssl](https://github.com/google/boringssl). The mpshell repository
-retains all existing upstream and reproduction branches; XPlayer pins its
-`perf/xplayer-integration` branch at `third_party/mpshell`.
+Prepare the Linux environment, player/server binaries, and video resources as
+specified in the [setup instructions](docs/development.md#experiment-setup).
+Download the anonymous dependency snapshots into the following directories:
 
-On Debian/Ubuntu, install a C/C++ toolchain, CMake, libevent, libxml2, CUnit,
-OpenSSL, Python and the Python environment tools:
+| Dependency | Directory |
+| --- | --- |
+| [XQUIC](https://anonymous.4open.science/r/xquic/README.md) | `third_party/xquic/` |
+| [Trace set](https://anonymous.4open.science/r/short-video_streaming_trace_set/README.md) | `third_party/short-video_streaming_trace_set/` |
+| [mpshell](https://anonymous.4open.science/r/mpshell/README.md) | `third_party/mpshell/` |
 
-```bash
-sudo apt-get install build-essential cmake libevent-dev libxml2-dev \
-    libcunit1-dev openssl python3 python3-venv
-cmake -S third_party/xquic/third_party/boringssl \
-    -B third_party/xquic/third_party/boringssl/build \
-    -DBUILD_SHARED_LIBS=0 -DCMAKE_C_FLAGS=-fPIC -DCMAKE_CXX_FLAGS=-fPIC
-cmake --build third_party/xquic/third_party/boringssl/build \
-    --target ssl crypto --parallel 4
-python3 -m venv script/.venv
-script/.venv/bin/pip install -r script/requirements-xplayer.txt
-```
+These links provide browsable snapshots, not Git clone endpoints; download and
+extract their contents into the listed directories.
 
-## Build and test
-
-```bash
-./script/validate.sh build
-./script/validate.sh test
-# Separate protocol regression suite:
-./script/validate.sh protocol
-```
-
-Executables are `build/player/player`, `build/player/player_debug` and
-`build/demo/demo_server`. `XPLAYER_BUILD_DIR` selects another build directory
-for both validation and experiment scripts. Set `XPLAYER_XQUIC_TESTS=OFF` to
-build the player and server without XQUIC's own test/example build group.
-See [development guidance](docs/development.md) for the configuration knobs
-and [known baseline validation limits](docs/architecture.md#baseline-validation-limits).
-
-## Experiments
-
-Experiments require the patched `mpshell` from `third_party/mpshell`, network
-namespace/TUN support and the existing sudo permissions needed by its runner.
-Video media is local deployment data. Prepare it using the
-[video resource layout](docs/video-resources.md).
+From `script/`, run Amphi and the XLINK variants of Dashlet, DeLoad,
+and Gamora with four parallel jobs:
 
 ```bash
-cd script
-./qoe_test.py -m 0 --jobs 4
-./test_overall.py --help
+./qoe_test.py -m 5 --jobs 4
 ```
 
-The default run selects Amphi. Baseline comparisons use XLINK variants of
-Dashlet, DeLoad and Gamora; Amphi's configuration is unchanged. Models remain
-under `script/rl/models/`; media stays under `script/video_resources/`.
-Trace selection is pinned to the same 367 files used before the repository
-split. Runtime output and private TLS keys are ignored by Git.
-See the [experiment guide](docs/experiments.md) for experiment, analysis,
-plotting, training and utility commands.
+Results are written to `stats_<timestamp>/`. Generate the performance breakdown
+from those results:
 
-## Project ownership
+```bash
+./plot/qoe_breakdown.py stats_*
+```
 
-The [documentation index](docs/README.md) covers architecture, development,
-experiments, training and video resources.
-Read [AGENTS.md](AGENTS.md), [architecture](docs/architecture.md) and
-[CONTRIBUTING.md](CONTRIBUTING.md) for XPlayer development. XQUIC's separate
-rules apply only to changes in its dependency branch. Its API and protocol
-documentation live in `third_party/xquic/docs/`.
-
-XPlayer and its XQUIC-derived code retain the [Apache 2.0 license](LICENSE).
-Each dependency retains its own license and attribution.
+The plotting command writes `performance_breakdown.png` and
+`performance_breakdown.pdf`.

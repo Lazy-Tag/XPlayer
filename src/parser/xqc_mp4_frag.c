@@ -20,7 +20,7 @@ int xqc_parse_trex(xqc_box_t *moov, xqc_trex_t *out) {
   return 1;
 }
 
-/* --- 在 buf 中查找 type box --- */
+/* --- Find a box of the given type in buf --- */
 static int find_box(const uint8_t *buf, size_t sz, const char *type,
                     size_t *off, size_t *bsz) {
   size_t o = 0;
@@ -42,7 +42,7 @@ static int find_box(const uint8_t *buf, size_t sz, const char *type,
   return 0;
 }
 
-/* --- 在 container payload 中按 path 找到 payload --- */
+/* --- Follow path through the container payload to find the target payload --- */
 static int find_box_path(const uint8_t *buf, size_t sz, const char *path[],
                          int depth, const uint8_t **out_p, size_t *out_sz) {
   const uint8_t *p = buf;
@@ -141,7 +141,7 @@ xqc_chunk_info_t *xqc_mp4_get_chunk_info(xqc_box_t *moov,
     return NULL;
   }
 
-  /* 1. 从 moov box 读取 timescale */
+  /* 1. Read timescale from the moov box */
   const char *mdhd_path[] = {"trak", "mdia", "mdhd"};
   xqc_box_t *mdhd = xqc_box_path(moov, mdhd_path, 3);
   if (!mdhd || mdhd->payload_size < 1) {
@@ -155,13 +155,13 @@ xqc_chunk_info_t *xqc_mp4_get_chunk_info(xqc_box_t *moov,
   }
   uint32_t timescale = xqc_be32(mdhd->payload + ts_off);
 
-  /* 2. 解析 trex 默认值 */
+  /* 2. Parse trex defaults */
   xqc_trex_t trex;
   if (!xqc_parse_trex(moov, &trex)) {
     return NULL;
   }
 
-  /* 3. 在本段数据里找 moof box */
+  /* 3. Find the moof box in this fragment */
   size_t moof_off;
   if (!find_box(chunk_buf, chunk_len, "moof", &moof_off, moof_sz)) {
     return NULL;
@@ -171,7 +171,7 @@ xqc_chunk_info_t *xqc_mp4_get_chunk_info(xqc_box_t *moov,
   const uint8_t *mf_payload = moof_p + hdr;
   size_t mf_psz = *moof_sz - hdr;
 
-  /* 4. 解析 tfhd 默认值；优先级高于 trex */
+  /* 4. Parse tfhd defaults, which take precedence over trex */
   uint32_t default_duration = trex.def_dur;
   uint32_t default_size = trex.def_size;
   const char *path_tfhd[] = {"traf", "tfhd"};
@@ -190,7 +190,7 @@ xqc_chunk_info_t *xqc_mp4_get_chunk_info(xqc_box_t *moov,
     }
   }
 
-  /* 5. 在 moof payload 里找 trun */
+  /* 5. Find trun in the moof payload */
   const char *path_trun[] = {"traf", "trun"};
   const uint8_t *trun_p;
   size_t trun_sz;
@@ -199,7 +199,7 @@ xqc_chunk_info_t *xqc_mp4_get_chunk_info(xqc_box_t *moov,
     return NULL;
   }
 
-  /* 6. 解析 trun header */
+  /* 6. Parse the trun header */
   uint32_t flags = (trun_p[1] << 16) | (trun_p[2] << 8) | trun_p[3];
   uint32_t scnt = xqc_be32(trun_p + 4);
   size_t idx = 8;
@@ -222,7 +222,7 @@ xqc_chunk_info_t *xqc_mp4_get_chunk_info(xqc_box_t *moov,
     return NULL;
   }
 
-  /* 7. 分配并填充输出结构 */
+  /* 7. Allocate and populate the output structure */
   xqc_chunk_info_t *out = calloc(1, sizeof(xqc_chunk_info_t));
   if (!out) {
     return NULL;

@@ -5,7 +5,7 @@ int read_hdr(const uint8_t *b, size_t len, uint64_t *box_sz, size_t *hdr_sz) {
     return 0;
   uint32_t s32 = xqc_be32(b);
   if (s32 == 0)
-    return 0; /* 不支持到文件尾 */
+    return 0; /* Extending to the end of the file is unsupported */
   if (s32 == 1) {
     if (len < 16)
       return 0;
@@ -39,7 +39,7 @@ xqc_box_t *new_box(const char *tp, uint64_t size, const uint8_t *payload,
   return b;
 }
 
-/* ---------- 递归解析子盒子 ---------- */
+/* ---------- Recursively parse child boxes ---------- */
 int parse_children(xqc_box_t *p) {
   if (!is_container(p->type))
     return 1;
@@ -78,7 +78,7 @@ int parse_children(xqc_box_t *p) {
 
 int xqc_box_parse_init(const uint8_t *buf, size_t len, xqc_box_t ***roots,
                        size_t *root_cnt) {
-  /* 找 ftyp */
+  /* Find ftyp */
   size_t o = 0;
   uint64_t s;
   size_t h;
@@ -87,7 +87,7 @@ int xqc_box_parse_init(const uint8_t *buf, size_t len, xqc_box_t ***roots,
   size_t off_ftyp = o, sz_ftyp = (size_t)s;
   o += s;
 
-  /* 找 moov（紧跟其后或中间有 free） */
+  /* Find moov, either immediately after ftyp or after a free box */
   while (o + 8 <= len) {
     if (!read_hdr(buf + o, len - o, &s, &h))
       return 0;

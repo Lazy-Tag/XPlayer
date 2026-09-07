@@ -1,6 +1,6 @@
 ### demo client/server ###
 
-# 公共：视频/MPD/MP4 解析等
+# Shared video, MPD, and MP4 parsing sources
 set(VIDEO_SOURCES
         abr/xqc_abr_bandwidth_estimator.c
         abr/xqc_abr_util.c
@@ -49,12 +49,12 @@ set(VIDEO_SOURCES
         network/xqc_request_queue.c
 )
 
-# player 公共源码
+# Shared player sources
 set(COMMON_SOURCES
         ${VIDEO_SOURCES}
 )
 
-# Windows 依赖（若需要 getopt）
+# Windows dependencies, including getopt if needed
 if(${CMAKE_SYSTEM_NAME} MATCHES "Windows")
     set(GETOPT_SOURCES ${GETOPT_SOURCES})
 endif()

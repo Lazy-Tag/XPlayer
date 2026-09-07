@@ -209,7 +209,7 @@ def start_demo_server(
     if stdbuf:
         cmd = [stdbuf, "-oL", "-eL"] + cmd
     else:
-        print("[WARN] stdbuf/gstdbuf 不可用，将使用默认缓冲（可能会有延迟）。")
+        print("[WARN] stdbuf/gstdbuf is unavailable; using default buffering, which may delay output.")
 
     env = os.environ.copy()
     if extra_env:
@@ -257,7 +257,7 @@ def cleanup_runtime_processes() -> None:
                        check=False,
                        cwd=SCRIPT_DIR)
     except Exception as e:
-        print(f"[WARN] cleanup_runtime_processes: 调用 kill.sh 失败: {e}")
+        print(f"[WARN] cleanup_runtime_processes: Failed to invoke kill.sh: {e}")
 
     for process_name in RUNTIME_PROCESS_NAMES:
         try:
@@ -281,7 +281,7 @@ def stop_demo_server(proc: subprocess.Popen, isolated: bool = False) -> None:
         try:
             cleanup_runtime_processes()
         except Exception as e:
-            print(f"[WARN] stop_demo_server: 清理进程失败: {e}")
+            print(f"[WARN] stop_demo_server: Failed to clean up processes: {e}")
         finally:
             try:
                 proc.wait(timeout=5)
@@ -303,7 +303,7 @@ def stop_demo_server(proc: subprocess.Popen, isolated: bool = False) -> None:
     except ProcessLookupError:
         pass
     except Exception as e:
-        print(f"[WARN] stop_demo_server: 停止 server 失败: {e}")
+        print(f"[WARN] stop_demo_server: Failed to stop the server: {e}")
         try:
             if proc.poll() is None:
                 os.killpg(proc.pid, signal.SIGKILL)
@@ -391,7 +391,7 @@ def run_shell(cell_up, cell_down, wifi_up, wifi_down,
             try:
                 log_fp = open(log_path, "wb")
             except Exception as e:
-                print(f"[WARN] 打开 client 日志失败: {e}")
+                print(f"[WARN] Failed to open client log: {e}")
 
         try:
             while True:
@@ -406,7 +406,7 @@ def run_shell(cell_up, cell_down, wifi_up, wifi_down,
                     try:
                         log_fp.write(chunk)
                     except Exception as e:
-                        print(f"[WARN] 写 client 日志失败: {e}")
+                        print(f"[WARN] Failed to write client log: {e}")
                         log_fp.close()
                         log_fp = None
         finally:
@@ -464,7 +464,7 @@ def run_shell(cell_up, cell_down, wifi_up, wifi_down,
         try:
             log_fp = open(log_path, "wb")
         except Exception as e:
-            print(f"[WARN] 打开 client 日志失败: {e}")
+            print(f"[WARN] Failed to open client log: {e}")
 
     timed_out = False
     cancelled = False
@@ -488,7 +488,7 @@ def run_shell(cell_up, cell_down, wifi_up, wifi_down,
                 log_fp.write(chunk)
                 log_fp.flush()
             except Exception as e:
-                print(f"[WARN] 写 client 日志失败: {e}")
+                print(f"[WARN] Failed to write client log: {e}")
                 log_fp.close()
                 log_fp = None
 

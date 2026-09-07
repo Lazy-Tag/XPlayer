@@ -19,10 +19,10 @@ typedef struct xqc_abr_ctx_s {
     int switches;
 } xqc_abr_ctx_t;
 
-/* 默认调度入口：调用 player->config.abr_select 指向的具体 ABR 实现 */
+/* Default dispatch: call the ABR implementation in player->config.abr_select */
 int xqc_abr_select(xqc_player_ctx_t *player);
 
-/* 更新吞吐窗口；返回 0 表示本次 sample 被跳过 */
+/* Update the throughput window; return 0 if the sample is skipped */
 double xqc_abr_update(xqc_player_ctx_t *player, double last_tp_mbps);
 double xqc_abr_update_weighted(xqc_player_ctx_t *player,
                                double last_tp_mbps,

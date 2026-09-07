@@ -1,11 +1,9 @@
 [submodule "third_party/xquic"]
 	path = third_party/xquic
-	url = https://github.com/Lazy-Tag/xquic.git
-	branch = perf/xplayer-integration
+	url = https://anonymous.4open.science/r/xquic/
 [submodule "third_party/short-video_streaming_trace_set"]
 	path = third_party/short-video_streaming_trace_set
-	url = https://github.com/Lazy-Tag/short-video_streaming_trace_set.git
+	url = https://anonymous.4open.science/r/short-video_streaming_trace_set/
 [submodule "third_party/mpshell"]
 	path = third_party/mpshell
-	url = https://github.com/Lazy-Tag/mpshell.git
-	branch = perf/xplayer-integration
+	url = https://anonymous.4open.science/r/mpshell/

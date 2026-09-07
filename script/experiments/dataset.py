@@ -29,7 +29,7 @@ def packaged_trace_set_dir() -> str:
     if not _has_trace_dataset(path):
         raise RuntimeError(
             f"packaged trace set is incomplete: {path}; "
-            "run git submodule update --init --recursive")
+            "see README.md for anonymous dependency download instructions")
     switch_dir = os.path.join(path, "switch_trace")
     if not os.path.isdir(switch_dir):
         raise RuntimeError(f"packaged trace set has no switch_trace: {path}")
@@ -240,14 +240,14 @@ def _decimal_to_text(v: Decimal) -> str:
 
 def build_global_switch_trace(switch_model_dir: str) -> str:
     if not os.path.isdir(switch_model_dir):
-        raise RuntimeError(f"switch_model 目录不存在，无法生成全局分布：{switch_model_dir}")
+        raise RuntimeError(f"switch_model directory does not exist; cannot build a global distribution: {switch_model_dir}")
 
     files = sorted(
         fn for fn in os.listdir(switch_model_dir)
         if fn.startswith("video_") and fn.endswith(".txt")
     )
     if not files:
-        raise RuntimeError(f"switch_model 目录没有 video_*.txt，无法生成全局分布：{switch_model_dir}")
+        raise RuntimeError(f"switch_model directory has no video_*.txt files; cannot build a global distribution: {switch_model_dir}")
 
     counts: Dict[Decimal, int] = defaultdict(int)
     max_total = Decimal("0")
@@ -287,7 +287,7 @@ def build_global_switch_trace(switch_model_dir: str) -> str:
                 counts[t] += cnt
 
     if max_total <= 0:
-        raise RuntimeError(f"switch_model 目录没有有效 total length：{switch_model_dir}")
+        raise RuntimeError(f"switch_model directory has no valid total length: {switch_model_dir}")
 
     runtime_dir = os.path.join(SCRIPT_DIR, "tmp")
     os.makedirs(runtime_dir, exist_ok=True)

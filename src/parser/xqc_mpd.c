@@ -256,7 +256,7 @@ xqc_mpd_ctx_t *parse_mpd(uint8_t *content, size_t content_len) {
           rep->frame_rate = rep_frame_rate;
         }
 
-        /* 寻找 BaseURL 节点 */
+        /* Find the BaseURL node */
         xmlNode *child_node = rep_node->children;
         for (; child_node; child_node = child_node->next) {
           if (child_node->type == XML_ELEMENT_NODE) {
@@ -268,7 +268,7 @@ xqc_mpd_ctx_t *parse_mpd(uint8_t *content, size_t content_len) {
               }
             } else if (xmlStrcmp(child_node->name,
                                  (const xmlChar *)"SegmentBase") == 0) {
-              /* 获取 SegmentBase 的属性 */
+              /* Read SegmentBase attributes */
               xmlChar *indexRange =
                   xmlGetProp(child_node, (const xmlChar *)"indexRange");
               if (indexRange) {
@@ -282,7 +282,7 @@ xqc_mpd_ctx_t *parse_mpd(uint8_t *content, size_t content_len) {
                 rep->timescale = atoi((const char *)timescale);
                 xmlFree(timescale);
               }
-              /* 寻找 Initialization 节点 */
+              /* Find the Initialization node */
               xmlNode *init_node = child_node->children;
               for (; init_node; init_node = init_node->next) {
                 if (init_node->type == XML_ELEMENT_NODE &&

@@ -1,14 +1,14 @@
 #!/bin/bash
-# 文件名：mahimahi_qoe_test.sh
-# 用法：在 mpshell 环境下运行 client，自动探测 ingress-cell 和 ingress-wifi
-#       支持传入循环次数：./network/mahimahi_qoe_test.sh <rounds> [client_args...]
+# File: mahimahi_qoe_test.sh
+# Run the client inside mpshell, detecting ingress-cell and ingress-wifi automatically
+#       Usage: ./network/mahimahi_qoe_test.sh [client_args...]
 
 set -e
 
 usage() {
   cat <<EOF
 Usage: $0 [client_args...]
-  player_args   传给 player 的所有参数
+  player_args   Arguments passed to the player
 EOF
   exit 1
 }
@@ -35,7 +35,7 @@ cleanup() {
 
 trap cleanup EXIT INT TERM
 
-# 3) 探测 mahimahi 接口名
+# 3) Detect Mahimahi interface names
 cell_iface=$(ip addr | awk -F': ' '/^[0-9]+: ingress-cell/ {print $2; exit}' | sed 's/:.*//')
 wifi_iface=$(ip addr | awk -F': ' '/^[0-9]+: ingress-wifi/ {print $2; exit}' | sed 's/:.*//')
 
@@ -136,7 +136,7 @@ while (( arg_idx < ${#original_args[@]} )); do
   esac
 done
 
-# 检查用户是否已经通过 -i 手动指定了接口
+# Check whether interfaces were already supplied with -i
 inject_ifaces=true
 for arg in "${client_base_args[@]}"; do
   if [[ "$arg" == "-i" ]]; then
@@ -145,7 +145,7 @@ for arg in "${client_base_args[@]}"; do
   fi
 done
 
-# 构造最终的 client 参数列表
+# Build the final client argument list
 if $inject_ifaces; then
   first_path="${XQC_FIRST_PATH:-wifi}"
   if [[ "$first_path" == "cell" ]]; then

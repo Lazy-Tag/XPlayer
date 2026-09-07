@@ -1,6 +1,6 @@
 #include "xqc_mp4_index.h"
 
-/* 解析 sidx，不变 */
+/* Parse sidx */
 int parse_sidx(const uint8_t *buf, size_t buf_size, int64_t *out_first_offset,
                uint32_t **out_ref_sizes, uint32_t *out_ref_count) {
   const uint8_t *p = buf;

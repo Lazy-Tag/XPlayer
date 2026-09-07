@@ -327,10 +327,10 @@ def parse_args() -> argparse.Namespace:
         "dataset_root",
         nargs="?",
         default=None,
-        help=("BBB 数据集根目录，视频必须位于 <root>/video_set；"
-              "网络使用固定 third_party/short-video_streaming_trace_set/trace_set；"
-              "默认 script/video_resources/bbb/default；使用 --chunk-duration "
-              "时默认 script/video_resources/bbb/chunks"),
+        help=("BBB dataset root; videos must be under <root>/video_set; "
+              "network inputs use the fixed third_party/short-video_streaming_trace_set/trace_set; "
+              "default: script/video_resources/bbb/default; with --chunk-duration, "
+              "the default is script/video_resources/bbb/chunks"),
     )
     ap.add_argument(
         "--player",
@@ -540,18 +540,18 @@ def parse_group_selection(raw: Optional[str], total_pairs: int) -> Optional[Set[
             start = int(left)
             end = int(right)
             if start > end:
-                raise RuntimeError(f"--only-group={raw} 不合法；范围 {token} 逆序")
+                raise RuntimeError(f"--only-group={raw} is invalid: range {token} is reversed")
             groups.update(range(start, end + 1))
         else:
             groups.add(int(token))
 
     if not groups:
-        raise RuntimeError(f"--only-group={raw} 不合法；未解析到 group")
+        raise RuntimeError(f"--only-group={raw} is invalid: no groups were parsed")
 
     bad = [g for g in sorted(groups) if g <= 0 or g > total_pairs]
     if bad:
         raise RuntimeError(
-            f"--only-group={raw} 不合法；group {bad[0]} 超出范围 1..{total_pairs}"
+            f"--only-group={raw} is invalid: group {bad[0]} is outside 1..{total_pairs}"
         )
 
     return groups
@@ -974,10 +974,10 @@ def build_trace_pairs(args: argparse.Namespace,
         scenes = scan_traces(network_dir)
         for scene, data in list(scenes.items()):
             if not data["wifi"] or not data.get("lte_pairs"):
-                print(f"⚠️  场景 {scene} 缺少 Wi-Fi 或 LTE，跳过")
+                print(f"⚠️  Scene {scene} is missing Wi-Fi or LTE; skipping")
                 del scenes[scene]
         if not scenes:
-            raise RuntimeError("❌ 未找到任何完整场景")
+            raise RuntimeError("❌ No complete scenes found")
 
         for scene in sorted(scenes.keys()):
             data = scenes[scene]
@@ -1225,7 +1225,7 @@ def archive_run_log(result_dir: str, log_path: str, log_name: str) -> None:
     try:
         shutil.copy2(log_path, os.path.join(dst_dir, log_name))
     except Exception as e:
-        print(f"[WARN] 归档运行日志失败: {e}")
+        print(f"[WARN] Failed to archive run logs: {e}")
 
 
 def archive_transport_logs(
@@ -1246,7 +1246,7 @@ def archive_transport_logs(
         try:
             shutil.copy2(src, dst)
         except Exception as e:
-            print(f"[WARN] 归档传输层日志失败 {name}: {e}")
+            print(f"[WARN] Failed to archive transport logs {name}: {e}")
 
 
 def prepare_measurement_logs(runtime_dir: Optional[str] = None) -> None:
@@ -1387,7 +1387,7 @@ def main() -> None:
     if args.cold_start:
         global_switch_model_dir = build_global_switch_trace(switch_model_dir)
     elif not os.path.isdir(switch_model_dir):
-        print(f"[WARN] switch_model 目录不存在：{switch_model_dir}（仍将通过 -G 传入该路径）")
+        print(f"[WARN] switch_model directory does not exist: {switch_model_dir} (the path will still be passed through -G)")
 
     pairs_by_repeat: Dict[int, Dict[int, TracePair]] = {}
     pairs: List[TracePair] = []
@@ -1869,7 +1869,7 @@ def main() -> None:
                             ) as lf:
                                 lf.write(delta_out)
                         except Exception as exc:
-                            print(f"[WARN] 写 server 日志失败: {exc}")
+                            print(f"[WARN] Failed to write server log: {exc}")
 
                     if args.owd_measurement:
                         append_measurement_logs(log_path, runtime_dir)
@@ -1957,7 +1957,7 @@ def main() -> None:
                         )
                         print(f"[Abnormal] {reason}")
                         print(
-                            "[Abnormal] 已保留当前组日志: "
+                            "[Abnormal] Preserved logs for the current group: "
                             f"{abnormal_dir}"
                         )
 
@@ -2210,9 +2210,9 @@ def main() -> None:
                     progress.message("[CANCEL] QoE run stopped")
                     raise SystemExit(130)
 
-                print(f">>> 完成，结果写入目录: {result_dir}")
+                print(f">>> Completed; results written to: {result_dir}")
                 print(
-                    ">>> 每次 client 输出日志写入目录: "
+                    ">>> Per-run client output logs written to: "
                     f"{os.path.join(result_dir, 'run_logs')}"
                 )
                 return
@@ -2348,7 +2348,7 @@ def main() -> None:
                         with open(log_path, "a", encoding="utf-8", errors="ignore") as lf:
                             lf.write(delta_out)
                     except Exception as e:
-                        print(f"[WARN] 写 server 日志失败: {e}")
+                        print(f"[WARN] Failed to write server log: {e}")
 
                 if args.owd_measurement:
                     append_measurement_logs(log_path)
@@ -2364,7 +2364,7 @@ def main() -> None:
                     fail_dir = preserve_runtime_logs(result_dir, reason)
                     raise RuntimeError(
                         f"{reason}\n"
-                        f"[FailFast] 已停止后续测试并保留日志: {fail_dir}"
+                        f"[FailFast] Stopped subsequent tests and preserved logs: {fail_dir}"
                     ) from run_error
 
                 runtime_error = detect_runtime_error(cli_text, delta_out)
@@ -2373,7 +2373,7 @@ def main() -> None:
                     fail_dir = preserve_runtime_logs(result_dir, reason)
                     raise RuntimeError(
                         f"{reason}\n"
-                        f"[FailFast] 已停止后续测试并保留日志: {fail_dir}"
+                        f"[FailFast] Stopped subsequent tests and preserved logs: {fail_dir}"
                     )
 
                 if args.lock_abr_decisions and not replay_trace:
@@ -2383,7 +2383,7 @@ def main() -> None:
                         fail_dir = preserve_runtime_logs(result_dir, reason)
                         raise RuntimeError(
                             f"{reason}\n"
-                            f"[FailFast] 已停止后续测试并保留日志: {fail_dir}"
+                            f"[FailFast] Stopped subsequent tests and preserved logs: {fail_dir}"
                         )
                     trace_path = os.path.join(
                         abr_decision_dir, f"{decision_key}.trace")
@@ -2403,7 +2403,7 @@ def main() -> None:
                     reason = f"{log_name}: {abnormal_gap}"
                     abnormal_dir = preserve_abnormal_logs(result_dir, reason)
                     print(f"[Abnormal] {reason}")
-                    print(f"[Abnormal] 已保留当前组日志: {abnormal_dir}")
+                    print(f"[Abnormal] Preserved logs for the current group: {abnormal_dir}")
 
                 archive_run_log(result_dir, log_path, log_name)
                 if args.archive_transport_logs:
@@ -2574,8 +2574,8 @@ def main() -> None:
         for fh in files.values():
             fh.close()
 
-    print(f">>> 完成，结果写入目录: {result_dir}")
-    print(f">>> 每次 client 输出日志写入目录: {LOG_DIR}")
+    print(f">>> Completed; results written to: {result_dir}")
+    print(f">>> Per-run client output logs written to: {LOG_DIR}")
 
 
 def cli() -> None:

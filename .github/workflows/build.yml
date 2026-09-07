@@ -14,6 +14,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          # This development checkout requires Git-capable submodule URLs.
+          # Anonymous snapshot URLs require manual download; see
+          # docs/development.md#dependency-changes.
           submodules: recursive
           token: ${{ secrets.XPLAYER_CHECKOUT_TOKEN || github.token }}
       - uses: actions/setup-python@v5
