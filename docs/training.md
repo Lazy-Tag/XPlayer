@@ -1,31 +1,32 @@
 # Gamora Baseline
 
-`script/rl/` contains the offline training script for the `-Q gamora` preloading
+[简体中文](zh-CN/training.md)
+
+`script/gamora_training/` contains the offline training script for the `-Q gamora` preloading
 baseline and the online Unix socket policy server. Models are stored in
-`script/rl/models/gamora/`: `policy.pt` is the default checkpoint, and
+`models/gamora/`: `policy.pt` is the default checkpoint, and
 `policy_v2.pt` retains the earlier version.
 
-Run the training and experiment commands below from `script/`. Run regression
-tests from the repository root.
+Run the commands below from the repository root with the Python environment active.
 
 Train on the local training dataset:
 
 ```bash
-python3 rl/train_gamora.py \
+python3 -B script/gamora_training/train.py \
   --dataset video_resources/bbb/training \
-  --output rl/models/gamora/policy.pt
+  --output models/gamora/policy.pt
 ```
 
 Training and testing use the fixed 89-case trace set in
-`../third_party/short-video_streaming_trace_set/trace_set`, without separate
-trace versions or mini subsets. `qoe_test.py` uses
-`rl/models/gamora/policy.pt` by default; an explicit `--gamora-policy` argument
+`third_party/short-video_streaming_trace_set/trace_set`, without separate
+trace versions or mini subsets. `run_test.py` uses
+`models/gamora/policy.pt` by default; an explicit `--gamora-policy` argument
 selects the specified model.
 
 The default command trains one shared model for `1s, 2s, 3s, 4s, 5s` chunks.
-The trainer automatically discovers `bbb_chunk_1s` through `bbb_chunk_5s`
-alongside `bbb_train`. It reads actual byte ranges and per-chunk durations
-from each MPD/SIDX, including a shorter final chunk, and covers the five
+The trainer looks for `chunks/1s` through `chunks/5s` alongside the training
+directory. It also supports the older `bbb_train` and `bbb_chunk_<N>s` layout.
+It reads actual byte ranges and per-chunk durations from each MPD/SIDX, including a shorter final chunk, and covers the five
 nominal durations as evenly as possible in each episode batch. Fixed
 validation uses the same balanced duration set, so the best checkpoint is
 selected by the aggregate return across all five chunk sizes.
@@ -36,13 +37,12 @@ Specify the datasets explicitly, or use only the original MPD as in the
 earlier training setup:
 
 ```bash
-python3 rl/train_gamora.py \
-  --dataset bbb_train \
-  --chunk-datasets bbb_chunk_1s bbb_chunk_2s bbb_chunk_3s \
-                   bbb_chunk_4s bbb_chunk_5s
+python3 -B script/gamora_training/train.py \
+  --dataset video_resources/bbb/training \
+  --chunk-datasets video_resources/bbb/chunks/{1,2,3,4,5}s
 
-python3 rl/train_gamora.py \
-  --dataset bbb_train \
+python3 -B script/gamora_training/train.py \
+  --dataset video_resources/bbb/training \
   --chunk-durations native
 ```
 
@@ -151,7 +151,7 @@ the Gamora Eq. (8) reward.
 
 The trainer uses a joint `(video, chunk, bitrate)` action space with no idle
 action. The default absolute number of downloadable videos is 12, matching
-`qoe_test.py` with `-B 12`. Training requests only `V0` through `V11`; this
+`run_test.py` with `-B 12`. Training requests only `V0` through `V11`; this
 range does not move as the current video advances. Playback, QoE, waste rate,
 and training reward cover only `V0` through `V9`. When all chunks from the
 12 videos have been downloaded, the simulator continues accounting for
@@ -254,21 +254,15 @@ approximate KL over unprojected PPO samples exceeds `0.03`, limiting policy
 movement within one batch. Set `--max-grad-norm` and `--target-kl` to adjust
 these limits, or set either value to `0` to disable that limit.
 
-Run the focused regression tests from the repository root:
-
-```bash
-python3 -m unittest discover -s script/tests -t script -p test_gamora_training.py
-```
-
 Increase both `--batch-episodes` and `--workers` to improve CPU training
 throughput. Small batches may leave workers underutilized. `--torch-threads`
 controls PyTorch CPU threads for PPO updates in the main process. Rollout
 workers remain single-threaded to avoid CPU oversubscription. For example:
 
 ```bash
-python3 rl/train_gamora.py \
-  --dataset bbb_train \
-  --output rl/models/gamora/policy.pt \
+python3 -B script/gamora_training/train.py \
+  --dataset video_resources/bbb/training \
+  --output models/gamora/policy.pt \
   --episodes 50000 \
   --workers 24 \
   --batch-episodes 96 \
@@ -284,9 +278,9 @@ nonmonotonic. Early stopping instead checks whether mean episode return on
 the fixed validation set continues to improve. Enable it with `--early-stop`:
 
 ```bash
-python3 rl/train_gamora.py \
-  --dataset bbb_train \
-  --output rl/models/gamora/policy.pt \
+python3 -B script/gamora_training/train.py \
+  --dataset video_resources/bbb/training \
+  --output models/gamora/policy.pt \
   --episodes 50000 \
   --workers 24 \
   --batch-episodes 96 \
@@ -304,11 +298,11 @@ of the most recent `--early-stop-window 20` batches with the preceding
 Run an experiment through the normal QoE runner:
 
 ```bash
-./qoe_test.py bbb -m 6 --preload gamora
+./script/run_test.py -m 6 --preload gamora
 ```
 
-When a `GA-*` mode is selected, `qoe_test.py` automatically starts
-`rl/gamora_policy_server.py`. If `rl/models/gamora/policy.pt` is absent, the
+When a Gamora mode is selected, `run_test.py` automatically starts
+`script/gamora_training/gamora_policy_server.py`. If `models/gamora/policy.pt` is absent, the
 server uses its built-in expert policy to keep the pipeline runnable.
 Experiments reporting trained-policy results should use a saved PPO
 checkpoint.

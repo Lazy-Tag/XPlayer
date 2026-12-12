@@ -1,75 +1,58 @@
 # Experiment scripts
 
-Run commands below from script/ unless a command explicitly starts at the
-repository root. qoe_test.py and test_overall.py are compatible launchers;
-their implementations live in experiments/. They also preserve existing
-Python imports of qoe_test and test_overall.
+[简体中文](zh-CN/experiments.md)
 
-## Ownership
+Run these commands from the XPlayer root after [setup](development.md#experiment-setup).
+The launcher uses `.venv/bin/python` and `build/mpshell/mpshell`.
 
-| Directory | Responsibility |
-| --- | --- |
-| experiments/ | QoE and overall orchestration, configuration, inputs, processes and result writing |
-| network/ | mpshell namespace and player launchers |
-| analysis/ | Log and CSV analysis, decision replay, cleanup, transfer, monitoring and trace utilities |
-| plot/ | Generate and validate figures, with shared styles and fonts |
-| rl/ | Train Gamora, serve the policy and own checkpoints in rl/models/ |
-| tests/ | Experiment, plotting and training regression tests |
-| video_resources/ | Local media inputs |
-
-paths.py owns checkout-relative dependency and build paths. Outputs remain in
-the existing log/, tmp/, stats_* and caller-selected result directories. The
-refactor preserves existing results, media and Python environments. Model
-files move into rl/models/ with their bytes unchanged. Default training,
-serving and replay paths use the same checkpoint. Old models/ input paths
-and archived log paths remain resolvable.
-
-## Commands
+## Run a comparison
 
 ```bash
-# Existing experiment commands remain valid.
-./qoe_test.py -m 0 --jobs 4
-./test_overall.py --help
-
-# Canonical package entry points.
-python3 -m experiments.qoe --help
-python3 -m experiments.overall --help
-
-# Analysis, plotting and training.
-python3 analysis/print_group_bandwidth.py --help
-python3 plot/render_all_figures.py --help
-python3 rl/train_gamora.py --help
-
-# All regression tests, including training, from the repository root.
-# ./script/validate.sh test
+./script/run_test.py --only-group 1
+./script/run_test.py -m 5 --only-group 1
 ```
 
-Use the Python environment prepared in the [root README](../README.md).
-See [Gamora training](training.md) for model details and
-[video resources](video-resources.md) for media layout. Direct execution of
-experiments/qoe.py and experiments/overall.py also works from another working
-directory. Relative user-supplied paths retain their existing interpretation.
-Use XPLAYER_BUILD_DIR to select binaries from another build directory.
+The first command runs Amphi on one trace pair. The second adds Dashlet-XLINK,
+DeLoad-XLINK and Gamora-XLINK. Cases run one at a time by default. Add
+`--jobs 2` to run two cases concurrently. Use Ctrl+C to stop the run.
+Completed cases remain in the result tables.
 
-The emulator source belongs in third_party/mpshell. Obtain the anonymous
-snapshot using the dependency links in the root README. Experiments
-continue to invoke the installed mpshell from PATH, with the existing
-namespace, TUN and sudo setup. Downloading sources does not install or replace
-the privileged executable.
+## Results and temporary files
 
-## Path migration
+- Each launch creates `result/stats_<timestamp>/`. Set `--out-dir` to select
+  a different directory. Relative output paths start at the caller's directory.
+- The result directory contains `qoe.csv`, `waste_rate.csv`, `transport.csv`,
+  `others.csv` and the completed client logs under `run_logs/`.
+- The client and server use a private `build/qoe-*/` directory for transport
+  logs, TLS session state and emulator files. Parallel cases use separate
+  subdirectories. Normal completion and handled interrupts remove the working
+  directory. Failed cases may retain diagnostic files in the result directory.
+- Add `--archive-transport-logs` to keep `clog.log`, `slog.log` and
+  `skeys.log` for each completed case in `transport_logs/`. Keep these
+  logs private because the key log may contain TLS secrets.
 
-| Former path | Current owner |
+## Figures and batch runs
+
+For a single comparison use the [README example](../README.md#experiments).
+For a complete set of grouped inputs, preview the figure tasks first.
+
+```bash
+.venv/bin/python -B script/plot/render_all_figures.py --list
+.venv/bin/python -B script/plot/render_all_figures.py --result-root result --dry-run
+.venv/bin/python -B script/experiments/overall.py --help
+```
+
+The renderer replaces old figures under `result/fig_evaluation/`. Use
+`--only` to select tasks. The batch suite writes to
+`result/overall_tests_<dataset-name>/` unless `--out-root` is set.
+
+## Directory layout
+
+| Path | Contents |
 | --- | --- |
-| test/{config,dataset,runner,parsers,report,traces,cpu_usage}.py | experiments/ |
-| test/*.sh | network/ |
-| test/test_*.py and rl/test_gamora_training.py | tests/ |
-| tools/generate_cellular_uplinks.py | analysis/ |
-| Log-analysis tools/*.py | analysis/ |
-| log_picture.py | plot/log_picture.py |
-| kill.sh and nload.sh | analysis/ |
-| models/ | rl/models/ |
-
-The two root experiment launchers remain stable. Use the current paths in new
-automation. Maintenance commands run only when explicitly invoked;
-generate_cellular_uplinks.py intentionally changes trace data when run.
+| `script/experiments/` | Runtime configuration, trace selection, process management and reporting |
+| `script/tests/` | Network launchers, build validation and architecture checks |
+| `script/plot/` | Figure tasks and shared plotting code |
+| `script/gamora_training/` | [Gamora training](training.md) and policy serving |
+| `video_resources/` | [Local video inputs](video-resources.md) |
+| `models/gamora/` | Policy checkpoints |

@@ -1,8 +1,10 @@
 # Video Resources
 
-`script/video_resources/` stores the local media used by XPlayer experiments.
+[简体中文](zh-CN/video-resources.md)
+
+`video_resources/` stores the local media used by XPlayer experiments.
 Large MP4 files are not committed to Git. The repository records
-[`source_catalog.json`](../script/video_resources/source_catalog.json),
+[`source_catalog.json`](../video_resources/source_catalog.json),
 manifest conventions, and the directory layout. When using existing media,
 keep the directory layout, MPD, and encoded content consistent.
 
@@ -43,12 +45,12 @@ a playlist or separate media-format initialization for every position.
 
 ## Experiment Entry Points
 
-Run these commands from `script/`:
+Run these commands from the repository root.
 
-- `./qoe_test.py`: use BBB for all ten positions.
-- `./qoe_test.py --video charge`: use Charge for all ten positions.
-- `./qoe_test.py --resource`: iterate over `BBB`, `Daily`, `Charge`, and `Coffee`.
-- `./qoe_test.py --resource daily-dweebs coffee-run`: iterate only over the selected sources.
+- `./script/run_test.py`: use BBB for all ten positions.
+- `./script/run_test.py --video charge`: use Charge for all ten positions.
+- `./script/run_test.py --resource`: iterate over `BBB`, `Daily`, `Charge`, and `Coffee`.
+- `./script/run_test.py --resource daily-dweebs coffee-run`: iterate only over the selected sources.
 
-All sources share `rl/models/gamora/policy.pt`. Action indices used by ABR,
+All sources share `models/gamora/policy.pt`. Action indices used by ABR,
 SMDP, and Gamora map directly to the same six-level BBB bitrate ladder.

@@ -1,5 +1,7 @@
 # XPlayer Agent Guide
 
+[简体中文](AGENTS.zh-CN.md)
+
 XPlayer owns this repository. Read README.md, CONTRIBUTING.md and
 [development guidance](docs/development.md) before changing its code or build.
 Read [architecture](docs/architecture.md) before moving module boundaries.
@@ -34,8 +36,8 @@ Do not change dependency visibility or update a pin implicitly.
 
 ## Validation and Publication
 
-Use `./script/validate.sh build` and `./script/validate.sh test`.
-Use `./script/validate.sh protocol` for separate XQUIC unit-test evidence.
+Use `./script/tests/validate.sh build` and `./script/tests/validate.sh test`.
+Use `./script/tests/validate.sh protocol` for separate XQUIC unit-test evidence.
 Report actual results and distinguish existing failures from new regressions.
 Keep raw evidence under ignored `build/`. Synchronize affected docs and CI.
 Do not fix unrelated baseline failures as part of a mechanical refactor.

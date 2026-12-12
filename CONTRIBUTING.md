@@ -1,11 +1,13 @@
 # Contributing to XPlayer
 
+[简体中文](CONTRIBUTING.zh-CN.md)
+
 Read AGENTS.md and [development guidance](docs/development.md). Keep changes
 focused and use a descriptive working branch. Preserve the existing C style:
 4-space indentation, no tabs or `//` comments, and an 80-column target.
 
-Build with `./script/validate.sh build` and test with
-`./script/validate.sh test`. Record actual results, including existing
+Build with `./script/tests/validate.sh build` and test with
+`./script/tests/validate.sh test`. Record actual results, including existing
 failures. Update documentation when paths, commands or contracts change.
 Use short commit subjects naming one concrete change, such as
 `Refactor script layout`. Put necessary detail in the body and avoid long

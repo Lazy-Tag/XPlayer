@@ -1,5 +1,7 @@
 # XPlayer development
 
+[简体中文](zh-CN/development.md)
+
 Read the root [AGENTS.md](../AGENTS.md) and [architecture](architecture.md)
 for project ownership. Player, experiment, root build and documentation
 changes follow XPlayer's own rules.
@@ -21,16 +23,16 @@ name the concrete change; put any necessary detail in the body.
 
 ## Validation
 
-Run `./script/validate.sh build` to configure and compile, then
-`./script/validate.sh test` for the four player unit binaries and all Python
-tests under script/tests/, including training. `./script/validate.sh protocol`
-separately runs the pinned
-protocol's CUnit suite. Logs are written to `<build>/artifacts/`.
+Run `./script/tests/validate.sh build` to compile both players and the server.
+`./script/tests/validate.sh test` also checks that the binaries are executable
+and that CMake reports missing XQUIC or BoringSSL sources.
+`./script/tests/validate.sh protocol` runs XQUIC's CUnit suite separately.
+Logs are written to `<build>/artifacts/`.
 
 Set `XPLAYER_BUILD_DIR`, `XPLAYER_BUILD_JOBS`, `XPLAYER_BUILD_TYPE` and
 `XPLAYER_PYTHON` to select local build and Python environments. Set
-`XPLAYER_XQUIC_TESTS=OFF` to prove the player and demo server build without
-XQUIC's testing configuration. `XQC_SSL_TYPE` and `XQC_SSL_PATH` select an
+`XPLAYER_XQUIC_TESTS=ON` to build XQUIC tests alongside the player.
+`XQC_SSL_TYPE` and `XQC_SSL_PATH` select an
 existing TLS backend. Dependency installation is described in the
 [root README](../README.md).
 
@@ -65,32 +67,32 @@ player and Python dependencies on Debian/Ubuntu:
 sudo apt-get install build-essential cmake pkg-config libevent-dev \
     libxml2-dev libcunit1-dev openssl python3 python3-venv \
     iproute2 util-linux procps time
-python3 -m venv script/.venv
-source script/.venv/bin/activate
+python3 -m venv .venv
+source .venv/bin/activate
 python -m pip install numpy torch tqdm pandas matplotlib scipy
 ```
 
 Prepare the three anonymous dependency snapshots listed in the root README.
 Prepare XQUIC's nested BoringSSL source at
 `third_party/xquic/third_party/boringssl/` using XQUIC's build instructions.
-Build and install the patched `third_party/mpshell/` emulator with its own
-dependencies, and ensure that `mpshell` is available on `PATH`.
+Build the patched emulator from `third_party/mpshell/` and place its executable
+at `build/mpshell/mpshell`. The launcher requires non-interactive `sudo -n`.
 
 ```bash
 cmake -S third_party/xquic/third_party/boringssl -B build/boringssl \
     -DBUILD_SHARED_LIBS=0 -DCMAKE_C_FLAGS=-fPIC -DCMAKE_CXX_FLAGS=-fPIC
 cmake --build build/boringssl --target ssl crypto --parallel 4
 export XQC_SSL_LIBS="$PWD/build/boringssl/libssl.a;$PWD/build/boringssl/libcrypto.a"
-./script/validate.sh build
-./script/validate.sh test
+./script/tests/validate.sh build
+./script/tests/validate.sh test
 ```
 
 Keep `XQC_SSL_LIBS` set for subsequent validation with this BoringSSL build.
 The build prepares the player, experiment server, and local TLS files.
-Prepare the media separately under `script/video_resources/bbb/default/video_set/`
+Prepare the media separately under `video_resources/bbb/default/video_set/`
 following the [video resource instructions](video-resources.md). The default
 media uses 2-second chunks and the fixed six-level bitrate ladder.
 
-Keep the Python environment active when running the two commands in the root
-README. Run both from `script/`; the experiment writes results to
-`script/stats_<timestamp>/`.
+Keep the Python environment active for the [README experiments](../README.md#experiments).
+Run the experiment and plotting commands from the repository root. The default result
+directory is `result/stats_<timestamp>/`.

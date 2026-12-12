@@ -1,5 +1,7 @@
 # Contributor Covenant Code of Conduct
 
+[简体中文](CODE_OF_CONDUCT.zh-CN.md)
+
 ## Our Pledge
 
 In the interest of fostering an open and welcoming environment, we as

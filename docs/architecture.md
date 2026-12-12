@@ -1,5 +1,7 @@
 # XPlayer architecture
 
+[简体中文](zh-CN/architecture.md)
+
 The root CMake project builds the player and its experiment server. The
 player links the customized XQUIC protocol dependency; XQUIC does not include
 or build player sources itself.
@@ -8,19 +10,21 @@ or build player sources itself.
 | --- | --- |
 | `src/` | Playback, ABR, preload, allocation, video parsing and downloads |
 | `script/` | Experiment runners, plots, training, tools and validation |
-| `script/paths.py` | Checkout-relative build, media and dataset paths |
+| `script/experiments/config.py` | Checkout-relative build, media and dataset paths |
 | `third_party/xquic/` | Pinned customized QUIC/HTTP/3 library, server and tests |
 | `third_party/short-video_streaming_trace_set/` | Pinned trace repository |
 | `third_party/xquic/third_party/boringssl/` | BoringSSL submodule owned and pinned by XQUIC |
 | `third_party/mpshell/` | Pinned XPlayer network emulator, retaining upstream history |
 | `docs/` | XPlayer documentation |
 
-Within script/, experiments/ owns orchestration and runtime, network/ owns
-emulation launchers, analysis/ owns result analysis and explicit utilities,
-plot/ owns figures, rl/ owns training, serving and models, and tests/ owns all
-Python regression tests. The script/qoe_test.py and
-script/test_overall.py launchers delegate to the experiment package. See the
-[experiment guide](experiments.md) for commands and path migration.
+Start experiments with `script/run_test.py`. Under `script/`, `experiments/`
+orchestrates cases and writes results, `tests/` holds the network launchers
+and architecture checks, `gamora_training/` trains and serves the policy,
+and `plot/` generates figures.
+
+The repository root contains `video_resources/` for media, `models/gamora/`
+for checkpoints and `result/` for results. The [experiment guide](experiments.md)
+describes each run's private working directory.
 
 ## Build boundary
 
@@ -48,5 +52,4 @@ Outputs, videos, TLS keys, environments and build products stay outside Git.
 
 ## Baseline validation limits
 
-The initial XPlayer snapshot builds and passes its four player unit binaries.
-Its protocol CUnit suite crashes in `xqc_test_conn_early_data_reject`.
+XQUIC testing is opt-in. In the initial snapshot, the protocol CUnit suite crashes in `xqc_test_conn_early_data_reject`.
