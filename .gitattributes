@@ -3,3 +3,4 @@ script/plan/patches/**/*.patch -whitespace
 
 # Preserve recorded CSV bytes, including CRLF endings.
 result_nsdi27_0901/**/*.csv -text whitespace=cr-at-eol
+result_nsdi27_0901/**/run_logs/*.log -text -whitespace

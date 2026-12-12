@@ -1,0 +1,949 @@
+
+▶ Cell avg   : 324000 / 1608000 bit/s
+▶ Wi-Fi avg  : 1152000 / 1152000 bit/s
+▶ BDP factor : 1
+▶ Delays(ms) : wifi ./datasets/trace_set/wifi/10.rtt  cell ./datasets/trace_set/cellular/31.rtt
+▶ BDP delay  : wifi 34.5  cell 49.5
+▶ Loss rate  : wifi 0  cell 0
+▶ Final BDP  : cell 4009/19899  wifi 9936/9936
+
+Detected interfaces: cell=ingress-cell, wifi=ingress-wifi
+Isolated server address: 100.64.0.9
+Injecting interfaces into player command (first=wifi)
+-i ingress-wifi -i ingress-cell -a 100.64.0.9 -p 8448 -l e -c c -s minrtt -O 16777216 -K 0.5 -B 12 -J 3 -M -R 2 -Q amphi -Y -P -X -u 0.2 -U https://100.64.0.9:8448/video_resources/bbb/default/video_set/manifest.mpd -E 43509 -G ./datasets/trace_set/switch_trace
+OWD measurement diagnostics enabled
+mpshell namespace ready: net:[4026532901] server=100.64.0.9
+[94m[22:51:746951 INFO Consumer][0m Video=0|Timestamp=00:00.000|Buffered=00:00.360|Switch=00:01.238|Rebuf=00:00.200
+[94m[22:52:768709 INFO Consumer][0m Video=0|Timestamp=00:01.000|Buffered=00:01.920|Switch=00:01.238|Rebuf=00:00.220
+[32m[22:52:777608 INFO ABR Sample][0m Measured=0.567Mbps | Duration=1.231s | Bytes=87206 | Accepted=1 | Raw estimate=0.567Mbps
+[32m[22:52:777626 INFO Transport][0m Stream=28 | Video=0 | Chunk=0 | Cost=1.231s | Throughput=0.567Mbps/s | Bandwidth estimate=0.567Mbps | Delay=[5 212683 6 8 4 3]
+[32m[22:52:785598 INFO Transport][0m Stream=32 | Video=0 | Chunk=1 | Cost=0.001s | Throughput=0.000Mbps/s | Bandwidth estimate=0.567Mbps | Delay=[]
+[94m[22:53:640563 INFO Consumer][0m Video=2|Timestamp=00:00.000|Buffered=00:00.480|Switch=00:01.959|Rebuf=00:01.068
+[32m[22:53:640579 INFO Transport][0m Stream=36 | Video=1 | Chunk=0 | Cost=0.855s | Throughput=0.033Mbps/s | Bandwidth estimate=0.567Mbps | Delay=[406626 11]
+[32m[22:53:640603 INFO ABR Sample][0m Measured=0.397Mbps | Duration=0.856s | Bytes=42473 | Accepted=1 | Raw estimate=0.482Mbps
+[94m[22:54:642212 INFO Consumer][0m Video=2|Timestamp=00:01.000|Buffered=00:01.600|Switch=00:01.959|Rebuf=00:01.068
+[32m[22:54:658564 INFO ABR Sample][0m Measured=1.158Mbps | Duration=1.018s | Bytes=147370 | Accepted=1 | Raw estimate=0.596Mbps
+[32m[22:54:660892 INFO Transport][0m Stream=40 | Video=2 | Chunk=0 | Cost=1.870s | Throughput=0.373Mbps/s | Bandwidth estimate=0.596Mbps | Delay=[265094 14 7 546316 5]
+[32m[22:54:976977 INFO Transport][0m Stream=48 | Video=4 | Chunk=0 | Cost=1.334s | Throughput=0.523Mbps/s | Bandwidth estimate=0.596Mbps | Delay=[315404 416996 10 448109 5 8 4]
+[32m[22:54:977006 INFO ABR Sample][0m Measured=2.398Mbps | Duration=0.318s | Bytes=95463 | Accepted=1 | Raw estimate=0.641Mbps
+[32m[22:55:116961 INFO Transport][0m Stream=44 | Video=3 | Chunk=0 | Cost=2.326s | Throughput=0.300Mbps/s | Bandwidth estimate=0.641Mbps | Delay=[210443 9 11 651456 27029 4 20]
+[32m[22:55:116985 INFO ABR Sample][0m Measured=3.029Mbps | Duration=0.140s | Bytes=52998 | Accepted=1 | Raw estimate=0.662Mbps
+[32m[22:55:213602 INFO ABR Sample][0m Measured=4.023Mbps | Duration=0.097s | Bytes=48586 | Accepted=1 | Raw estimate=0.750Mbps
+[94m[22:55:602913 INFO Consumer][0m Video=3|Timestamp=00:00.000|Buffered=00:03.600|Switch=00:00.617|Rebuf=00:01.068
+[32m[22:55:602932 INFO Transport][0m Stream=64 | Video=2 | Chunk=2 | Cost=0.387s | Throughput=0.487Mbps/s | Bandwidth estimate=0.750Mbps | Delay=[3 5]
+[32m[22:55:602950 INFO ABR Sample][0m Measured=2.345Mbps | Duration=0.389s | Bytes=114141 | Accepted=1 | Raw estimate=1.572Mbps
+[32m[22:55:605710 INFO Transport][0m Stream=52 | Video=2 | Chunk=1 | Cost=0.945s | Throughput=0.749Mbps/s | Bandwidth estimate=1.572Mbps | Delay=[53651 40409 153838 215151 16 11 56289 10204 32863]
+[32m[22:55:747050 INFO ABR Sample][0m Measured=2.190Mbps | Duration=0.144s | Bytes=39443 | Accepted=1 | Raw estimate=2.503Mbps
+[32m[22:55:949746 INFO Transport][0m Stream=60 | Video=3 | Chunk=1 | Cost=0.830s | Throughput=0.906Mbps/s | Bandwidth estimate=2.503Mbps | Delay=[3 3 4 12 7 2175 4]
+[94m[22:56:221012 INFO Consumer][0m Video=4|Timestamp=00:00.000|Buffered=00:02.000|Switch=00:03.474|Rebuf=00:01.068
+[32m[22:56:221021 INFO Transport][0m Stream=72 | Video=3 | Chunk=2 | Cost=0.472s | Throughput=0.439Mbps/s | Bandwidth estimate=2.503Mbps | Delay=[6 15 6]
+[32m[22:56:221049 INFO ABR Sample][0m Measured=1.765Mbps | Duration=0.474s | Bytes=104582 | Accepted=1 | Raw estimate=2.180Mbps
+[94m[22:57:226568 INFO Consumer][0m Video=4|Timestamp=00:01.000|Buffered=00:02.200|Switch=00:03.474|Rebuf=00:01.068
+[32m[22:58:152778 INFO ABR Sample][0m Measured=1.615Mbps | Duration=1.932s | Bytes=389941 | Accepted=1 | Raw estimate=1.764Mbps
+[32m[22:58:154648 INFO Transport][0m Stream=56 | Video=4 | Chunk=1 | Cost=3.173s | Throughput=0.237Mbps/s | Bandwidth estimate=1.764Mbps | Delay=[110712 325067 7 95905 2 81894 18 3 7]
+[94m[22:58:228339 INFO Consumer][0m Video=4|Timestamp=00:02.000|Buffered=00:04.000|Switch=00:03.474|Rebuf=00:01.068
+[32m[22:58:296146 INFO Transport][0m Stream=68 | Video=5 | Chunk=0 | Cost=2.691s | Throughput=0.650Mbps/s | Bandwidth estimate=1.764Mbps | Delay=[25760 159551 6 4 3 6 5 5 152466 4 13 12 9 4879 206668 5 15 5]
+[32m[22:58:296177 INFO ABR Sample][0m Measured=2.130Mbps | Duration=0.143s | Bytes=38180 | Accepted=1 | Raw estimate=1.748Mbps
+[94m[22:59:234211 INFO Consumer][0m Video=4|Timestamp=00:03.000|Buffered=00:04.560|Switch=00:03.474|Rebuf=00:01.068
+[94m[22:59:709019 INFO Consumer][0m Video=5|Timestamp=00:00.000|Buffered=00:02.000|Switch=00:00.728|Rebuf=00:01.068
+[32m[22:59:709042 INFO Transport][0m Stream=80 | Video=4 | Chunk=2 | Cost=1.554s | Throughput=0.976Mbps/s | Bandwidth estimate=1.748Mbps | Delay=[6 83410 101405 4 107843 111205 23 37429 4 122419 4 3 121683 18]
+[32m[22:59:709065 INFO ABR Sample][0m Measured=1.381Mbps | Duration=1.413s | Bytes=243889 | Accepted=1 | Raw estimate=1.567Mbps
+[94m[23:00:438363 INFO Consumer][0m Video=6|Timestamp=00:00.000|Buffered=00:01.600|Switch=00:00.945|Rebuf=00:01.068
+[32m[23:00:438384 INFO Transport][0m Stream=84 | Video=5 | Chunk=1 | Cost=2.139s | Throughput=0.388Mbps/s | Bandwidth estimate=1.567Mbps | Delay=[45179 18 16129 157800 342377 5 5 6 268479 135981 14]
+[32m[23:00:438409 INFO ABR Sample][0m Measured=1.098Mbps | Duration=0.729s | Bytes=100147 | Accepted=1 | Raw estimate=1.457Mbps
+[32m[23:00:949921 INFO ABR Sample][0m Measured=1.179Mbps | Duration=0.512s | Bytes=75409 | Accepted=1 | Raw estimate=1.397Mbps
+[32m[23:01:360606 INFO Transport][0m Stream=76 | Video=6 | Chunk=0 | Cost=5.137s | Throughput=0.341Mbps/s | Bandwidth estimate=1.397Mbps | Delay=[4 2 2 4 94663 101879 137380 4 13 3 3 5247 9 14 6 30888 4]
+[94m[23:01:384965 INFO Consumer][0m Video=7|Timestamp=00:00.000|Buffered=00:01.280|Switch=00:00.748|Rebuf=00:01.068
+[32m[23:01:384986 INFO Transport][0m Stream=96 | Video=6 | Chunk=1 | Cost=0.433s | Throughput=0.065Mbps/s | Bandwidth estimate=1.397Mbps | Delay=[7]
+[32m[23:01:385013 INFO ABR Sample][0m Measured=1.681Mbps | Duration=0.435s | Bytes=91427 | Accepted=1 | Raw estimate=1.321Mbps
+[32m[23:01:477763 INFO Transport][0m Stream=92 | Video=8 | Chunk=0 | Cost=1.037s | Throughput=0.673Mbps/s | Bandwidth estimate=1.321Mbps | Delay=[100758 15 150406 5 8152 4 19]
+[32m[23:01:477792 INFO ABR Sample][0m Measured=2.440Mbps | Duration=0.093s | Bytes=28293 | Accepted=1 | Raw estimate=1.316Mbps
+[32m[23:01:682750 INFO ABR Sample][0m Measured=0.874Mbps | Duration=0.205s | Bytes=22381 | Accepted=1 | Raw estimate=1.211Mbps
+[32m[23:01:946772 INFO Transport][0m Stream=100 | Video=9 | Chunk=0 | Cost=0.559s | Throughput=1.248Mbps/s | Bandwidth estimate=1.211Mbps | Delay=[105645 29 84504 153395 44313 221336 280865 160619 340761]
+[32m[23:01:946794 INFO ABR Sample][0m Measured=2.820Mbps | Duration=0.264s | Bytes=93092 | Accepted=1 | Raw estimate=1.425Mbps
+[32m[23:01:949317 INFO Transport][0m Stream=88 | Video=7 | Chunk=0 | Cost=2.238s | Throughput=0.312Mbps/s | Bandwidth estimate=1.425Mbps | Delay=[57 119380 336699 102033]
+[94m[23:02:134283 INFO Consumer][0m Video=8|Timestamp=00:00.000|Buffered=00:02.000|Switch=00:01.477|Rebuf=00:01.068
+[32m[23:02:134296 INFO Transport][0m Stream=108 | Video=7 | Chunk=1 | Cost=0.448s | Throughput=0.568Mbps/s | Bandwidth estimate=1.425Mbps | Delay=[6 15660 6]
+[32m[23:02:134332 INFO ABR Sample][0m Measured=2.465Mbps | Duration=0.188s | Bytes=57782 | Accepted=1 | Raw estimate=1.689Mbps
+[32m[23:02:956909 INFO ABR Sample][0m Measured=1.879Mbps | Duration=0.823s | Bytes=193185 | Accepted=1 | Raw estimate=1.786Mbps
+[32m[23:03:073944 INFO Transport][0m Stream=104 | Video=8 | Chunk=1 | Cost=1.592s | Throughput=1.161Mbps/s | Bandwidth estimate=1.786Mbps | Delay=[25 106416 8 35822 162651 4 149194 11 116329 19 121303 123907 17 120185 3 3 131707 59701]
+[94m[23:03:136048 INFO Consumer][0m Video=8|Timestamp=00:01.000|Buffered=00:04.000|Switch=00:01.477|Rebuf=00:01.068
+[94m[23:03:613909 INFO Consumer][0m Video=9|Timestamp=00:00.000|Buffered=00:02.000|Switch=00:02.073|Rebuf=00:01.068
+[32m[23:03:613917 INFO Transport][0m Stream=120 | Video=8 | Chunk=2 | Cost=0.655s | Throughput=0.101Mbps/s | Bandwidth estimate=1.786Mbps | Delay=[18]
+[32m[23:03:613961 INFO ABR Sample][0m Measured=1.795Mbps | Duration=0.657s | Bytes=147422 | Accepted=1 | Raw estimate=1.768Mbps
+[32m[23:03:982152 INFO Transport][0m Stream=116 | Video=10 | Chunk=0 | Cost=1.845s | Throughput=0.948Mbps/s | Bandwidth estimate=1.768Mbps | Delay=[5 124169 117818 22 3 99761 127235 4 95046 105417 17 75780 17 87170 4 97032 4 98249 3 113821]
+[32m[23:03:982176 INFO ABR Sample][0m Measured=2.396Mbps | Duration=0.368s | Bytes=110276 | Accepted=1 | Raw estimate=2.040Mbps
+[32m[23:04:326416 INFO Transport][0m Stream=112 | Video=9 | Chunk=1 | Cost=2.377s | Throughput=0.316Mbps/s | Bandwidth estimate=2.040Mbps | Delay=[163110 80050 115173 123765 183893 253887 11 5]
+[32m[23:04:458517 INFO ABR Sample][0m Measured=2.786Mbps | Duration=0.476s | Bytes=165905 | Accepted=1 | Raw estimate=2.085Mbps
+[32m[23:04:480783 INFO Transport][0m Stream=124 | Video=11 | Chunk=0 | Cost=0.864s | Throughput=0.807Mbps/s | Bandwidth estimate=2.085Mbps | Delay=[14008 20 5 15 15665 4 41 7]
+[94m[23:04:615600 INFO Consumer][0m Video=9|Timestamp=00:01.000|Buffered=00:04.000|Switch=00:02.073|Rebuf=00:01.068
+[32m[23:05:268642 INFO ABR Sample][0m Measured=2.618Mbps | Duration=0.810s | Bytes=265110 | Accepted=1 | Raw estimate=2.180Mbps
+[32m[23:05:346928 INFO Transport][0m Stream=132 | Video=11 | Chunk=1 | Cost=0.885s | Throughput=2.090Mbps/s | Bandwidth estimate=2.180Mbps | Delay=[47789 16 3 17500 63912 96814 85416 69340 138987 155455 33732 10 1877 7389 14 10 4 4 4]
+[94m[23:05:617321 INFO Consumer][0m Video=9|Timestamp=00:02.000|Buffered=00:04.000|Switch=00:02.073|Rebuf=00:01.068
+[32m[23:05:690521 INFO Transport][0m Stream=136 | Video=9 | Chunk=2 | Cost=0.420s | Throughput=0.494Mbps/s | Bandwidth estimate=2.180Mbps | Delay=[5 8]
+[32m[23:05:690597 INFO QoE][0m qoe=-0.677, avg_bitrate=0.360Mbps, avg_vmaf=42.700, switch=0.000, rebuffering_time=0.107s, ttff=0.105s, bitrates={0.30 | 0.30 | 0.30 | 0.30 0.30 | 0.75 | 0.75 | 0.30 | 0.30 | 0.30 0.30 }, video_consume_time_ms={1016.780 0.000 1959.000 617.000 3474.000 728.000 945.000 748.000 1477.000 2073.000}, recv_data=2.891MB, played_time=13.038s, waste_rate=0.670, consume_time_ms=13037.780, recv_video_time_ms=29480.000, consume_data_mb=0.696323, recv_video_data_mb=2.111800, idle_time=0.008s, avg_task_time=1.874s, abr_avg_err=0.382542, abr_err_count=24, abr_avg_bw_sample=1.960000, abr_sample_count=24, abr_avg_est_bandwidth=1.446667, abr_est_count=24, avg_smdp_cost_ms=8.710557, smdp_run_count=140, abr_errors=[0.000,0.426,0.584,0.751,0.788,0.836,0.680,0.282,0.418,0.350,0.172,0.266,0.426,0.236,0.169,0.459,0.506,0.570,0.422,0.101,0.005,0.262,0.268,0.204], qoe_details=[{"video":0,"qoe":-1.653483,"bitrate":0.300000,"rebuffering":0.220000,"switch":0.000000,"ttff":0.200000},{"video":1,"qoe":-7.292800,"bitrate":0.000000,"rebuffering":0.848000,"switch":0.000000,"ttff":0.848000},{"video":2,"qoe":0.293850,"bitrate":0.300000,"rebuffering":0.000000,"switch":0.000000,"ttff":0.000000},{"video":3,"qoe":0.092550,"bitrate":0.300000,"rebuffering":0.000000,"switch":0.000000,"ttff":0.000000},{"video":4,"qoe":0.521100,"bitrate":0.300000,"rebuffering":0.000000,"switch":0.000000,"ttff":0.000000},{"video":5,"qoe":0.273000,"bitrate":0.750000,"rebuffering":0.000000,"switch":0.000000,"ttff":0.000000},{"video":6,"qoe":0.354375,"bitrate":0.750000,"rebuffering":0.000000,"switch":0.000000,"ttff":0.000000},{"video":7,"qoe":0.112200,"bitrate":0.300000,"rebuffering":0.000000,"switch":0.000000,"ttff":0.000000},{"video":8,"qoe":0.221550,"bitrate":0.300000,"rebuffering":0.000000,"switch":0.000000,"ttff":0.000000},{"video":9,"qoe":0.310950,"bitrate":0.300000,"rebuffering":0.000000,"switch":0.000000,"ttff":0.000000}], waste_details=[{"video":0,"waste_rate":0.552227,"consume_time_ms":1016.780,"recv_video_time_ms":2000.000,"consume_data_mb":0.044799,"recv_data_mb":0.100048},{"video":1,"waste_rate":1.000000,"consume_time_ms":0.000,"recv_video_time_ms":0.000,"consume_data_mb":0.000000,"recv_data_mb":0.019131},{"video":2,"waste_rate":0.636959,"consume_time_ms":1959.000,"recv_video_time_ms":3720.000,"consume_data_mb":0.082222,"recv_data_mb":0.226481},{"video":3,"waste_rate":0.879966,"consume_time_ms":617.000,"recv_video_time_ms":4000.000,"consume_data_mb":0.025739,"recv_data_mb":0.214428},{"video":4,"waste_rate":0.602924,"consume_time_ms":3474.000,"recv_video_time_ms":5120.000,"consume_data_mb":0.147596,"recv_data_mb":0.371708},{"video":5,"waste_rate":0.731582,"consume_time_ms":728.000,"recv_video_time_ms":2640.000,"consume_data_mb":0.089151,"recv_data_mb":0.332136},{"video":6,"waste_rate":0.501441,"consume_time_ms":945.000,"recv_video_time_ms":2000.000,"consume_data_mb":0.107893,"recv_data_mb":0.216410},{"video":7,"waste_rate":0.741041,"consume_time_ms":748.000,"recv_video_time_ms":2000.000,"consume_data_mb":0.031723,"recv_data_mb":0.122502},{"video":8,"waste_rate":0.793094,"consume_time_ms":1477.000,"recv_video_time_ms":4000.000,"consume_data_mb":0.064426,"recv_data_mb":0.311379},{"video":9,"waste_rate":0.479829,"consume_time_ms":2073.000,"recv_video_time_ms":4000.000,"consume_data_mb":0.102774,"recv_data_mb":0.197577}]
+option port :8448
+option log level :s
+option cong_ctl :c
+option scheduler: minrtt
+option multipath enabled
+option enable ACK schedule 
+option enable mutli-path scheduling
+option reinjection: 2
+option read dir :.
+skeys.log 4
+create ipv4 socket fd: 9
+create ipv6 socket fd: 10
+:method = GET
+:scheme = https
+:authority = 100.64.0.9:8448
+:path = /video_resources/bbb/default/video_set/manifest.mpd
+xqc_h3_request_send_headers success size=5
+[2026/09/05 20:22:50 381895] [report] |scid:35ba376261591865195e4289|xqc_log_stream_fin|[22:50:381893 SERVER Stream] Stream: 0, Create: 0.211, FIN: 0.211, Blocked Time: 0.000, Active Stream: 0, Lost: 0 Avg ACK Delay: 10.189000 Reinject: 0|
+[2026/09/05 20:22:50 381905] [report] |scid:35ba376261591865195e4289|xqc_log_stream_fin|[ACK OWD]|
+[2026/09/05 20:22:50 381911] [report] |scid:35ba376261591865195e4289|xqc_log_stream_fin|[ACK on Same Path]: 0.000|same:0|total:0|
+[2026/09/05 20:22:50 381915] [report] |scid:35ba376261591865195e4289|xqc_log_stream_fin|[ACK on Wi-Fi Path]: 0.000|wifi:0|total:0|
+:method = GET
+:scheme = https
+:authority = 100.64.0.9:8448
+:path = /video_resources/bbb/default/video_set/v5_257.mp4
+range = bytes=0-937
+xqc_h3_request_send_headers success size=6
+:method = GET
+:scheme = https
+:authority = 100.64.0.9:8448
+:path = /video_resources/bbb/default/video_set/v9_257.mp4
+range = bytes=0-938
+xqc_h3_request_send_headers success size=6
+:method = GET
+:scheme = https
+:authority = 100.64.0.9:8448
+:path = /video_resources/bbb/default/video_set/v1_257.mp4
+range = bytes=0-937
+xqc_h3_request_send_headers success size=6
+:method = GET
+:scheme = https
+:authority = 100.64.0.9:8448
+:path = /video_resources/bbb/default/video_set/v2_257.mp4
+range = bytes=0-937
+xqc_h3_request_send_headers success size=6
+[2026/09/05 20:22:50 802416] [report] |scid:35ba376261591865195e4289|xqc_log_stream_fin|[22:50:802415 SERVER Stream] Stream: 4, Create: 0.631, FIN: 0.632, Blocked Time: 0.000, Active Stream: 3, Lost: 0 Avg ACK Delay: 24.081909 Reinject: 0|
+[2026/09/05 20:22:50 802432] [report] |scid:35ba376261591865195e4289|xqc_log_stream_fin|[ACK OWD]|
+[2026/09/05 20:22:50 802443] [report] |scid:35ba376261591865195e4289|xqc_log_stream_fin|[ACK on Same Path]: 0.000|same:0|total:0|
+[2026/09/05 20:22:50 802450] [report] |scid:35ba376261591865195e4289|xqc_log_stream_fin|[ACK on Wi-Fi Path]: 0.000|wifi:0|total:0|
+[2026/09/05 20:22:50 802462] [report] |scid:35ba376261591865195e4289|xqc_log_stream_fin|[22:50:802461 SERVER Stream] Stream: 8, Create: 0.631, FIN: 0.632, Blocked Time: 0.000, Active Stream: 2, Lost: 0 Avg ACK Delay: 24.081909 Reinject: 0|
+[2026/09/05 20:22:50 802488] [report] |scid:35ba376261591865195e4289|xqc_log_stream_fin|[ACK OWD]|
+[2026/09/05 20:22:50 802500] [report] |scid:35ba376261591865195e4289|xqc_log_stream_fin|[ACK on Same Path]: 0.000|same:0|total:0|
+[2026/09/05 20:22:50 802510] [report] |scid:35ba376261591865195e4289|xqc_log_stream_fin|[ACK on Wi-Fi Path]: 0.000|wifi:0|total:0|
+[2026/09/05 20:22:50 802522] [report] |scid:35ba376261591865195e4289|xqc_log_stream_fin|[22:50:802521 SERVER Stream] Stream: 12, Create: 0.631, FIN: 0.632, Blocked Time: 0.000, Active Stream: 1, Lost: 0 Avg ACK Delay: 24.081909 Reinject: 0|
+[2026/09/05 20:22:50 802533] [report] |scid:35ba376261591865195e4289|xqc_log_stream_fin|[ACK OWD]|
+[2026/09/05 20:22:50 802543] [report] |scid:35ba376261591865195e4289|xqc_log_stream_fin|[ACK on Same Path]: 0.000|same:0|total:0|
+[2026/09/05 20:22:50 802554] [report] |scid:35ba376261591865195e4289|xqc_log_stream_fin|[ACK on Wi-Fi Path]: 0.000|wifi:0|total:0|
+[2026/09/05 20:22:50 802566] [report] |scid:35ba376261591865195e4289|xqc_log_stream_fin|[22:50:802565 SERVER Stream] Stream: 16, Create: 0.631, FIN: 0.632, Blocked Time: 0.000, Active Stream: 0, Lost: 0 Avg ACK Delay: 24.081909 Reinject: 0|
+[2026/09/05 20:22:50 802577] [report] |scid:35ba376261591865195e4289|xqc_log_stream_fin|[ACK OWD]|
+[2026/09/05 20:22:50 802587] [report] |scid:35ba376261591865195e4289|xqc_log_stream_fin|[ACK on Same Path]: 0.000|same:0|total:0|
+[2026/09/05 20:22:50 802598] [report] |scid:35ba376261591865195e4289|xqc_log_stream_fin|[ACK on Wi-Fi Path]: 0.000|wifi:0|total:0|
+:method = GET
+:scheme = https
+:authority = 100.64.0.9:8448
+:path = /video_resources/bbb/default/video_set/v3_257.mp4
+range = bytes=0-937
+xqc_h3_request_send_headers success size=6
+:method = GET
+:scheme = https
+:authority = 100.64.0.9:8448
+:path = /video_resources/bbb/default/video_set/v6_257.mp4
+range = bytes=0-937
+xqc_h3_request_send_headers success size=6
+[2026/09/05 20:22:50 907818] [report] |scid:35ba376261591865195e4289|xqc_log_stream_fin|[22:50:907817 SERVER Stream] Stream: 20, Create: 0.737, FIN: 0.737, Blocked Time: 0.000, Active Stream: 1, Lost: 0 Avg ACK Delay: 24.081909 Reinject: 0|
+[2026/09/05 20:22:50 907831] [report] |scid:35ba376261591865195e4289|xqc_log_stream_fin|[ACK OWD]|
+[2026/09/05 20:22:50 907838] [report] |scid:35ba376261591865195e4289|xqc_log_stream_fin|[ACK on Same Path]: 0.000|same:0|total:0|
+[2026/09/05 20:22:50 907850] [report] |scid:35ba376261591865195e4289|xqc_log_stream_fin|[ACK on Wi-Fi Path]: 0.000|wifi:0|total:0|
+[2026/09/05 20:22:50 907868] [report] |scid:35ba376261591865195e4289|xqc_log_stream_fin|[22:50:907867 SERVER Stream] Stream: 24, Create: 0.737, FIN: 0.737, Blocked Time: 0.000, Active Stream: 0, Lost: 0 Avg ACK Delay: 24.081909 Reinject: 0|
+[2026/09/05 20:22:50 907883] [report] |scid:35ba376261591865195e4289|xqc_log_stream_fin|[ACK OWD]|
+[2026/09/05 20:22:50 907894] [report] |scid:35ba376261591865195e4289|xqc_log_stream_fin|[ACK on Same Path]: 0.000|same:0|total:0|
+[2026/09/05 20:22:50 907904] [report] |scid:35ba376261591865195e4289|xqc_log_stream_fin|[ACK on Wi-Fi Path]: 0.000|wifi:0|total:0|
+[2026/09/05 20:22:51 604503] [report] |scid:35ba376261591865195e4289|xqc_conn_update_qoe_state_if_fresh|[SERVER QoE Allocation] version=1 timestamp_us=1788610971604503|
+:method = GET
+:scheme = https
+:authority = 100.64.0.9:8448
+:path = /video_resources/bbb/default/video_set/v5_257.mp4
+range = bytes=938-88143
+x-chorus-expected-time-us = 69764800
+x-amphi-video-index = 0
+x-amphi-chunk-index = 0
+xqc_h3_request_send_headers success size=6
+[2026/09/05 20:22:51 604814] [report] |scid:35ba376261591865195e4289|xqc_log_stream_fin|[22:51:604813 SERVER Stream] Stream: 28, Create: 1.434, FIN: 1.434, Blocked Time: 0.000, Active Stream: 0, Lost: 0 Avg ACK Delay: 37.106115 Reinject: 4|
+[2026/09/05 20:22:51 604825] [report] |scid:35ba376261591865195e4289|xqc_log_stream_fin|[ACK OWD]|
+[2026/09/05 20:22:51 604830] [report] |scid:35ba376261591865195e4289|xqc_log_stream_fin|[ACK on Same Path]: 0.000|same:0|total:0|
+[2026/09/05 20:22:51 604835] [report] |scid:35ba376261591865195e4289|xqc_log_stream_fin|[ACK on Wi-Fi Path]: 0.000|wifi:0|total:0|
+[2026/09/05 20:22:51 749641] [report] |scid:35ba376261591865195e4289|xqc_conn_update_qoe_state_if_fresh|[SERVER QoE Allocation] version=2 timestamp_us=1788610971749641|
+[2026/09/05 20:22:51 850788] [report] |scid:35ba376261591865195e4289|xqc_conn_update_qoe_state_if_fresh|[SERVER QoE Allocation] version=3 timestamp_us=1788610971850788|
+[2026/09/05 20:22:51 854811] [report] |scid:35ba376261591865195e4289|xqc_conn_update_qoe_state_if_fresh|[SERVER QoE Allocation] version=4 timestamp_us=1788610971854811|
+[2026/09/05 20:22:51 959182] [report] |scid:35ba376261591865195e4289|xqc_conn_update_qoe_state_if_fresh|[SERVER QoE Allocation] version=5 timestamp_us=1788610971959181|
+[2026/09/05 20:22:52 065961] [report] |scid:35ba376261591865195e4289|xqc_conn_update_qoe_state_if_fresh|[SERVER QoE Allocation] version=6 timestamp_us=1788610972065961|
+[2026/09/05 20:22:52 261788] [report] |scid:35ba376261591865195e4289|xqc_conn_update_qoe_state_if_fresh|[SERVER QoE Allocation] version=7 timestamp_us=1788610972261787|
+[2026/09/05 20:22:52 343478] [report] |scid:35ba376261591865195e4289|xqc_conn_update_qoe_state_if_fresh|[SERVER QoE Allocation] version=8 timestamp_us=1788610972343478|
+[2026/09/05 20:22:52 426467] [report] |scid:35ba376261591865195e4289|xqc_conn_update_qoe_state_if_fresh|[SERVER QoE Allocation] version=9 timestamp_us=1788610972426467|
+[2026/09/05 20:22:52 507364] [report] |scid:35ba376261591865195e4289|xqc_conn_update_qoe_state_if_fresh|[SERVER QoE Allocation] version=10 timestamp_us=1788610972507364|
+[2026/09/05 20:22:52 591914] [report] |scid:35ba376261591865195e4289|xqc_conn_update_qoe_state_if_fresh|[SERVER QoE Allocation] version=11 timestamp_us=1788610972591914|
+[2026/09/05 20:22:52 754521] [report] |scid:35ba376261591865195e4289|xqc_conn_update_qoe_state_if_fresh|[SERVER QoE Allocation] version=12 timestamp_us=1788610972754521|
+[2026/09/05 20:22:52 774700] [report] |scid:35ba376261591865195e4289|xqc_h3_request_destroy|stream_id:0|close_msg:remote reset|err:268|rcvd_bdy_sz:0|snd_bdy_sz:4096|rcvd_hdr_sz:103|snd_hdr_sz:50|create:1788610970381763|blkd:0|nblkd:0|hdr_b:0|hdr_e:10|bdy_b:0|fin:0|recv_end:10|hrd_send:83|bdy_send:114|fin_send:257|fin_ack:419595|last_send:2229452|last_recv:2372812|mp_state:3|path_info:(1,0,1/1/1/a/a,4106,57,0,0,210)#0-6-1-6470-57-376331-2|comp_hdr_s:5|comp_hdr_r:55|fst_fin_snd:257|sched_blk:0|sched_blk_time:0|cwnd_blk:0|cwnd_blk_time:0|pacing_blk:0|pacing_blk_time:0|begin_state:(0,47,0,0,378,757,124)|end_state:(0,49,2,0,289,578,169)|is_fec_protected:0|fec_reco_pkt_cnt:0|fec_block_size_mode:0|fst_rpr_ts:0|last_rpr_ts:0|fec_fin_delay:0|external_stream_info:{}|fastpath:0|
+cwnd_blocked:0
+[2026/09/05 20:22:52 836260] [report] |scid:35ba376261591865195e4289|xqc_conn_update_qoe_state_if_fresh|[SERVER QoE Allocation] version=13 timestamp_us=1788610972836260|
+:method = GET
+:scheme = https
+:authority = 100.64.0.9:8448
+:path = /video_resources/bbb/default/video_set/v5_257.mp4
+range = bytes=88144-182178
+x-chorus-expected-time-us = 1327911
+x-amphi-video-index = 0
+x-amphi-chunk-index = 1
+xqc_h3_request_send_headers success size=6
+:method = GET
+:scheme = https
+:authority = 100.64.0.9:8448
+:path = /video_resources/bbb/default/video_set/v5_257.mp4
+range = bytes=938-88143
+x-chorus-expected-time-us = 1231475
+x-amphi-video-index = 1
+x-amphi-chunk-index = 0
+xqc_h3_request_send_headers success size=6
+[2026/09/05 20:22:52 858922] [report] |scid:35ba376261591865195e4289|xqc_h3_request_destroy|stream_id:4|close_msg:remote reset|err:268|rcvd_bdy_sz:0|snd_bdy_sz:938|rcvd_hdr_sz:117|snd_hdr_sz:49|create:1788610970801912|blkd:0|nblkd:0|hdr_b:0|hdr_e:15|bdy_b:0|fin:0|recv_end:15|hrd_send:119|bdy_send:151|fin_send:789|fin_ack:315327|last_send:2036650|last_recv:2034533|mp_state:3|path_info:(1,0,1/1/1/a/a,949,9,0,0,210)#0-1-1-949-9-376331-2|comp_hdr_s:6|comp_hdr_r:7|fst_fin_snd:789|sched_blk:0|sched_blk_time:0|cwnd_blk:0|cwnd_blk_time:0|pacing_blk:0|pacing_blk_time:0|begin_state:(0,49,0,0,247,494,201)|end_state:(0,49,5,0,244,489,203),(1,47,0,0,288,576,163)|is_fec_protected:0|fec_reco_pkt_cnt:0|fec_block_size_mode:0|fst_rpr_ts:0|last_rpr_ts:0|fec_fin_delay:0|external_stream_info:{}|fastpath:0|
+cwnd_blocked:0
+[2026/09/05 20:22:52 907953] [report] |scid:35ba376261591865195e4289|xqc_conn_update_qoe_state_if_fresh|[SERVER QoE Allocation] version=14 timestamp_us=1788610972907953|
+[2026/09/05 20:22:52 918537] [report] |scid:35ba376261591865195e4289|xqc_log_stream_fin|[22:52:918536 SERVER Stream] Stream: 32, Create: 2.666, FIN: 2.748, Blocked Time: 0.000, Active Stream: 3, Lost: 0 Avg ACK Delay: 70.113896 Reinject: 53|
+[2026/09/05 20:22:52 918548] [report] |scid:35ba376261591865195e4289|xqc_log_stream_fin|[ACK OWD] 107|
+[2026/09/05 20:22:52 918554] [report] |scid:35ba376261591865195e4289|xqc_log_stream_fin|[ACK on Same Path]: 1.000|same:1|total:1|
+[2026/09/05 20:22:52 918558] [report] |scid:35ba376261591865195e4289|xqc_log_stream_fin|[ACK on Wi-Fi Path]: 0.000|wifi:0|total:1|
+:method = GET
+:scheme = https
+:authority = 100.64.0.9:8448
+:path = /video_resources/bbb/default/video_set/v5_257.mp4
+range = bytes=938-88143
+x-chorus-expected-time-us = 1231475
+x-amphi-video-index = 2
+x-amphi-chunk-index = 0
+xqc_h3_request_send_headers success size=6
+:method = GET
+:scheme = https
+:authority = 100.64.0.9:8448
+:path = /video_resources/bbb/default/video_set/v5_257.mp4
+range = bytes=938-88143
+x-chorus-expected-time-us = 1231475
+x-amphi-video-index = 3
+x-amphi-chunk-index = 0
+xqc_h3_request_send_headers success size=6
+[2026/09/05 20:22:53 000333] [report] |scid:35ba376261591865195e4289|xqc_conn_update_qoe_state_if_fresh|[SERVER QoE Allocation] version=15 timestamp_us=1788610973000333|
+[2026/09/05 20:22:53 072390] [report] |scid:35ba376261591865195e4289|xqc_h3_request_destroy|stream_id:8|close_msg:remote reset|err:268|rcvd_bdy_sz:0|snd_bdy_sz:939|rcvd_hdr_sz:117|snd_hdr_sz:49|create:1788610970802083|blkd:0|nblkd:0|hdr_b:0|hdr_e:9|bdy_b:0|fin:0|recv_end:9|hrd_send:84|bdy_send:113|fin_send:709|fin_ack:420624|last_send:2226053|last_recv:2210764|mp_state:3|path_info:(1,0,1/1/1/a/a,950,9,0,0,210)#0-1-1-950-9-376331-2|comp_hdr_s:6|comp_hdr_r:7|fst_fin_snd:709|sched_blk:0|sched_blk_time:0|cwnd_blk:0|cwnd_blk_time:0|pacing_blk:0|pacing_blk_time:0|begin_state:(0,49,0,0,247,494,201)|end_state:(0,50,4,0,233,467,217),(1,47,0,0,288,576,163)|is_fec_protected:0|fec_reco_pkt_cnt:0|fec_block_size_mode:0|fst_rpr_ts:0|last_rpr_ts:0|fec_fin_delay:0|external_stream_info:{}|fastpath:0|
+cwnd_blocked:0
+[2026/09/05 20:22:53 072459] [report] |scid:35ba376261591865195e4289|xqc_h3_request_destroy|stream_id:12|close_msg:remote reset|err:268|rcvd_bdy_sz:0|snd_bdy_sz:938|rcvd_hdr_sz:117|snd_hdr_sz:49|create:1788610970802214|blkd:0|nblkd:0|hdr_b:1|hdr_e:9|bdy_b:0|fin:0|recv_end:9|hrd_send:62|bdy_send:94|fin_send:633|fin_ack:420501|last_send:2225922|last_recv:2210633|mp_state:3|path_info:(1,0,1/1/1/a/a,949,9,0,0,210)#0-1-1-949-9-376331-2|comp_hdr_s:6|comp_hdr_r:7|fst_fin_snd:633|sched_blk:0|sched_blk_time:0|cwnd_blk:0|cwnd_blk_time:0|pacing_blk:0|pacing_blk_time:0|begin_state:(0,49,0,0,247,494,201)|end_state:(0,51,3,0,237,475,217),(1,47,0,0,288,576,163)|is_fec_protected:0|fec_reco_pkt_cnt:0|fec_block_size_mode:0|fst_rpr_ts:0|last_rpr_ts:0|fec_fin_delay:0|external_stream_info:{}|fastpath:0|
+cwnd_blocked:0
+[2026/09/05 20:22:53 117234] [report] |scid:35ba376261591865195e4289|xqc_conn_update_qoe_state_if_fresh|[SERVER QoE Allocation] version=16 timestamp_us=1788610973117233|
+[2026/09/05 20:22:53 247632] [report] |scid:35ba376261591865195e4289|xqc_conn_update_qoe_state_if_fresh|[SERVER QoE Allocation] version=17 timestamp_us=1788610973247632|
+[2026/09/05 20:22:53 328686] [report] |scid:35ba376261591865195e4289|xqc_conn_update_qoe_state_if_fresh|[SERVER QoE Allocation] version=18 timestamp_us=1788610973328686|
+[2026/09/05 20:22:53 412610] [report] |scid:35ba376261591865195e4289|xqc_conn_update_qoe_state_if_fresh|[SERVER QoE Allocation] version=19 timestamp_us=1788610973412610|
+[2026/09/05 20:22:53 539765] [report] |scid:35ba376261591865195e4289|xqc_conn_update_qoe_state_if_fresh|[SERVER QoE Allocation] version=20 timestamp_us=1788610973539765|
+[2026/09/05 20:22:53 580654] [report] |scid:35ba376261591865195e4289|xqc_h3_request_destroy|stream_id:16|close_msg:remote reset|err:268|rcvd_bdy_sz:0|snd_bdy_sz:938|rcvd_hdr_sz:117|snd_hdr_sz:49|create:1788610970802324|blkd:0|nblkd:0|hdr_b:0|hdr_e:8|bdy_b:0|fin:0|recv_end:8|hrd_send:60|bdy_send:86|fin_send:505613|fin_ack:525880|last_send:2774225|last_recv:2774137|mp_state:3|path_info:(1,0,1/1/1/a/a,949,9,0,0,210)#0-1-1-949-9-428300-2#1-1-0-949-0-203322-2|comp_hdr_s:6|comp_hdr_r:7|fst_fin_snd:582|sched_blk:0|sched_blk_time:0|cwnd_blk:0|cwnd_blk_time:0|pacing_blk:0|pacing_blk_time:0|begin_state:(0,49,0,0,247,494,201)|end_state:(0,52,2,0,217,434,242),(1,47,0,0,288,576,163)|is_fec_protected:0|fec_reco_pkt_cnt:0|fec_block_size_mode:0|fst_rpr_ts:0|last_rpr_ts:0|fec_fin_delay:0|external_stream_info:{}|fastpath:0|
+cwnd_blocked:0
+[2026/09/05 20:22:53 657319] [report] |scid:35ba376261591865195e4289|xqc_conn_update_qoe_state_if_fresh|[SERVER QoE Allocation] version=21 timestamp_us=1788610973657319|
+[2026/09/05 20:22:53 740544] [report] |scid:35ba376261591865195e4289|xqc_log_stream_fin|[22:53:740544 SERVER Stream] Stream: 36, Create: 2.666, FIN: 3.570, Blocked Time: 0.000, Active Stream: 3, Lost: 0 Avg ACK Delay: 75.151500 Reinject: 21|
+[2026/09/05 20:22:53 740556] [report] |scid:35ba376261591865195e4289|xqc_log_stream_fin|[ACK OWD]|
+[2026/09/05 20:22:53 740562] [report] |scid:35ba376261591865195e4289|xqc_log_stream_fin|[ACK on Same Path]: 0.000|same:0|total:0|
+[2026/09/05 20:22:53 740567] [report] |scid:35ba376261591865195e4289|xqc_log_stream_fin|[ACK on Wi-Fi Path]: 0.000|wifi:0|total:0|
+:method = GET
+:scheme = https
+:authority = 100.64.0.9:8448
+:path = /video_resources/bbb/default/video_set/v5_257.mp4
+range = bytes=938-88143
+x-chorus-expected-time-us = 1446760
+x-amphi-video-index = 4
+x-amphi-chunk-index = 0
+xqc_h3_request_send_headers success size=6
+[2026/09/05 20:22:53 741772] [report] |scid:35ba376261591865195e4289|xqc_conn_update_qoe_state_if_fresh|[SERVER QoE Allocation] version=22 timestamp_us=1788610973741772|
+[2026/09/05 20:22:53 823104] [report] |scid:35ba376261591865195e4289|xqc_conn_update_qoe_state_if_fresh|[SERVER QoE Allocation] version=23 timestamp_us=1788610973823104|
+[2026/09/05 20:22:53 965795] [report] |scid:35ba376261591865195e4289|xqc_conn_update_qoe_state_if_fresh|[SERVER QoE Allocation] version=24 timestamp_us=1788610973965795|
+[2026/09/05 20:22:54 040877] [report] |scid:35ba376261591865195e4289|xqc_conn_update_qoe_state_if_fresh|[SERVER QoE Allocation] version=25 timestamp_us=1788610974040877|
+[2026/09/05 20:22:54 141125] [report] |scid:35ba376261591865195e4289|xqc_conn_update_qoe_state_if_fresh|[SERVER QoE Allocation] version=26 timestamp_us=1788610974141125|
+[2026/09/05 20:22:54 241274] [report] |scid:35ba376261591865195e4289|xqc_conn_update_qoe_state_if_fresh|[SERVER QoE Allocation] version=27 timestamp_us=1788610974241274|
+[2026/09/05 20:22:54 280394] [report] |scid:35ba376261591865195e4289|xqc_h3_request_destroy|stream_id:20|close_msg:remote reset|err:268|rcvd_bdy_sz:0|snd_bdy_sz:938|rcvd_hdr_sz:117|snd_hdr_sz:49|create:1788610970907519|blkd:0|nblkd:0|hdr_b:1|hdr_e:16|bdy_b:0|fin:0|recv_end:17|hrd_send:113|bdy_send:145|fin_send:497175|fin_ack:526331|last_send:3368627|last_recv:3368705|mp_state:3|path_info:(1,0,1/1/1/a/a,949,9,0,0,210)#0-1-2-949-18-407480-2#1-1-0-949-0-123021-2|comp_hdr_s:6|comp_hdr_r:7|fst_fin_snd:464|sched_blk:0|sched_blk_time:0|cwnd_blk:0|cwnd_blk_time:0|pacing_blk:0|pacing_blk_time:0|begin_state:(0,49,4,0,247,494,201)|end_state:(0,53,1,0,182,365,294),(1,47,2,0,288,576,163)|is_fec_protected:0|fec_reco_pkt_cnt:0|fec_block_size_mode:0|fst_rpr_ts:0|last_rpr_ts:0|fec_fin_delay:0|external_stream_info:{}|fastpath:0|
+cwnd_blocked:0
+[2026/09/05 20:22:54 335939] [report] |scid:35ba376261591865195e4289|xqc_conn_update_qoe_state_if_fresh|[SERVER QoE Allocation] version=28 timestamp_us=1788610974335939|
+[2026/09/05 20:22:54 377133] [report] |scid:35ba376261591865195e4289|xqc_log_stream_fin|[22:54:377132 SERVER Stream] Stream: 40, Create: 2.748, FIN: 4.206, Blocked Time: 0.000, Active Stream: 2, Lost: 50 Avg ACK Delay: 71.367931 Reinject: 22|
+[2026/09/05 20:22:54 377147] [report] |scid:35ba376261591865195e4289|xqc_log_stream_fin|[ACK OWD]|
+[2026/09/05 20:22:54 377153] [report] |scid:35ba376261591865195e4289|xqc_log_stream_fin|[ACK on Same Path]: 0.000|same:0|total:0|
+[2026/09/05 20:22:54 377157] [report] |scid:35ba376261591865195e4289|xqc_log_stream_fin|[ACK on Wi-Fi Path]: 0.000|wifi:0|total:0|
+[2026/09/05 20:22:54 458594] [report] |scid:35ba376261591865195e4289|xqc_conn_update_qoe_state_if_fresh|[SERVER QoE Allocation] version=29 timestamp_us=1788610974458594|
+[2026/09/05 20:22:54 553728] [report] |scid:35ba376261591865195e4289|xqc_conn_update_qoe_state_if_fresh|[SERVER QoE Allocation] version=30 timestamp_us=1788610974553728|
+[2026/09/05 20:22:54 646261] [report] |scid:35ba376261591865195e4289|xqc_log_stream_fin|[22:54:646260 SERVER Stream] Stream: 48, Create: 3.570, FIN: 4.476, Blocked Time: 0.000, Active Stream: 1, Lost: 8 Avg ACK Delay: 69.874872 Reinject: 0|
+[2026/09/05 20:22:54 646280] [report] |scid:35ba376261591865195e4289|xqc_log_stream_fin|[ACK OWD] 51|
+[2026/09/05 20:22:54 646285] [report] |scid:35ba376261591865195e4289|xqc_log_stream_fin|[ACK on Same Path]: 1.000|same:1|total:1|
+[2026/09/05 20:22:54 646289] [report] |scid:35ba376261591865195e4289|xqc_log_stream_fin|[ACK on Wi-Fi Path]: 0.000|wifi:0|total:1|
+[2026/09/05 20:22:54 668707] [report] |scid:35ba376261591865195e4289|xqc_conn_update_qoe_state_if_fresh|[SERVER QoE Allocation] version=31 timestamp_us=1788610974668707|
+:method = GET
+:scheme = https
+:authority = 100.64.0.9:8448
+:path = /video_resources/bbb/default/video_set/v5_257.mp4
+range = bytes=88144-182178
+x-chorus-expected-time-us = 1261548
+x-amphi-video-index = 2
+x-amphi-chunk-index = 1
+xqc_h3_request_send_headers success size=6
+[2026/09/05 20:22:54 746685] [report] |scid:35ba376261591865195e4289|xqc_conn_update_qoe_state_if_fresh|[SERVER QoE Allocation] version=32 timestamp_us=1788610974746685|
+[2026/09/05 20:22:54 847555] [report] |scid:35ba376261591865195e4289|xqc_conn_update_qoe_state_if_fresh|[SERVER QoE Allocation] version=33 timestamp_us=1788610974847555|
+[2026/09/05 20:22:54 894668] [report] |scid:35ba376261591865195e4289|xqc_h3_request_destroy|stream_id:24|close_msg:remote reset|err:268|rcvd_bdy_sz:0|snd_bdy_sz:938|rcvd_hdr_sz:117|snd_hdr_sz:49|create:1788610970907713|blkd:0|nblkd:0|hdr_b:1|hdr_e:11|bdy_b:0|fin:0|recv_end:11|hrd_send:68|bdy_send:96|fin_send:497044|fin_ack:0|last_send:3972834|last_recv:3972770|mp_state:3|path_info:(1,0,1/1/1/a/a,949,9,0,0,210)#0-1-1-949-9-203170-2#1-1-1-949-9-122856-2|comp_hdr_s:6|comp_hdr_r:7|fst_fin_snd:343|sched_blk:0|sched_blk_time:0|cwnd_blk:0|cwnd_blk_time:0|pacing_blk:0|pacing_blk_time:0|begin_state:(0,49,4,0,247,494,201)|end_state:(0,55,38,0,186,373,299),(1,47,46,0,288,577,163)|is_fec_protected:0|fec_reco_pkt_cnt:0|fec_block_size_mode:0|fst_rpr_ts:0|last_rpr_ts:0|fec_fin_delay:0|external_stream_info:{}|fastpath:0|
+cwnd_blocked:0
+[2026/09/05 20:22:54 981609] [report] |scid:35ba376261591865195e4289|xqc_conn_update_qoe_state_if_fresh|[SERVER QoE Allocation] version=34 timestamp_us=1788610974981609|
+[2026/09/05 20:22:55 015813] [report] |scid:35ba376261591865195e4289|xqc_log_stream_fin|[22:55:015812 SERVER Stream] Stream: 44, Create: 2.748, FIN: 4.845, Blocked Time: 0.000, Active Stream: 1, Lost: 26 Avg ACK Delay: 68.347582 Reinject: 0|
+[2026/09/05 20:22:55 015829] [report] |scid:35ba376261591865195e4289|xqc_log_stream_fin|[ACK OWD] 52|
+[2026/09/05 20:22:55 015836] [report] |scid:35ba376261591865195e4289|xqc_log_stream_fin|[ACK on Same Path]: 1.000|same:1|total:1|
+[2026/09/05 20:22:55 015842] [report] |scid:35ba376261591865195e4289|xqc_log_stream_fin|[ACK on Wi-Fi Path]: 0.000|wifi:0|total:1|
+:method = GET
+:scheme = https
+:authority = 100.64.0.9:8448
+:path = /video_resources/bbb/default/video_set/v5_257.mp4
+range = bytes=88144-182178
+x-chorus-expected-time-us = 1173379
+x-amphi-video-index = 4
+x-amphi-chunk-index = 1
+xqc_h3_request_send_headers success size=6
+[2026/09/05 20:22:55 049517] [report] |scid:35ba376261591865195e4289|xqc_conn_update_qoe_state_if_fresh|[SERVER QoE Allocation] version=35 timestamp_us=1788610975049517|
+[2026/09/05 20:22:55 116323] [report] |scid:35ba376261591865195e4289|xqc_log_stream_fin|[22:55:116322 SERVER Stream] Stream: 52, Create: 4.543, FIN: 4.946, Blocked Time: 0.000, Active Stream: 1, Lost: 0 Avg ACK Delay: 67.994386 Reinject: 0|
+[2026/09/05 20:22:55 116337] [report] |scid:35ba376261591865195e4289|xqc_log_stream_fin|[ACK OWD]|
+[2026/09/05 20:22:55 116343] [report] |scid:35ba376261591865195e4289|xqc_log_stream_fin|[ACK on Same Path]: 0.000|same:0|total:0|
+[2026/09/05 20:22:55 116350] [report] |scid:35ba376261591865195e4289|xqc_log_stream_fin|[ACK on Wi-Fi Path]: 0.000|wifi:0|total:0|
+[2026/09/05 20:22:55 150661] [report] |scid:35ba376261591865195e4289|xqc_conn_update_qoe_state_if_fresh|[SERVER QoE Allocation] version=36 timestamp_us=1788610975150660|
+[2026/09/05 20:22:55 172907] [report] |scid:35ba376261591865195e4289|xqc_conn_update_qoe_state_if_fresh|[SERVER QoE Allocation] version=37 timestamp_us=1788610975172907|
+:method = GET
+:scheme = https
+:authority = 100.64.0.9:8448
+:path = /video_resources/bbb/default/video_set/v5_257.mp4
+range = bytes=88144-182178
+x-chorus-expected-time-us = 1137043
+x-amphi-video-index = 3
+x-amphi-chunk-index = 1
+xqc_h3_request_send_headers success size=6
+:method = GET
+:scheme = https
+:authority = 100.64.0.9:8448
+:path = /video_resources/bbb/default/video_set/v9_257.mp4
+range = bytes=450662-639436
+x-chorus-expected-time-us = 2012435
+x-amphi-video-index = 2
+x-amphi-chunk-index = 2
+xqc_h3_request_send_headers success size=6
+[2026/09/05 20:22:55 290205] [report] |scid:35ba376261591865195e4289|xqc_conn_update_qoe_state_if_fresh|[SERVER QoE Allocation] version=38 timestamp_us=1788610975290205|
+[2026/09/05 20:22:55 374290] [report] |scid:35ba376261591865195e4289|xqc_conn_update_qoe_state_if_fresh|[SERVER QoE Allocation] version=39 timestamp_us=1788610975374290|
+[2026/09/05 20:22:55 509843] [report] |scid:35ba376261591865195e4289|xqc_conn_update_qoe_state_if_fresh|[SERVER QoE Allocation] version=40 timestamp_us=1788610975509843|
+[2026/09/05 20:22:55 596962] [report] |scid:35ba376261591865195e4289|xqc_conn_update_qoe_state_if_fresh|[SERVER QoE Allocation] version=41 timestamp_us=1788610975596961|
+[2026/09/05 20:22:55 669803] [report] |scid:35ba376261591865195e4289|xqc_conn_update_qoe_state_if_fresh|[SERVER QoE Allocation] version=42 timestamp_us=1788610975669803|
+[2026/09/05 20:22:55 682590] [report] |scid:35ba376261591865195e4289|xqc_log_stream_fin|[22:55:682589 SERVER Stream] Stream: 64, Create: 5.100, FIN: 5.512, Blocked Time: 0.000, Active Stream: 3, Lost: 0 Avg ACK Delay: 66.956263 Reinject: 0|
+[2026/09/05 20:22:55 682603] [report] |scid:35ba376261591865195e4289|xqc_log_stream_fin|[ACK OWD] 70|
+[2026/09/05 20:22:55 682610] [report] |scid:35ba376261591865195e4289|xqc_log_stream_fin|[ACK on Same Path]: 1.000|same:1|total:1|
+[2026/09/05 20:22:55 682615] [report] |scid:35ba376261591865195e4289|xqc_log_stream_fin|[ACK on Wi-Fi Path]: 0.000|wifi:0|total:1|
+:method = GET
+:scheme = https
+:authority = 100.64.0.9:8448
+:path = /video_resources/bbb/default/video_set/v9_257.mp4
+range = bytes=939-219611
+x-chorus-expected-time-us = 1112537
+x-amphi-video-index = 5
+x-amphi-chunk-index = 0
+xqc_h3_request_send_headers success size=6
+[2026/09/05 20:22:55 682998] [report] |scid:35ba376261591865195e4289|xqc_log_stream_fin|[22:55:682996 SERVER Stream] Stream: 60, Create: 5.013, FIN: 5.512, Blocked Time: 0.000, Active Stream: 2, Lost: 0 Avg ACK Delay: 66.956263 Reinject: 0|
+[2026/09/05 20:22:55 683012] [report] |scid:35ba376261591865195e4289|xqc_log_stream_fin|[ACK OWD]|
+[2026/09/05 20:22:55 683020] [report] |scid:35ba376261591865195e4289|xqc_log_stream_fin|[ACK on Same Path]: 0.000|same:0|total:0|
+[2026/09/05 20:22:55 683027] [report] |scid:35ba376261591865195e4289|xqc_log_stream_fin|[ACK on Wi-Fi Path]: 0.000|wifi:0|total:0|
+[2026/09/05 20:22:55 771003] [report] |scid:35ba376261591865195e4289|xqc_h3_request_destroy|stream_id:28|close_msg:remote reset|err:268|rcvd_bdy_sz:0|snd_bdy_sz:87206|rcvd_hdr_sz:194|snd_hdr_sz:51|create:1788610971604586|blkd:0|nblkd:0|hdr_b:0|hdr_e:10|bdy_b:0|fin:0|recv_end:10|hrd_send:81|bdy_send:212|fin_send:986628|fin_ack:1231751|last_send:4164320|last_recv:4164284|mp_state:3|path_info:(1,0,1/1/1/a/a,87219,12,82,72,210)#0-88-0-103638-0-154842-2#1-113-1-133143-12-175492-2|comp_hdr_s:6|comp_hdr_r:10|fst_fin_snd:907|sched_blk:0|sched_blk_time:0|cwnd_blk:2|cwnd_blk_time:82|pacing_blk:0|pacing_blk_time:0|begin_state:(0,54,0,0,169,338,322),(1,47,0,0,288,577,163)|end_state:(0,43,4,0,115,138,376),(1,40,1,0,183,220,222)|is_fec_protected:0|fec_reco_pkt_cnt:0|fec_block_size_mode:0|fst_rpr_ts:0|last_rpr_ts:0|fec_fin_delay:0|external_stream_info:{}|fastpath:0|
+cwnd_blocked:82
+[2026/09/05 20:22:55 785114] [report] |scid:35ba376261591865195e4289|xqc_conn_update_qoe_state_if_fresh|[SERVER QoE Allocation] version=43 timestamp_us=1788610975785114|
+:method = GET
+:scheme = https
+:authority = 100.64.0.9:8448
+:path = /video_resources/bbb/default/video_set/v3_257.mp4
+range = bytes=1729257-2380404
+x-chorus-expected-time-us = 2080981
+x-amphi-video-index = 3
+x-amphi-chunk-index = 2
+xqc_h3_request_send_headers success size=6
+[2026/09/05 20:22:55 832782] [report] |scid:35ba376261591865195e4289|xqc_conn_update_qoe_state_if_fresh|[SERVER QoE Allocation] version=44 timestamp_us=1788610975832782|
+[2026/09/05 20:22:55 928971] [report] |scid:35ba376261591865195e4289|xqc_conn_update_qoe_state_if_fresh|[SERVER QoE Allocation] version=45 timestamp_us=1788610975928971|
+[2026/09/05 20:22:56 028395] [report] |scid:35ba376261591865195e4289|xqc_conn_update_qoe_state_if_fresh|[SERVER QoE Allocation] version=46 timestamp_us=1788610976028395|
+[2026/09/05 20:22:56 100494] [report] |scid:35ba376261591865195e4289|xqc_h3_request_destroy|stream_id:32|close_msg:remote reset|err:268|rcvd_bdy_sz:0|snd_bdy_sz:94035|rcvd_hdr_sz:196|snd_hdr_sz:51|create:1788610972836505|blkd:0|nblkd:0|hdr_b:1|hdr_e:9|bdy_b:0|fin:0|recv_end:9|hrd_send:80|bdy_send:164|fin_send:0|fin_ack:0|last_send:3234289|last_recv:3263940|mp_state:3|path_info:(1,0,1/1/1/a/a,94048,12,0,0,210)#0-36-0-42444-0-137258-2#1-34-1-40116-12-160237-2|comp_hdr_s:6|comp_hdr_r:10|fst_fin_snd:0|sched_blk:0|sched_blk_time:0|cwnd_blk:0|cwnd_blk_time:0|pacing_blk:0|pacing_blk_time:0|begin_state:(0,43,0,0,115,138,376),(1,40,0,0,182,218,224)|end_state:(0,43,42,0,115,138,376),(1,40,39,0,195,234,209)|is_fec_protected:0|fec_reco_pkt_cnt:0|fec_block_size_mode:0|fst_rpr_ts:0|last_rpr_ts:0|fec_fin_delay:0|external_stream_info:{}|fastpath:0|
+cwnd_blocked:0
+[2026/09/05 20:22:56 140213] [report] |scid:35ba376261591865195e4289|xqc_conn_update_qoe_state_if_fresh|[SERVER QoE Allocation] version=47 timestamp_us=1788610976140212|
+[2026/09/05 20:22:56 243430] [report] |scid:35ba376261591865195e4289|xqc_conn_update_qoe_state_if_fresh|[SERVER QoE Allocation] version=48 timestamp_us=1788610976243430|
+[2026/09/05 20:22:56 287388] [report] |scid:35ba376261591865195e4289|xqc_log_stream_fin|[22:56:287387 SERVER Stream] Stream: 72, Create: 5.641, FIN: 6.117, Blocked Time: 0.000, Active Stream: 3, Lost: 0 Avg ACK Delay: 66.829579 Reinject: 0|
+[2026/09/05 20:22:56 287402] [report] |scid:35ba376261591865195e4289|xqc_log_stream_fin|[ACK OWD] 70|
+[2026/09/05 20:22:56 287406] [report] |scid:35ba376261591865195e4289|xqc_log_stream_fin|[ACK on Same Path]: 1.000|same:1|total:1|
+[2026/09/05 20:22:56 287411] [report] |scid:35ba376261591865195e4289|xqc_log_stream_fin|[ACK on Wi-Fi Path]: 0.000|wifi:0|total:1|
+:method = GET
+:scheme = https
+:authority = 100.64.0.9:8448
+:path = /video_resources/bbb/default/video_set/v9_257.mp4
+range = bytes=939-219611
+x-chorus-expected-time-us = 802370
+x-amphi-video-index = 6
+x-amphi-chunk-index = 0
+xqc_h3_request_send_headers success size=6
+[2026/09/05 20:22:56 329192] [report] |scid:35ba376261591865195e4289|xqc_conn_update_qoe_state_if_fresh|[SERVER QoE Allocation] version=49 timestamp_us=1788610976329192|
+[2026/09/05 20:22:56 405859] [report] |scid:35ba376261591865195e4289|xqc_conn_update_qoe_state_if_fresh|[SERVER QoE Allocation] version=50 timestamp_us=1788610976405859|
+[2026/09/05 20:22:56 516693] [report] |scid:35ba376261591865195e4289|xqc_conn_update_qoe_state_if_fresh|[SERVER QoE Allocation] version=51 timestamp_us=1788610976516692|
+[2026/09/05 20:22:56 574885] [report] |scid:35ba376261591865195e4289|xqc_h3_request_destroy|stream_id:44|close_msg:remote reset|err:268|rcvd_bdy_sz:0|snd_bdy_sz:87206|rcvd_hdr_sz:193|snd_hdr_sz:51|create:1788610972918750|blkd:0|nblkd:0|hdr_b:0|hdr_e:8|bdy_b:0|fin:0|recv_end:8|hrd_send:45|bdy_send:133|fin_send:2097112|fin_ack:2254218|last_send:3640021|last_recv:3639889|mp_state:3|path_info:(1,0,1/1/1/a/a,87219,12,2165,26,210)#0-39-0-45936-0-134835-2#1-67-1-79039-12-183766-2|comp_hdr_s:6|comp_hdr_r:10|fst_fin_snd:2097112|sched_blk:35|sched_blk_time:2165|cwnd_blk:0|cwnd_blk_time:0|pacing_blk:0|pacing_blk_time:0|begin_state:(0,43,1,0,115,138,376),(1,40,0,0,182,218,224)|end_state:(0,14,14,0,77,93,188),(1,29,29,0,229,275,129)|is_fec_protected:0|fec_reco_pkt_cnt:0|fec_block_size_mode:0|fst_rpr_ts:0|last_rpr_ts:0|fec_fin_delay:0|external_stream_info:{}|fastpath:0|
+cwnd_blocked:2165
+[2026/09/05 20:22:56 653450] [report] |scid:35ba376261591865195e4289|xqc_conn_update_qoe_state_if_fresh|[SERVER QoE Allocation] version=52 timestamp_us=1788610976653450|
+[2026/09/05 20:22:56 749246] [report] |scid:35ba376261591865195e4289|xqc_conn_update_qoe_state_if_fresh|[SERVER QoE Allocation] version=53 timestamp_us=1788610976749246|
+[2026/09/05 20:22:56 796021] [report] |scid:35ba376261591865195e4289|xqc_conn_update_qoe_state_if_fresh|[SERVER QoE Allocation] version=54 timestamp_us=1788610976796021|
+[2026/09/05 20:22:56 815162] [report] |scid:35ba376261591865195e4289|xqc_h3_request_destroy|stream_id:64|close_msg:remote reset|err:268|rcvd_bdy_sz:0|snd_bdy_sz:188775|rcvd_hdr_sz:197|snd_hdr_sz:52|create:1788610975271131|blkd:0|nblkd:0|hdr_b:0|hdr_e:10|bdy_b:0|fin:0|recv_end:10|hrd_send:84|bdy_send:257|fin_send:0|fin_ack:0|last_send:1532825|last_recv:1532750|mp_state:3|path_info:(1,0,1/1/1/a/a,188788,12,368,0,210)#0-25-0-29472-0-128878-2#1-24-1-28280-12-143128-2|comp_hdr_s:6|comp_hdr_r:10|fst_fin_snd:0|sched_blk:23|sched_blk_time:368|cwnd_blk:0|cwnd_blk_time:0|pacing_blk:0|pacing_blk_time:0|begin_state:(0,14,14,0,81,97,180),(1,29,27,0,227,273,130)|end_state:(0,12,12,0,85,103,149),(1,33,31,0,193,232,174)|is_fec_protected:0|fec_reco_pkt_cnt:0|fec_block_size_mode:0|fst_rpr_ts:0|last_rpr_ts:0|fec_fin_delay:0|external_stream_info:{}|fastpath:0|
+cwnd_blocked:368
+[2026/09/05 20:22:56 856036] [report] |scid:35ba376261591865195e4289|xqc_h3_request_destroy|stream_id:52|close_msg:remote reset|err:268|rcvd_bdy_sz:0|snd_bdy_sz:94035|rcvd_hdr_sz:196|snd_hdr_sz:51|create:1788610974713338|blkd:0|nblkd:0|hdr_b:0|hdr_e:9|bdy_b:0|fin:0|recv_end:9|hrd_send:77|bdy_send:141|fin_send:403046|fin_ack:537894|last_send:2134531|last_recv:2134450|mp_state:3|path_info:(1,0,1/1/1/a/a,94048,12,403,5,210)#0-25-0-29487-0-129172-2#1-60-1-70456-12-142757-2|comp_hdr_s:6|comp_hdr_r:10|fst_fin_snd:403046|sched_blk:42|sched_blk_time:403|cwnd_blk:0|cwnd_blk_time:0|pacing_blk:0|pacing_blk_time:0|begin_state:(0,26,25,0,113,135,231),(1,23,23,0,193,232,123)|end_state:(0,9,9,0,63,76,153),(1,33,31,0,183,220,184)|is_fec_protected:0|fec_reco_pkt_cnt:0|fec_block_size_mode:0|fst_rpr_ts:0|last_rpr_ts:0|fec_fin_delay:0|external_stream_info:{}|fastpath:0|
+cwnd_blocked:403
+[2026/09/05 20:22:56 879338] [report] |scid:35ba376261591865195e4289|xqc_h3_request_destroy|stream_id:48|close_msg:remote reset|err:268|rcvd_bdy_sz:0|snd_bdy_sz:87206|rcvd_hdr_sz:193|snd_hdr_sz:51|create:1788610973740611|blkd:0|nblkd:0|hdr_b:1|hdr_e:9|bdy_b:0|fin:0|recv_end:10|hrd_send:66|bdy_send:129|fin_send:905685|fin_ack:1038857|last_send:3123537|last_recv:3123436|mp_state:3|path_info:(1,0,1/1/1/a/a,87219,12,930,17,210)#0-37-0-43623-0-130296-2#1-54-1-63639-12-142757-2|comp_hdr_s:6|comp_hdr_r:10|fst_fin_snd:905685|sched_blk:31|sched_blk_time:930|cwnd_blk:0|cwnd_blk_time:0|pacing_blk:0|pacing_blk_time:0|begin_state:(0,44,9,0,103,124,428),(1,23,7,0,108,130,220)|end_state:(0,19,17,0,100,121,193),(1,28,28,0,228,273,123)|is_fec_protected:0|fec_reco_pkt_cnt:0|fec_block_size_mode:0|fst_rpr_ts:0|last_rpr_ts:0|fec_fin_delay:0|external_stream_info:{}|fastpath:0|
+cwnd_blocked:930
+[2026/09/05 20:22:56 899156] [report] |scid:35ba376261591865195e4289|xqc_h3_request_destroy|stream_id:36|close_msg:remote reset|err:268|rcvd_bdy_sz:0|snd_bdy_sz:87206|rcvd_hdr_sz:193|snd_hdr_sz:51|create:1788610972836683|blkd:0|nblkd:0|hdr_b:0|hdr_e:6|bdy_b:0|fin:0|recv_end:6|hrd_send:55|bdy_send:115|fin_send:0|fin_ack:0|last_send:4054087|last_recv:4054028|mp_state:3|path_info:(1,0,1/1/1/a/a,87219,12,393,0,210)#0-30-0-35396-0-130650-2#1-24-1-28322-12-147201-2|comp_hdr_s:6|comp_hdr_r:10|fst_fin_snd:0|sched_blk:4|sched_blk_time:393|cwnd_blk:0|cwnd_blk_time:0|pacing_blk:0|pacing_blk_time:0|begin_state:(0,43,0,0,115,138,376),(1,40,0,0,182,218,224)|end_state:(0,31,30,0,83,100,378),(1,20,19,0,172,206,121)|is_fec_protected:0|fec_reco_pkt_cnt:0|fec_block_size_mode:0|fst_rpr_ts:0|last_rpr_ts:0|fec_fin_delay:0|external_stream_info:{}|fastpath:0|
+cwnd_blocked:393
+[2026/09/05 20:22:56 933536] [report] |scid:35ba376261591865195e4289|xqc_conn_update_qoe_state_if_fresh|[SERVER QoE Allocation] version=55 timestamp_us=1788610976933536|
+[2026/09/05 20:22:57 035698] [report] |scid:35ba376261591865195e4289|xqc_h3_request_destroy|stream_id:60|close_msg:remote reset|err:268|rcvd_bdy_sz:0|snd_bdy_sz:94035|rcvd_hdr_sz:196|snd_hdr_sz:51|create:1788610975183645|blkd:0|nblkd:0|hdr_b:0|hdr_e:9|bdy_b:0|fin:0|recv_end:9|hrd_send:79|bdy_send:140|fin_send:499593|fin_ack:680557|last_send:1836719|last_recv:1836653|mp_state:3|path_info:(1,0,1/1/1/a/a,94048,12,511,1,210)#0-15-0-17391-0-122865-2#1-66-1-77836-12-143368-2|comp_hdr_s:6|comp_hdr_r:10|fst_fin_snd:499593|sched_blk:35|sched_blk_time:511|cwnd_blk:0|cwnd_blk_time:0|pacing_blk:0|pacing_blk_time:0|begin_state:(0,14,14,0,79,95,183),(1,29,29,0,227,272,130)|end_state:(0,10,9,0,78,94,132),(1,26,23,0,162,194,165)|is_fec_protected:0|fec_reco_pkt_cnt:0|fec_block_size_mode:0|fst_rpr_ts:0|last_rpr_ts:0|fec_fin_delay:0|external_stream_info:{}|fastpath:0|
+cwnd_blocked:511
+[2026/09/05 20:22:57 054717] [report] |scid:35ba376261591865195e4289|xqc_conn_update_qoe_state_if_fresh|[SERVER QoE Allocation] version=56 timestamp_us=1788610977054717|
+[2026/09/05 20:22:57 149773] [report] |scid:35ba376261591865195e4289|xqc_conn_update_qoe_state_if_fresh|[SERVER QoE Allocation] version=57 timestamp_us=1788610977149773|
+[2026/09/05 20:22:57 194885] [report] |scid:35ba376261591865195e4289|xqc_h3_request_destroy|stream_id:72|close_msg:remote reset|err:268|rcvd_bdy_sz:0|snd_bdy_sz:651148|rcvd_hdr_sz:199|snd_hdr_sz:52|create:1788610975811489|blkd:0|nblkd:0|hdr_b:1|hdr_e:9|bdy_b:0|fin:0|recv_end:10|hrd_send:91|bdy_send:828|fin_send:0|fin_ack:0|last_send:1363083|last_recv:1363012|mp_state:3|path_info:(1,0,1/1/1/a/a,651161,12,474,0,210)#0-17-0-20050-0-125296-2#1-25-1-29456-12-141436-2|comp_hdr_s:6|comp_hdr_r:10|fst_fin_snd:0|sched_blk:21|sched_blk_time:474|cwnd_blk:0|cwnd_blk_time:0|pacing_blk:0|pacing_blk_time:0|begin_state:(0,12,11,0,84,101,147),(1,33,31,0,193,231,175)|end_state:(0,12,10,0,94,113,132),(1,28,28,0,178,213,158)|is_fec_protected:0|fec_reco_pkt_cnt:0|fec_block_size_mode:0|fst_rpr_ts:0|last_rpr_ts:0|fec_fin_delay:0|external_stream_info:{}|fastpath:0|
+cwnd_blocked:474
+[2026/09/05 20:22:57 245916] [report] |scid:35ba376261591865195e4289|xqc_conn_update_qoe_state_if_fresh|[SERVER QoE Allocation] version=58 timestamp_us=1788610977245915|
+[2026/09/05 20:22:57 364138] [report] |scid:35ba376261591865195e4289|xqc_h3_request_destroy|stream_id:40|close_msg:remote reset|err:268|rcvd_bdy_sz:0|snd_bdy_sz:87206|rcvd_hdr_sz:193|snd_hdr_sz:51|create:1788610972918599|blkd:0|nblkd:0|hdr_b:1|hdr_e:9|bdy_b:0|fin:0|recv_end:9|hrd_send:74|bdy_send:139|fin_send:1458614|fin_ack:1591638|last_send:4417278|last_recv:4417147|mp_state:3|path_info:(1,0,1/1/1/a/a,87219,12,1587,57,210)#0-49-0-57771-0-125891-2#1-98-1-115537-12-145558-2|comp_hdr_s:6|comp_hdr_r:10|fst_fin_snd:1458614|sched_blk:19|sched_blk_time:1587|cwnd_blk:0|cwnd_blk_time:0|pacing_blk:0|pacing_blk_time:0|begin_state:(0,43,1,0,115,138,376),(1,40,0,0,182,218,224)|end_state:(0,26,24,0,113,135,231),(1,23,23,0,193,232,123)|is_fec_protected:0|fec_reco_pkt_cnt:0|fec_block_size_mode:0|fst_rpr_ts:0|last_rpr_ts:0|fec_fin_delay:0|external_stream_info:{}|fastpath:0|
+cwnd_blocked:1587
+[2026/09/05 20:22:57 365174] [report] |scid:35ba376261591865195e4289|xqc_conn_update_qoe_state_if_fresh|[SERVER QoE Allocation] version=59 timestamp_us=1788610977365174|
+[2026/09/05 20:22:57 474384] [report] |scid:35ba376261591865195e4289|xqc_conn_update_qoe_state_if_fresh|[SERVER QoE Allocation] version=60 timestamp_us=1788610977474384|
+[2026/09/05 20:22:57 589584] [report] |scid:35ba376261591865195e4289|xqc_conn_update_qoe_state_if_fresh|[SERVER QoE Allocation] version=61 timestamp_us=1788610977589584|
+[2026/09/05 20:22:57 647080] [report] |scid:35ba376261591865195e4289|xqc_conn_update_qoe_state_if_fresh|[SERVER QoE Allocation] version=62 timestamp_us=1788610977647080|
+[2026/09/05 20:22:57 747054] [report] |scid:35ba376261591865195e4289|xqc_conn_update_qoe_state_if_fresh|[SERVER QoE Allocation] version=63 timestamp_us=1788610977747053|
+[2026/09/05 20:22:57 812323] [report] |scid:35ba376261591865195e4289|xqc_log_stream_fin|[22:57:812321 SERVER Stream] Stream: 56, Create: 4.878, FIN: 7.642, Blocked Time: 0.000, Active Stream: 2, Lost: 4 Avg ACK Delay: 65.699585 Reinject: 0|
+[2026/09/05 20:22:57 812338] [report] |scid:35ba376261591865195e4289|xqc_log_stream_fin|[ACK OWD] 41 79 53 47 79|
+[2026/09/05 20:22:57 812343] [report] |scid:35ba376261591865195e4289|xqc_log_stream_fin|[ACK on Same Path]: 1.000|same:5|total:5|
+[2026/09/05 20:22:57 812347] [report] |scid:35ba376261591865195e4289|xqc_log_stream_fin|[ACK on Wi-Fi Path]: 0.400|wifi:2|total:5|
+[2026/09/05 20:22:57 856148] [report] |scid:35ba376261591865195e4289|xqc_conn_update_qoe_state_if_fresh|[SERVER QoE Allocation] version=64 timestamp_us=1788610977856147|
+[2026/09/05 20:22:57 971639] [report] |scid:35ba376261591865195e4289|xqc_conn_update_qoe_state_if_fresh|[SERVER QoE Allocation] version=65 timestamp_us=1788610977971639|
+[2026/09/05 20:22:58 085768] [report] |scid:35ba376261591865195e4289|xqc_conn_update_qoe_state_if_fresh|[SERVER QoE Allocation] version=66 timestamp_us=1788610978085768|
+[2026/09/05 20:22:58 143688] [report] |scid:35ba376261591865195e4289|xqc_log_stream_fin|[22:58:143687 SERVER Stream] Stream: 68, Create: 5.512, FIN: 7.973, Blocked Time: 0.000, Active Stream: 1, Lost: 25 Avg ACK Delay: 64.883531 Reinject: 0|
+[2026/09/05 20:22:58 143701] [report] |scid:35ba376261591865195e4289|xqc_log_stream_fin|[ACK OWD]|
+[2026/09/05 20:22:58 143708] [report] |scid:35ba376261591865195e4289|xqc_log_stream_fin|[ACK on Same Path]: 0.000|same:0|total:0|
+[2026/09/05 20:22:58 143712] [report] |scid:35ba376261591865195e4289|xqc_log_stream_fin|[ACK on Wi-Fi Path]: 0.000|wifi:0|total:0|
+[2026/09/05 20:22:58 182080] [report] |scid:35ba376261591865195e4289|xqc_conn_update_qoe_state_if_fresh|[SERVER QoE Allocation] version=67 timestamp_us=1788610978182079|
+:method = GET
+:scheme = https
+:authority = 100.64.0.9:8448
+:path = /video_resources/bbb/default/video_set/v1_257.mp4
+range = bytes=668664-945302
+x-chorus-expected-time-us = 1254310
+x-amphi-video-index = 4
+x-amphi-chunk-index = 2
+xqc_h3_request_send_headers success size=6
+[2026/09/05 20:22:58 295901] [report] |scid:35ba376261591865195e4289|xqc_conn_update_qoe_state_if_fresh|[SERVER QoE Allocation] version=68 timestamp_us=1788610978295901|
+[2026/09/05 20:22:58 318463] [report] |scid:35ba376261591865195e4289|xqc_conn_update_qoe_state_if_fresh|[SERVER QoE Allocation] version=69 timestamp_us=1788610978318463|
+:method = GET
+:scheme = https
+:authority = 100.64.0.9:8448
+:path = /video_resources/bbb/default/video_set/v9_257.mp4
+range = bytes=219612-450661
+x-chorus-expected-time-us = 1057674
+x-amphi-video-index = 5
+x-amphi-chunk-index = 1
+xqc_h3_request_send_headers success size=6
+[2026/09/05 20:22:58 429709] [report] |scid:35ba376261591865195e4289|xqc_conn_update_qoe_state_if_fresh|[SERVER QoE Allocation] version=70 timestamp_us=1788610978429709|
+[2026/09/05 20:22:58 543490] [report] |scid:35ba376261591865195e4289|xqc_conn_update_qoe_state_if_fresh|[SERVER QoE Allocation] version=71 timestamp_us=1788610978543490|
+[2026/09/05 20:22:58 658638] [report] |scid:35ba376261591865195e4289|xqc_conn_update_qoe_state_if_fresh|[SERVER QoE Allocation] version=72 timestamp_us=1788610978658638|
+[2026/09/05 20:22:58 773348] [report] |scid:35ba376261591865195e4289|xqc_conn_update_qoe_state_if_fresh|[SERVER QoE Allocation] version=73 timestamp_us=1788610978773348|
+[2026/09/05 20:22:58 887744] [report] |scid:35ba376261591865195e4289|xqc_conn_update_qoe_state_if_fresh|[SERVER QoE Allocation] version=74 timestamp_us=1788610978887744|
+[2026/09/05 20:22:58 963783] [report] |scid:35ba376261591865195e4289|xqc_conn_update_qoe_state_if_fresh|[SERVER QoE Allocation] version=75 timestamp_us=1788610978963782|
+[2026/09/05 20:22:59 078458] [report] |scid:35ba376261591865195e4289|xqc_conn_update_qoe_state_if_fresh|[SERVER QoE Allocation] version=76 timestamp_us=1788610979078458|
+[2026/09/05 20:22:59 193328] [report] |scid:35ba376261591865195e4289|xqc_conn_update_qoe_state_if_fresh|[SERVER QoE Allocation] version=77 timestamp_us=1788610979193328|
+[2026/09/05 20:22:59 307420] [report] |scid:35ba376261591865195e4289|xqc_conn_update_qoe_state_if_fresh|[SERVER QoE Allocation] version=78 timestamp_us=1788610979307420|
+[2026/09/05 20:22:59 422443] [report] |scid:35ba376261591865195e4289|xqc_conn_update_qoe_state_if_fresh|[SERVER QoE Allocation] version=79 timestamp_us=1788610979422443|
+[2026/09/05 20:22:59 517987] [report] |scid:35ba376261591865195e4289|xqc_conn_update_qoe_state_if_fresh|[SERVER QoE Allocation] version=80 timestamp_us=1788610979517987|
+[2026/09/05 20:22:59 535274] [report] |scid:35ba376261591865195e4289|xqc_h3_request_destroy|stream_id:56|close_msg:remote reset|err:268|rcvd_bdy_sz:0|snd_bdy_sz:94035|rcvd_hdr_sz:196|snd_hdr_sz:51|create:1788610975049112|blkd:0|nblkd:0|hdr_b:1|hdr_e:13|bdy_b:0|fin:0|recv_end:13|hrd_send:89|bdy_send:157|fin_send:2763324|fin_ack:3082097|last_send:4468944|last_recv:4468873|mp_state:3|path_info:(1,0,1/1/1/a/a,94048,12,2834,8,210)#0-50-0-58958-0-79057-2#1-38-1-44522-12-289025-2|comp_hdr_s:6|comp_hdr_r:10|fst_fin_snd:2763324|sched_blk:49|sched_blk_time:2834|cwnd_blk:0|cwnd_blk_time:0|pacing_blk:0|pacing_blk_time:0|begin_state:(0,19,18,0,101,122,191),(1,28,28,0,228,273,123)|end_state:(0,7,5,0,84,101,90),(1,20,19,0,70,84,289)|is_fec_protected:0|fec_reco_pkt_cnt:0|fec_block_size_mode:0|fst_rpr_ts:0|last_rpr_ts:0|fec_fin_delay:0|external_stream_info:{}|fastpath:0|
+cwnd_blocked:2834
+[2026/09/05 20:22:59 633028] [report] |scid:35ba376261591865195e4289|xqc_conn_update_qoe_state_if_fresh|[SERVER QoE Allocation] version=81 timestamp_us=1788610979633028|
+[2026/09/05 20:22:59 690608] [report] |scid:35ba376261591865195e4289|xqc_h3_request_destroy|stream_id:68|close_msg:remote reset|err:268|rcvd_bdy_sz:0|snd_bdy_sz:218673|rcvd_hdr_sz:194|snd_hdr_sz:52|create:1788610975682679|blkd:0|nblkd:0|hdr_b:1|hdr_e:15|bdy_b:0|fin:0|recv_end:15|hrd_send:116|bdy_send:288|fin_send:2461041|fin_ack:2635864|last_send:4006843|last_recv:4006730|mp_state:3|path_info:(1,0,1/1/1/a/a,218686,12,2576,25,210)#0-87-0-102490-0-79171-2#1-124-1-145660-12-289025-2|comp_hdr_s:6|comp_hdr_r:10|fst_fin_snd:2461041|sched_blk:99|sched_blk_time:2576|cwnd_blk:0|cwnd_blk_time:0|pacing_blk:0|pacing_blk_time:0|begin_state:(0,12,5,0,80,96,154),(1,33,11,0,207,249,162)|end_state:(0,9,9,0,120,145,78),(1,21,20,0,74,89,289)|is_fec_protected:0|fec_reco_pkt_cnt:0|fec_block_size_mode:0|fst_rpr_ts:0|last_rpr_ts:0|fec_fin_delay:0|external_stream_info:{}|fastpath:0|
+cwnd_blocked:2576
+[2026/09/05 20:22:59 750052] [report] |scid:35ba376261591865195e4289|xqc_conn_update_qoe_state_if_fresh|[SERVER QoE Allocation] version=82 timestamp_us=1788610979750052|
+[2026/09/05 20:22:59 804700] [report] |scid:35ba376261591865195e4289|xqc_log_stream_fin|[22:59:804699 SERVER Stream] Stream: 80, Create: 8.040, FIN: 9.634, Blocked Time: 0.000, Active Stream: 3, Lost: 4 Avg ACK Delay: 57.124409 Reinject: 0|
+[2026/09/05 20:22:59 804716] [report] |scid:35ba376261591865195e4289|xqc_log_stream_fin|[ACK OWD] 10|
+[2026/09/05 20:22:59 804721] [report] |scid:35ba376261591865195e4289|xqc_log_stream_fin|[ACK on Same Path]: 1.000|same:1|total:1|
+[2026/09/05 20:22:59 804726] [report] |scid:35ba376261591865195e4289|xqc_log_stream_fin|[ACK on Wi-Fi Path]: 1.000|wifi:1|total:1|
+:method = GET
+:scheme = https
+:authority = 100.64.0.9:8448
+:path = /video_resources/bbb/default/video_set/v5_257.mp4
+range = bytes=938-88143
+x-chorus-expected-time-us = 445321
+x-amphi-video-index = 7
+x-amphi-chunk-index = 0
+xqc_h3_request_send_headers success size=6
+[2026/09/05 20:22:59 861197] [report] |scid:35ba376261591865195e4289|xqc_conn_update_qoe_state_if_fresh|[SERVER QoE Allocation] version=83 timestamp_us=1788610979861196|
+[2026/09/05 20:22:59 975924] [report] |scid:35ba376261591865195e4289|xqc_conn_update_qoe_state_if_fresh|[SERVER QoE Allocation] version=84 timestamp_us=1788610979975924|
+[2026/09/05 20:23:00 120949] [report] |scid:35ba376261591865195e4289|xqc_conn_update_qoe_state_if_fresh|[SERVER QoE Allocation] version=85 timestamp_us=1788610980120949|
+[2026/09/05 20:23:00 232751] [report] |scid:35ba376261591865195e4289|xqc_conn_update_qoe_state_if_fresh|[SERVER QoE Allocation] version=86 timestamp_us=1788610980232751|
+[2026/09/05 20:23:00 347848] [report] |scid:35ba376261591865195e4289|xqc_conn_update_qoe_state_if_fresh|[SERVER QoE Allocation] version=87 timestamp_us=1788610980347848|
+[2026/09/05 20:23:00 463203] [report] |scid:35ba376261591865195e4289|xqc_conn_update_qoe_state_if_fresh|[SERVER QoE Allocation] version=88 timestamp_us=1788610980463203|
+[2026/09/05 20:23:00 521341] [report] |scid:35ba376261591865195e4289|xqc_log_stream_fin|[23:00:521340 SERVER Stream] Stream: 84, Create: 8.199, FIN: 10.351, Blocked Time: 0.000, Active Stream: 3, Lost: 11 Avg ACK Delay: 56.389478 Reinject: 0|
+[2026/09/05 20:23:00 521356] [report] |scid:35ba376261591865195e4289|xqc_log_stream_fin|[ACK OWD]|
+[2026/09/05 20:23:00 521361] [report] |scid:35ba376261591865195e4289|xqc_log_stream_fin|[ACK on Same Path]: 0.000|same:0|total:0|
+[2026/09/05 20:23:00 521366] [report] |scid:35ba376261591865195e4289|xqc_log_stream_fin|[ACK on Wi-Fi Path]: 0.000|wifi:0|total:0|
+:method = GET
+:scheme = https
+:authority = 100.64.0.9:8448
+:path = /video_resources/bbb/default/video_set/v5_257.mp4
+range = bytes=938-88143
+x-chorus-expected-time-us = 478717
+x-amphi-video-index = 8
+x-amphi-chunk-index = 0
+xqc_h3_request_send_headers success size=6
+[2026/09/05 20:23:00 522066] [report] |scid:35ba376261591865195e4289|xqc_conn_update_qoe_state_if_fresh|[SERVER QoE Allocation] version=89 timestamp_us=1788610980522066|
+[2026/09/05 20:23:00 620934] [report] |scid:35ba376261591865195e4289|xqc_conn_update_qoe_state_if_fresh|[SERVER QoE Allocation] version=90 timestamp_us=1788610980620934|
+[2026/09/05 20:23:00 755570] [report] |scid:35ba376261591865195e4289|xqc_conn_update_qoe_state_if_fresh|[SERVER QoE Allocation] version=91 timestamp_us=1788610980755570|
+[2026/09/05 20:23:00 873085] [report] |scid:35ba376261591865195e4289|xqc_conn_update_qoe_state_if_fresh|[SERVER QoE Allocation] version=92 timestamp_us=1788610980873084|
+[2026/09/05 20:23:01 002997] [report] |scid:35ba376261591865195e4289|xqc_conn_update_qoe_state_if_fresh|[SERVER QoE Allocation] version=93 timestamp_us=1788610981002997|
+[2026/09/05 20:23:01 020831] [report] |scid:35ba376261591865195e4289|xqc_conn_update_qoe_state_if_fresh|[SERVER QoE Allocation] version=94 timestamp_us=1788610981020831|
+:method = GET
+:scheme = https
+:authority = 100.64.0.9:8448
+:path = /video_resources/bbb/default/video_set/v9_257.mp4
+range = bytes=219612-450661
+x-chorus-expected-time-us = 1322847
+x-amphi-video-index = 6
+x-amphi-chunk-index = 1
+xqc_h3_request_send_headers success size=6
+[2026/09/05 20:23:01 088995] [report] |scid:35ba376261591865195e4289|xqc_conn_update_qoe_state_if_fresh|[SERVER QoE Allocation] version=95 timestamp_us=1788610981088995|
+[2026/09/05 20:23:01 208776] [report] |scid:35ba376261591865195e4289|xqc_conn_update_qoe_state_if_fresh|[SERVER QoE Allocation] version=96 timestamp_us=1788610981208775|
+[2026/09/05 20:23:01 254886] [report] |scid:35ba376261591865195e4289|xqc_h3_request_destroy|stream_id:80|close_msg:remote reset|err:268|rcvd_bdy_sz:0|snd_bdy_sz:276639|rcvd_hdr_sz:197|snd_hdr_sz:52|create:1788610978210727|blkd:0|nblkd:0|hdr_b:1|hdr_e:9|bdy_b:0|fin:0|recv_end:9|hrd_send:87|bdy_send:238|fin_send:0|fin_ack:0|last_send:3040009|last_recv:3039863|mp_state:3|path_info:(1,0,1/1/1/a/a,276652,12,1517,4,210)#0-108-0-127244-0-60186-2#1-97-1-114278-12-188447-2|comp_hdr_s:6|comp_hdr_r:10|fst_fin_snd:0|sched_blk:87|sched_blk_time:1517|cwnd_blk:0|cwnd_blk_time:0|pacing_blk:0|pacing_blk_time:0|begin_state:(0,8,7,0,91,109,88),(1,20,19,0,70,84,289)|end_state:(0,11,9,0,147,177,79),(1,22,22,0,78,94,289)|is_fec_protected:0|fec_reco_pkt_cnt:0|fec_block_size_mode:0|fst_rpr_ts:0|last_rpr_ts:0|fec_fin_delay:0|external_stream_info:{}|fastpath:0|
+cwnd_blocked:1517
+[2026/09/05 20:23:01 307005] [report] |scid:35ba376261591865195e4289|xqc_conn_update_qoe_state_if_fresh|[SERVER QoE Allocation] version=97 timestamp_us=1788610981307004|
+[2026/09/05 20:23:01 307338] [report] |scid:35ba376261591865195e4289|xqc_log_stream_fin|[23:01:307337 SERVER Stream] Stream: 92, Create: 10.351, FIN: 11.137, Blocked Time: 0.000, Active Stream: 3, Lost: 8 Avg ACK Delay: 55.577196 Reinject: 0|
+[2026/09/05 20:23:01 307349] [report] |scid:35ba376261591865195e4289|xqc_log_stream_fin|[ACK OWD] 10|
+[2026/09/05 20:23:01 307353] [report] |scid:35ba376261591865195e4289|xqc_log_stream_fin|[ACK on Same Path]: 1.000|same:1|total:1|
+[2026/09/05 20:23:01 307358] [report] |scid:35ba376261591865195e4289|xqc_log_stream_fin|[ACK on Wi-Fi Path]: 1.000|wifi:1|total:1|
+[2026/09/05 20:23:01 307364] [report] |scid:35ba376261591865195e4289|xqc_log_stream_fin|[23:01:307364 SERVER Stream] Stream: 76, Create: 6.117, FIN: 11.137, Blocked Time: 0.000, Active Stream: 2, Lost: 4 Avg ACK Delay: 55.577196 Reinject: 0|
+[2026/09/05 20:23:01 307369] [report] |scid:35ba376261591865195e4289|xqc_log_stream_fin|[ACK OWD]|
+[2026/09/05 20:23:01 307373] [report] |scid:35ba376261591865195e4289|xqc_log_stream_fin|[ACK on Same Path]: 0.000|same:0|total:0|
+[2026/09/05 20:23:01 307378] [report] |scid:35ba376261591865195e4289|xqc_log_stream_fin|[ACK on Wi-Fi Path]: 0.000|wifi:0|total:0|
+[2026/09/05 20:23:01 379456] [report] |scid:35ba376261591865195e4289|xqc_conn_update_qoe_state_if_fresh|[SERVER QoE Allocation] version=98 timestamp_us=1788610981379456|
+[2026/09/05 20:23:01 405590] [report] |scid:35ba376261591865195e4289|xqc_conn_update_qoe_state_if_fresh|[SERVER QoE Allocation] version=99 timestamp_us=1788610981405590|
+[2026/09/05 20:23:01 458931] [report] |scid:35ba376261591865195e4289|xqc_log_stream_fin|[23:01:458930 SERVER Stream] Stream: 96, Create: 10.850, FIN: 11.288, Blocked Time: 0.000, Active Stream: 2, Lost: 2 Avg ACK Delay: 54.851072 Reinject: 0|
+[2026/09/05 20:23:01 458949] [report] |scid:35ba376261591865195e4289|xqc_log_stream_fin|[ACK OWD] 6|
+[2026/09/05 20:23:01 458953] [report] |scid:35ba376261591865195e4289|xqc_log_stream_fin|[ACK on Same Path]: 1.000|same:1|total:1|
+[2026/09/05 20:23:01 458958] [report] |scid:35ba376261591865195e4289|xqc_log_stream_fin|[ACK on Wi-Fi Path]: 1.000|wifi:1|total:1|
+:method = GET
+:scheme = https
+:authority = 100.64.0.9:8448
+:path = /video_resources/bbb/default/video_set/v5_257.mp4
+range = bytes=938-88143
+x-chorus-expected-time-us = 528150
+x-amphi-video-index = 9
+x-amphi-chunk-index = 0
+xqc_h3_request_send_headers success size=6
+[2026/09/05 20:23:01 499423] [report] |scid:35ba376261591865195e4289|xqc_conn_update_qoe_state_if_fresh|[SERVER QoE Allocation] version=100 timestamp_us=1788610981499422|
+:method = GET
+:scheme = https
+:authority = 100.64.0.9:8448
+:path = /video_resources/bbb/default/video_set/v9_257.mp4
+range = bytes=219612-450661
+x-chorus-expected-time-us = 1404564
+x-amphi-video-index = 8
+x-amphi-chunk-index = 1
+xqc_h3_request_send_headers success size=6
+[2026/09/05 20:23:01 610521] [report] |scid:35ba376261591865195e4289|xqc_conn_update_qoe_state_if_fresh|[SERVER QoE Allocation] version=101 timestamp_us=1788610981610520|
+[2026/09/05 20:23:01 722371] [report] |scid:35ba376261591865195e4289|xqc_conn_update_qoe_state_if_fresh|[SERVER QoE Allocation] version=102 timestamp_us=1788610981722371|
+:method = GET
+:scheme = https
+:authority = 100.64.0.9:8448
+:path = /video_resources/bbb/default/video_set/v9_257.mp4
+range = bytes=219612-450661
+x-chorus-expected-time-us = 1525716
+x-amphi-video-index = 7
+x-amphi-chunk-index = 1
+xqc_h3_request_send_headers success size=6
+[2026/09/05 20:23:01 817241] [report] |scid:35ba376261591865195e4289|xqc_log_stream_fin|[23:01:817240 SERVER Stream] Stream: 100, Create: 11.288, FIN: 11.646, Blocked Time: 0.000, Active Stream: 3, Lost: 3 Avg ACK Delay: 52.797771 Reinject: 0|
+[2026/09/05 20:23:01 817256] [report] |scid:35ba376261591865195e4289|xqc_log_stream_fin|[ACK OWD]|
+[2026/09/05 20:23:01 817261] [report] |scid:35ba376261591865195e4289|xqc_log_stream_fin|[ACK on Same Path]: 0.000|same:0|total:0|
+[2026/09/05 20:23:01 817265] [report] |scid:35ba376261591865195e4289|xqc_log_stream_fin|[ACK on Wi-Fi Path]: 0.000|wifi:0|total:0|
+[2026/09/05 20:23:01 825556] [report] |scid:35ba376261591865195e4289|xqc_conn_update_qoe_state_if_fresh|[SERVER QoE Allocation] version=103 timestamp_us=1788610981825555|
+[2026/09/05 20:23:01 847623] [report] |scid:35ba376261591865195e4289|xqc_log_stream_fin|[23:01:847622 SERVER Stream] Stream: 88, Create: 9.634, FIN: 11.677, Blocked Time: 0.000, Active Stream: 2, Lost: 17 Avg ACK Delay: 52.646002 Reinject: 0|
+[2026/09/05 20:23:01 847636] [report] |scid:35ba376261591865195e4289|xqc_log_stream_fin|[ACK OWD]|
+[2026/09/05 20:23:01 847642] [report] |scid:35ba376261591865195e4289|xqc_log_stream_fin|[ACK on Same Path]: 0.000|same:0|total:0|
+[2026/09/05 20:23:01 847647] [report] |scid:35ba376261591865195e4289|xqc_log_stream_fin|[ACK on Wi-Fi Path]: 0.000|wifi:0|total:0|
+[2026/09/05 20:23:01 928379] [report] |scid:35ba376261591865195e4289|xqc_conn_update_qoe_state_if_fresh|[SERVER QoE Allocation] version=104 timestamp_us=1788610981928379|
+[2026/09/05 20:23:01 979275] [report] |scid:35ba376261591865195e4289|xqc_conn_update_qoe_state_if_fresh|[SERVER QoE Allocation] version=105 timestamp_us=1788610981979275|
+:method = GET
+:scheme = https
+:authority = 100.64.0.9:8448
+:path = /video_resources/bbb/default/video_set/v5_257.mp4
+range = bytes=88144-182178
+x-chorus-expected-time-us = 528054
+x-amphi-video-index = 9
+x-amphi-chunk-index = 1
+xqc_h3_request_send_headers success size=6
+[2026/09/05 20:23:02 090542] [report] |scid:35ba376261591865195e4289|xqc_conn_update_qoe_state_if_fresh|[SERVER QoE Allocation] version=106 timestamp_us=1788610982090541|
+[2026/09/05 20:23:02 151980] [report] |scid:35ba376261591865195e4289|xqc_conn_update_qoe_state_if_fresh|[SERVER QoE Allocation] version=107 timestamp_us=1788610982151980|
+[2026/09/05 20:23:02 190279] [report] |scid:35ba376261591865195e4289|xqc_log_stream_fin|[23:02:190278 SERVER Stream] Stream: 108, Create: 11.581, FIN: 12.020, Blocked Time: 0.000, Active Stream: 3, Lost: 0 Avg ACK Delay: 50.873683 Reinject: 0|
+[2026/09/05 20:23:02 190292] [report] |scid:35ba376261591865195e4289|xqc_log_stream_fin|[ACK OWD]|
+[2026/09/05 20:23:02 190296] [report] |scid:35ba376261591865195e4289|xqc_log_stream_fin|[ACK on Same Path]: 0.000|same:0|total:0|
+[2026/09/05 20:23:02 190301] [report] |scid:35ba376261591865195e4289|xqc_log_stream_fin|[ACK on Wi-Fi Path]: 0.000|wifi:0|total:0|
+:method = GET
+:scheme = https
+:authority = 100.64.0.9:8448
+:path = /video_resources/bbb/default/video_set/v9_257.mp4
+range = bytes=939-219611
+x-chorus-expected-time-us = 1035631
+x-amphi-video-index = 10
+x-amphi-chunk-index = 0
+xqc_h3_request_send_headers success size=6
+[2026/09/05 20:23:02 203392] [report] |scid:35ba376261591865195e4289|xqc_h3_request_destroy|stream_id:84|close_msg:remote reset|err:268|rcvd_bdy_sz:0|snd_bdy_sz:231050|rcvd_hdr_sz:197|snd_hdr_sz:52|create:1788610978369379|blkd:0|nblkd:0|hdr_b:0|hdr_e:10|bdy_b:0|fin:0|recv_end:10|hrd_send:94|bdy_send:224|fin_send:0|fin_ack:0|last_send:3832910|last_recv:3832792|mp_state:3|path_info:(1,0,1/1/1/a/a,231063,12,2165,11,210)#0-57-0-67160-0-47141-2#1-79-1-93080-12-188447-2|comp_hdr_s:6|comp_hdr_r:10|fst_fin_snd:0|sched_blk:61|sched_blk_time:2165|cwnd_blk:0|cwnd_blk_time:0|pacing_blk:0|pacing_blk_time:0|begin_state:(0,9,9,0,117,141,80),(1,22,21,0,76,92,289)|end_state:(0,12,11,0,102,122,121),(1,19,18,0,81,97,244)|is_fec_protected:0|fec_reco_pkt_cnt:0|fec_block_size_mode:0|fst_rpr_ts:0|last_rpr_ts:0|fec_fin_delay:0|external_stream_info:{}|fastpath:0|
+cwnd_blocked:2165
+[2026/09/05 20:23:02 262361] [report] |scid:35ba376261591865195e4289|xqc_conn_update_qoe_state_if_fresh|[SERVER QoE Allocation] version=108 timestamp_us=1788610982262360|
+[2026/09/05 20:23:02 369714] [report] |scid:35ba376261591865195e4289|xqc_conn_update_qoe_state_if_fresh|[SERVER QoE Allocation] version=109 timestamp_us=1788610982369713|
+[2026/09/05 20:23:02 485798] [report] |scid:35ba376261591865195e4289|xqc_conn_update_qoe_state_if_fresh|[SERVER QoE Allocation] version=110 timestamp_us=1788610982485798|
+[2026/09/05 20:23:02 588027] [report] |scid:35ba376261591865195e4289|xqc_conn_update_qoe_state_if_fresh|[SERVER QoE Allocation] version=111 timestamp_us=1788610982588027|
+[2026/09/05 20:23:02 655405] [report] |scid:35ba376261591865195e4289|xqc_h3_request_destroy|stream_id:76|close_msg:remote reset|err:268|rcvd_bdy_sz:0|snd_bdy_sz:218673|rcvd_hdr_sz:193|snd_hdr_sz:52|create:1788610976287455|blkd:0|nblkd:0|hdr_b:1|hdr_e:8|bdy_b:0|fin:0|recv_end:9|hrd_send:68|bdy_send:183|fin_send:5020013|fin_ack:5079507|last_send:6350645|last_recv:6350467|mp_state:3|path_info:(1,0,1/1/1/a/a,218686,12,5053,4,210)#0-64-0-74940-0-44567-2#1-126-1-148458-12-188447-2|comp_hdr_s:6|comp_hdr_r:10|fst_fin_snd:5020013|sched_blk:101|sched_blk_time:5053|cwnd_blk:0|cwnd_blk_time:0|pacing_blk:0|pacing_blk_time:0|begin_state:(0,11,8,0,93,111,127),(1,28,10,0,189,227,148)|end_state:(0,10,8,0,220,264,48),(1,18,17,0,96,115,188)|is_fec_protected:0|fec_reco_pkt_cnt:0|fec_block_size_mode:0|fst_rpr_ts:0|last_rpr_ts:0|fec_fin_delay:0|external_stream_info:{}|fastpath:0|
+cwnd_blocked:5053
+[2026/09/05 20:23:02 742654] [report] |scid:35ba376261591865195e4289|xqc_conn_update_qoe_state_if_fresh|[SERVER QoE Allocation] version=112 timestamp_us=1788610982742654|
+[2026/09/05 20:23:02 786582] [report] |scid:35ba376261591865195e4289|xqc_h3_request_destroy|stream_id:92|close_msg:remote reset|err:268|rcvd_bdy_sz:0|snd_bdy_sz:87206|rcvd_hdr_sz:192|snd_hdr_sz:51|create:1788610980521409|blkd:0|nblkd:0|hdr_b:1|hdr_e:9|bdy_b:0|fin:0|recv_end:9|hrd_send:65|bdy_send:123|fin_send:786016|fin_ack:836966|last_send:2238815|last_recv:2265117|mp_state:3|path_info:(1,0,1/1/1/a/a,87219,12,785,8,210)#0-50-0-57759-0-68927-2#1-33-1-38884-12-188447-2|comp_hdr_s:6|comp_hdr_r:10|fst_fin_snd:786016|sched_blk:34|sched_blk_time:785|cwnd_blk:0|cwnd_blk_time:0|pacing_blk:0|pacing_blk_time:0|begin_state:(0,12,2,0,103,123,120),(1,19,1,0,81,97,244)|end_state:(0,10,9,0,197,237,50),(1,19,17,0,101,121,188)|is_fec_protected:0|fec_reco_pkt_cnt:0|fec_block_size_mode:0|fst_rpr_ts:0|last_rpr_ts:0|fec_fin_delay:0|external_stream_info:{}|fastpath:0|
+cwnd_blocked:785
+[2026/09/05 20:23:02 798941] [report] |scid:35ba376261591865195e4289|xqc_h3_request_destroy|stream_id:96|close_msg:remote reset|err:268|rcvd_bdy_sz:0|snd_bdy_sz:231050|rcvd_hdr_sz:197|snd_hdr_sz:52|create:1788610981021003|blkd:0|nblkd:0|hdr_b:0|hdr_e:12|bdy_b:0|fin:0|recv_end:13|hrd_send:74|bdy_send:291484|fin_send:0|fin_ack:0|last_send:1765681|last_recv:1765523|mp_state:3|path_info:(1,0,1/1/1/a/a,231063,12,83,2,210)#0-16-0-18866-0-68927-2#1-6-1-7080-12-188447-2|comp_hdr_s:6|comp_hdr_r:10|fst_fin_snd:0|sched_blk:8|sched_blk_time:83|cwnd_blk:0|cwnd_blk_time:0|pacing_blk:0|pacing_blk_time:0|begin_state:(0,11,10,0,90,109,122),(1,16,15,0,85,103,194)|end_state:(0,10,10,0,209,251,50),(1,19,18,0,101,121,188)|is_fec_protected:0|fec_reco_pkt_cnt:0|fec_block_size_mode:0|fst_rpr_ts:0|last_rpr_ts:0|fec_fin_delay:0|external_stream_info:{}|fastpath:0|
+cwnd_blocked:83
+[2026/09/05 20:23:02 848468] [report] |scid:35ba376261591865195e4289|xqc_conn_update_qoe_state_if_fresh|[SERVER QoE Allocation] version=113 timestamp_us=1788610982848467|
+[2026/09/05 20:23:02 912898] [report] |scid:35ba376261591865195e4289|xqc_log_stream_fin|[23:02:912897 SERVER Stream] Stream: 104, Create: 11.361, FIN: 12.742, Blocked Time: 0.000, Active Stream: 2, Lost: 6 Avg ACK Delay: 48.878547 Reinject: 0|
+[2026/09/05 20:23:02 912912] [report] |scid:35ba376261591865195e4289|xqc_log_stream_fin|[ACK OWD]|
+[2026/09/05 20:23:02 912919] [report] |scid:35ba376261591865195e4289|xqc_log_stream_fin|[ACK on Same Path]: 0.000|same:0|total:0|
+[2026/09/05 20:23:02 912923] [report] |scid:35ba376261591865195e4289|xqc_log_stream_fin|[ACK on Wi-Fi Path]: 0.000|wifi:0|total:0|
+[2026/09/05 20:23:02 961050] [report] |scid:35ba376261591865195e4289|xqc_conn_update_qoe_state_if_fresh|[SERVER QoE Allocation] version=114 timestamp_us=1788610982961050|
+[2026/09/05 20:23:03 015518] [report] |scid:35ba376261591865195e4289|xqc_conn_update_qoe_state_if_fresh|[SERVER QoE Allocation] version=115 timestamp_us=1788610983015518|
+:method = GET
+:scheme = https
+:authority = 100.64.0.9:8448
+:path = /video_resources/bbb/default/video_set/v2_257.mp4
+range = bytes=1034486-1471946
+x-chorus-expected-time-us = 1959604
+x-amphi-video-index = 8
+x-amphi-chunk-index = 2
+xqc_h3_request_send_headers success size=6
+[2026/09/05 20:23:03 142584] [report] |scid:35ba376261591865195e4289|xqc_conn_update_qoe_state_if_fresh|[SERVER QoE Allocation] version=116 timestamp_us=1788610983142584|
+[2026/09/05 20:23:03 244592] [report] |scid:35ba376261591865195e4289|xqc_conn_update_qoe_state_if_fresh|[SERVER QoE Allocation] version=117 timestamp_us=1788610983244592|
+[2026/09/05 20:23:03 266486] [report] |scid:35ba376261591865195e4289|xqc_h3_request_destroy|stream_id:100|close_msg:remote reset|err:268|rcvd_bdy_sz:0|snd_bdy_sz:87206|rcvd_hdr_sz:192|snd_hdr_sz:51|create:1788610981458997|blkd:0|nblkd:0|hdr_b:1|hdr_e:9|bdy_b:0|fin:0|recv_end:10|hrd_send:79|bdy_send:194|fin_send:358324|fin_ack:400506|last_send:1791326|last_recv:1791129|mp_state:3|path_info:(1,0,1/1/1/a/a,87219,12,370,3,210)#0-55-0-63651-0-108629-2#1-23-1-27106-12-188447-2|comp_hdr_s:6|comp_hdr_r:10|fst_fin_snd:358324|sched_blk:34|sched_blk_time:370|cwnd_blk:0|cwnd_blk_time:0|pacing_blk:0|pacing_blk_time:0|begin_state:(0,9,7,0,181,217,52),(1,19,11,0,101,121,188)|end_state:(0,8,8,0,167,200,50),(1,16,12,0,86,103,188)|is_fec_protected:0|fec_reco_pkt_cnt:0|fec_block_size_mode:0|fst_rpr_ts:0|last_rpr_ts:0|fec_fin_delay:0|external_stream_info:{}|fastpath:0|
+cwnd_blocked:370
+[2026/09/05 20:23:03 266547] [report] |scid:35ba376261591865195e4289|xqc_h3_request_destroy|stream_id:88|close_msg:remote reset|err:268|rcvd_bdy_sz:0|snd_bdy_sz:87206|rcvd_hdr_sz:192|snd_hdr_sz:51|create:1788610979804779|blkd:0|nblkd:0|hdr_b:0|hdr_e:9|bdy_b:0|fin:0|recv_end:9|hrd_send:83|bdy_send:151|fin_send:2042939|fin_ack:2174536|last_send:3445544|last_recv:3445347|mp_state:3|path_info:(1,0,1/1/1/a/a,87219,12,2211,17,210)#0-37-0-43614-0-108629-2#1-55-1-63643-12-188447-2|comp_hdr_s:6|comp_hdr_r:10|fst_fin_snd:2042939|sched_blk:28|sched_blk_time:2211|cwnd_blk:0|cwnd_blk_time:0|pacing_blk:0|pacing_blk_time:0|begin_state:(0,10,4,0,132,158,78),(1,22,4,0,78,94,289)|end_state:(0,8,8,0,167,200,50),(1,16,11,0,86,103,188)|is_fec_protected:0|fec_reco_pkt_cnt:0|fec_block_size_mode:0|fst_rpr_ts:0|last_rpr_ts:0|fec_fin_delay:0|external_stream_info:{}|fastpath:0|
+cwnd_blocked:2211
+[2026/09/05 20:23:03 355780] [report] |scid:35ba376261591865195e4289|xqc_conn_update_qoe_state_if_fresh|[SERVER QoE Allocation] version=118 timestamp_us=1788610983355780|
+[2026/09/05 20:23:03 469491] [report] |scid:35ba376261591865195e4289|xqc_conn_update_qoe_state_if_fresh|[SERVER QoE Allocation] version=119 timestamp_us=1788610983469491|
+[2026/09/05 20:23:03 534669] [report] |scid:35ba376261591865195e4289|xqc_h3_request_destroy|stream_id:108|close_msg:remote reset|err:268|rcvd_bdy_sz:0|snd_bdy_sz:231050|rcvd_hdr_sz:197|snd_hdr_sz:52|create:1788610981752066|blkd:0|nblkd:0|hdr_b:1|hdr_e:9|bdy_b:0|fin:0|recv_end:10|hrd_send:81|bdy_send:99181|fin_send:0|fin_ack:0|last_send:1765319|last_recv:1765263|mp_state:3|path_info:(1,0,1/1/1/a/a,231063,12,291,0,210)#0-27-0-31816-0-110146-2#1-9-1-10622-12-201150-2|comp_hdr_s:6|comp_hdr_r:10|fst_fin_snd:0|sched_blk:15|sched_blk_time:291|cwnd_blk:0|cwnd_blk_time:0|pacing_blk:0|pacing_blk_time:0|begin_state:(0,11,10,0,264,317,44),(1,14,14,0,76,91,188)|end_state:(0,12,10,0,270,324,46),(1,17,17,0,94,112,188)|is_fec_protected:0|fec_reco_pkt_cnt:0|fec_block_size_mode:0|fst_rpr_ts:0|last_rpr_ts:0|fec_fin_delay:0|external_stream_info:{}|fastpath:0|
+cwnd_blocked:291
+[2026/09/05 20:23:03 581508] [report] |scid:35ba376261591865195e4289|xqc_conn_update_qoe_state_if_fresh|[SERVER QoE Allocation] version=120 timestamp_us=1788610983581508|
+[2026/09/05 20:23:03 644992] [report] |scid:35ba376261591865195e4289|xqc_conn_update_qoe_state_if_fresh|[SERVER QoE Allocation] version=121 timestamp_us=1788610983644992|
+[2026/09/05 20:23:03 677497] [report] |scid:35ba376261591865195e4289|xqc_conn_update_qoe_state_if_fresh|[SERVER QoE Allocation] version=122 timestamp_us=1788610983677496|
+[2026/09/05 20:23:03 727299] [report] |scid:35ba376261591865195e4289|xqc_log_stream_fin|[23:03:727298 SERVER Stream] Stream: 120, Create: 12.898, FIN: 13.557, Blocked Time: 0.000, Active Stream: 3, Lost: 0 Avg ACK Delay: 49.463397 Reinject: 0|
+[2026/09/05 20:23:03 727313] [report] |scid:35ba376261591865195e4289|xqc_log_stream_fin|[ACK OWD] 51 52|
+[2026/09/05 20:23:03 727319] [report] |scid:35ba376261591865195e4289|xqc_log_stream_fin|[ACK on Same Path]: 0.500|same:1|total:2|
+[2026/09/05 20:23:03 727324] [report] |scid:35ba376261591865195e4289|xqc_log_stream_fin|[ACK on Wi-Fi Path]: 1.000|wifi:2|total:2|
+:method = GET
+:scheme = https
+:authority = 100.64.0.9:8448
+:path = /video_resources/bbb/default/video_set/v5_257.mp4
+range = bytes=938-88143
+x-chorus-expected-time-us = 394580
+x-amphi-video-index = 11
+x-amphi-chunk-index = 0
+xqc_h3_request_send_headers success size=6
+[2026/09/05 20:23:03 786037] [report] |scid:35ba376261591865195e4289|xqc_conn_update_qoe_state_if_fresh|[SERVER QoE Allocation] version=123 timestamp_us=1788610983786037|
+[2026/09/05 20:23:03 796576] [report] |scid:35ba376261591865195e4289|xqc_log_stream_fin|[23:03:796575 SERVER Stream] Stream: 116, Create: 12.019, FIN: 13.626, Blocked Time: 0.000, Active Stream: 2, Lost: 0 Avg ACK Delay: 49.542308 Reinject: 0|
+[2026/09/05 20:23:03 796588] [report] |scid:35ba376261591865195e4289|xqc_log_stream_fin|[ACK OWD]|
+[2026/09/05 20:23:03 796593] [report] |scid:35ba376261591865195e4289|xqc_log_stream_fin|[ACK on Same Path]: 0.000|same:0|total:0|
+[2026/09/05 20:23:03 796598] [report] |scid:35ba376261591865195e4289|xqc_log_stream_fin|[ACK on Wi-Fi Path]: 0.000|wifi:0|total:0|
+[2026/09/05 20:23:03 890340] [report] |scid:35ba376261591865195e4289|xqc_conn_update_qoe_state_if_fresh|[SERVER QoE Allocation] version=124 timestamp_us=1788610983890340|
+[2026/09/05 20:23:03 995130] [report] |scid:35ba376261591865195e4289|xqc_conn_update_qoe_state_if_fresh|[SERVER QoE Allocation] version=125 timestamp_us=1788610983995130|
+:method = GET
+:scheme = https
+:authority = 100.64.0.9:8448
+:path = /video_resources/bbb/default/video_set/v1_257.mp4
+range = bytes=328271-668663
+x-chorus-expected-time-us = 1334976
+x-amphi-video-index = 10
+x-amphi-chunk-index = 1
+xqc_h3_request_send_headers success size=6
+[2026/09/05 20:23:04 043266] [report] |scid:35ba376261591865195e4289|xqc_conn_update_qoe_state_if_fresh|[SERVER QoE Allocation] version=126 timestamp_us=1788610984043266|
+[2026/09/05 20:23:04 113307] [report] |scid:35ba376261591865195e4289|xqc_log_stream_fin|[23:04:113306 SERVER Stream] Stream: 112, Create: 11.874, FIN: 13.943, Blocked Time: 0.000, Active Stream: 2, Lost: 0 Avg ACK Delay: 49.763155 Reinject: 0|
+[2026/09/05 20:23:04 113321] [report] |scid:35ba376261591865195e4289|xqc_log_stream_fin|[ACK OWD] 47|
+[2026/09/05 20:23:04 113326] [report] |scid:35ba376261591865195e4289|xqc_log_stream_fin|[ACK on Same Path]: 1.000|same:1|total:1|
+[2026/09/05 20:23:04 113331] [report] |scid:35ba376261591865195e4289|xqc_log_stream_fin|[ACK on Wi-Fi Path]: 1.000|wifi:1|total:1|
+[2026/09/05 20:23:04 145030] [report] |scid:35ba376261591865195e4289|xqc_conn_update_qoe_state_if_fresh|[SERVER QoE Allocation] version=127 timestamp_us=1788610984145030|
+[2026/09/05 20:23:04 265882] [report] |scid:35ba376261591865195e4289|xqc_conn_update_qoe_state_if_fresh|[SERVER QoE Allocation] version=128 timestamp_us=1788610984265882|
+[2026/09/05 20:23:04 367812] [report] |scid:35ba376261591865195e4289|xqc_conn_update_qoe_state_if_fresh|[SERVER QoE Allocation] version=129 timestamp_us=1788610984367812|
+[2026/09/05 20:23:04 380403] [report] |scid:35ba376261591865195e4289|xqc_conn_update_qoe_state_if_fresh|[SERVER QoE Allocation] version=130 timestamp_us=1788610984380402|
+[2026/09/05 20:23:04 409285] [report] |scid:35ba376261591865195e4289|xqc_log_stream_fin|[23:04:409285 SERVER Stream] Stream: 124, Create: 13.556, FIN: 14.239, Blocked Time: 0.000, Active Stream: 1, Lost: 0 Avg ACK Delay: 50.046870 Reinject: 0|
+[2026/09/05 20:23:04 409299] [report] |scid:35ba376261591865195e4289|xqc_log_stream_fin|[ACK OWD]|
+[2026/09/05 20:23:04 409305] [report] |scid:35ba376261591865195e4289|xqc_log_stream_fin|[ACK on Same Path]: 0.000|same:0|total:0|
+[2026/09/05 20:23:04 409312] [report] |scid:35ba376261591865195e4289|xqc_log_stream_fin|[ACK on Wi-Fi Path]: 0.000|wifi:0|total:0|
+[2026/09/05 20:23:04 480281] [report] |scid:35ba376261591865195e4289|xqc_conn_update_qoe_state_if_fresh|[SERVER QoE Allocation] version=131 timestamp_us=1788610984480281|
+:method = GET
+:scheme = https
+:authority = 100.64.0.9:8448
+:path = /video_resources/bbb/default/video_set/v9_257.mp4
+range = bytes=219612-450661
+x-chorus-expected-time-us = 886473
+x-amphi-video-index = 11
+x-amphi-chunk-index = 1
+xqc_h3_request_send_headers success size=6
+[2026/09/05 20:23:04 511397] [report] |scid:35ba376261591865195e4289|xqc_conn_update_qoe_state_if_fresh|[SERVER QoE Allocation] version=132 timestamp_us=1788610984511396|
+[2026/09/05 20:23:04 532088] [report] |scid:35ba376261591865195e4289|xqc_conn_update_qoe_state_if_fresh|[SERVER QoE Allocation] version=133 timestamp_us=1788610984532087|
+[2026/09/05 20:23:04 539387] [report] |scid:35ba376261591865195e4289|xqc_h3_request_destroy|stream_id:104|close_msg:remote reset|err:268|rcvd_bdy_sz:0|snd_bdy_sz:231050|rcvd_hdr_sz:197|snd_hdr_sz:52|create:1788610981532314|blkd:0|nblkd:0|hdr_b:1|hdr_e:14|bdy_b:0|fin:0|recv_end:14|hrd_send:103|bdy_send:327|fin_send:1380669|fin_ack:1491743|last_send:2999847|last_recv:2999767|mp_state:3|path_info:(1,0,1/1/1/a/a,231063,12,1419,6,210)#0-121-0-141533-0-112880-2#1-82-1-96600-12-138518-2|comp_hdr_s:6|comp_hdr_r:10|fst_fin_snd:1380669|sched_blk:91|sched_blk_time:1419|cwnd_blk:0|cwnd_blk_time:0|pacing_blk:0|pacing_blk_time:0|begin_state:(0,7,7,0,147,177,50),(1,19,18,0,101,121,188)|end_state:(0,17,16,0,159,191,109),(1,22,22,0,121,145,188)|is_fec_protected:0|fec_reco_pkt_cnt:0|fec_block_size_mode:0|fst_rpr_ts:0|last_rpr_ts:0|fec_fin_delay:0|external_stream_info:{}|fastpath:0|
+cwnd_blocked:1419
+[2026/09/05 20:23:04 637962] [report] |scid:35ba376261591865195e4289|xqc_conn_update_qoe_state_if_fresh|[SERVER QoE Allocation] version=134 timestamp_us=1788610984637962|
+[2026/09/05 20:23:04 741317] [report] |scid:35ba376261591865195e4289|xqc_conn_update_qoe_state_if_fresh|[SERVER QoE Allocation] version=135 timestamp_us=1788610984741317|
+[2026/09/05 20:23:04 838297] [report] |scid:35ba376261591865195e4289|xqc_conn_update_qoe_state_if_fresh|[SERVER QoE Allocation] version=136 timestamp_us=1788610984838297|
+[2026/09/05 20:23:04 941422] [report] |scid:35ba376261591865195e4289|xqc_conn_update_qoe_state_if_fresh|[SERVER QoE Allocation] version=137 timestamp_us=1788610984941422|
+[2026/09/05 20:23:05 026654] [report] |scid:35ba376261591865195e4289|xqc_conn_update_qoe_state_if_fresh|[SERVER QoE Allocation] version=138 timestamp_us=1788610985026654|
+[2026/09/05 20:23:05 071142] [report] |scid:35ba376261591865195e4289|xqc_h3_request_destroy|stream_id:120|close_msg:remote reset|err:268|rcvd_bdy_sz:0|snd_bdy_sz:437461|rcvd_hdr_sz:199|snd_hdr_sz:52|create:1788610983068391|blkd:0|nblkd:0|hdr_b:1|hdr_e:9|bdy_b:0|fin:0|recv_end:9|hrd_send:87|bdy_send:318|fin_send:0|fin_ack:0|last_send:1998622|last_recv:1998506|mp_state:3|path_info:(1,0,1/1/1/a/a,437474,12,85,0,210)#0-6-0-7082-0-126835-2#1-1-1-1180-12-145452-2|comp_hdr_s:6|comp_hdr_r:10|fst_fin_snd:0|sched_blk:4|sched_blk_time:85|cwnd_blk:0|cwnd_blk_time:0|pacing_blk:0|pacing_blk_time:0|begin_state:(0,14,14,0,139,167,105),(1,22,22,0,121,145,188)|end_state:(0,23,20,0,193,232,119),(1,27,26,0,127,153,211)|is_fec_protected:0|fec_reco_pkt_cnt:0|fec_block_size_mode:0|fst_rpr_ts:0|last_rpr_ts:0|fec_fin_delay:0|external_stream_info:{}|fastpath:0|
+cwnd_blocked:85
+[2026/09/05 20:23:05 128356] [report] |scid:35ba376261591865195e4289|xqc_conn_update_qoe_state_if_fresh|[SERVER QoE Allocation] version=139 timestamp_us=1788610985128356|
+[2026/09/05 20:23:05 155168] [report] |scid:35ba376261591865195e4289|xqc_h3_request_destroy|stream_id:116|close_msg:remote reset|err:268|rcvd_bdy_sz:0|snd_bdy_sz:218673|rcvd_hdr_sz:195|snd_hdr_sz:52|create:1788610982190346|blkd:0|nblkd:0|hdr_b:0|hdr_e:8|bdy_b:0|fin:0|recv_end:8|hrd_send:76|bdy_send:259|fin_send:1606287|fin_ack:1729596|last_send:2955721|last_recv:2955586|mp_state:3|path_info:(1,0,1/1/1/a/a,218686,12,1606,0,210)#0-113-0-132680-0-117941-2#1-73-1-86006-12-151739-2|comp_hdr_s:6|comp_hdr_r:10|fst_fin_snd:1606287|sched_blk:82|sched_blk_time:1606|cwnd_blk:0|cwnd_blk_time:0|pacing_blk:0|pacing_blk_time:0|begin_state:(0,11,8,0,237,285,47),(1,17,17,0,94,112,188)|end_state:(0,24,23,0,193,232,126),(1,27,25,0,124,149,216)|is_fec_protected:0|fec_reco_pkt_cnt:0|fec_block_size_mode:0|fst_rpr_ts:0|last_rpr_ts:0|fec_fin_delay:0|external_stream_info:{}|fastpath:0|
+cwnd_blocked:1606
+[2026/09/05 20:23:05 230528] [report] |scid:35ba376261591865195e4289|xqc_conn_update_qoe_state_if_fresh|[SERVER QoE Allocation] version=140 timestamp_us=1788610985230528|
+[2026/09/05 20:23:05 243254] [report] |scid:35ba376261591865195e4289|xqc_h3_request_destroy|stream_id:112|close_msg:remote reset|err:268|rcvd_bdy_sz:0|snd_bdy_sz:94035|rcvd_hdr_sz:195|snd_hdr_sz:51|create:1788610982045006|blkd:0|nblkd:0|hdr_b:0|hdr_e:9|bdy_b:0|fin:0|recv_end:10|hrd_send:94|bdy_send:197|fin_send:2068393|fin_ack:2220705|last_send:3194082|last_recv:3193911|mp_state:3|path_info:(1,0,1/1/1/a/a,94048,12,2110,4,210)#0-54-0-63626-0-112573-2#1-30-1-35134-12-158908-2|comp_hdr_s:6|comp_hdr_r:10|fst_fin_snd:2068393|sched_blk:37|sched_blk_time:2110|cwnd_blk:0|cwnd_blk_time:0|pacing_blk:0|pacing_blk_time:0|begin_state:(0,8,8,0,186,223,47),(1,16,15,0,86,103,188)|end_state:(0,20,18,0,178,214,114),(1,22,22,0,158,190,143)|is_fec_protected:0|fec_reco_pkt_cnt:0|fec_block_size_mode:0|fst_rpr_ts:0|last_rpr_ts:0|fec_fin_delay:0|external_stream_info:{}|fastpath:0|
+cwnd_blocked:2110
+[2026/09/05 20:23:05 261280] [report] |scid:35ba376261591865195e4289|xqc_log_stream_fin|[23:05:261278 SERVER Stream] Stream: 132, Create: 14.340, FIN: 15.091, Blocked Time: 0.000, Active Stream: 1, Lost: 2 Avg ACK Delay: 50.960736 Reinject: 0|
+[2026/09/05 20:23:05 261299] [report] |scid:35ba376261591865195e4289|xqc_log_stream_fin|[ACK OWD] 48 48|
+[2026/09/05 20:23:05 261304] [report] |scid:35ba376261591865195e4289|xqc_log_stream_fin|[ACK on Same Path]: 1.000|same:2|total:2|
+[2026/09/05 20:23:05 261308] [report] |scid:35ba376261591865195e4289|xqc_log_stream_fin|[ACK on Wi-Fi Path]: 1.000|wifi:2|total:2|
+[2026/09/05 20:23:05 310486] [report] |scid:35ba376261591865195e4289|xqc_h3_request_destroy|stream_id:124|close_msg:remote reset|err:268|rcvd_bdy_sz:0|snd_bdy_sz:87206|rcvd_hdr_sz:193|snd_hdr_sz:51|create:1788610983727383|blkd:0|nblkd:0|hdr_b:0|hdr_e:11|bdy_b:0|fin:0|recv_end:11|hrd_send:130|bdy_send:199|fin_send:681975|fin_ack:793305|last_send:1576974|last_recv:1576924|mp_state:3|path_info:(1,0,1/1/1/a/a,87219,12,682,0,210)#0-33-0-37715-0-110015-2#1-42-1-49504-12-162907-2|comp_hdr_s:6|comp_hdr_r:10|fst_fin_snd:681975|sched_blk:37|sched_blk_time:682|cwnd_blk:0|cwnd_blk_time:0|pacing_blk:0|pacing_blk_time:0|begin_state:(0,21,21,0,189,226,115),(1,25,24,0,125,150,204)|end_state:(0,22,21,0,196,235,114),(1,24,23,0,174,209,138)|is_fec_protected:0|fec_reco_pkt_cnt:0|fec_block_size_mode:0|fst_rpr_ts:0|last_rpr_ts:0|fec_fin_delay:0|external_stream_info:{}|fastpath:0|
+cwnd_blocked:682
+:method = GET
+:scheme = https
+:authority = 100.64.0.9:8448
+:path = /video_resources/bbb/default/video_set/v2_257.mp4
+range = bytes=1034486-1471946
+x-chorus-expected-time-us = 1605588
+x-amphi-video-index = 9
+x-amphi-chunk-index = 2
+xqc_h3_request_send_headers success size=6
+[2026/09/05 20:23:05 338689] [report] |scid:35ba376261591865195e4289|xqc_conn_update_qoe_state_if_fresh|[SERVER QoE Allocation] version=141 timestamp_us=1788610985338689|
+[2026/09/05 20:23:05 401510] [report] |scid:35ba376261591865195e4289|xqc_conn_update_qoe_state_if_fresh|[SERVER QoE Allocation] version=142 timestamp_us=1788610985401510|
+[2026/09/05 20:23:05 522122] [report] |scid:35ba376261591865195e4289|xqc_conn_update_qoe_state_if_fresh|[SERVER QoE Allocation] version=143 timestamp_us=1788610985522122|
+[2026/09/05 20:23:05 608103] [report] |scid:35ba376261591865195e4289|xqc_conn_update_qoe_state_if_fresh|[SERVER QoE Allocation] version=144 timestamp_us=1788610985608103|
+[2026/09/05 20:23:06 338609] [report] |scid:35ba376261591865195e4289|xqc_h3_request_destroy|stream_id:132|close_msg:remote reset|err:268|rcvd_bdy_sz:0|snd_bdy_sz:231050|rcvd_hdr_sz:197|snd_hdr_sz:52|create:1788610984510400|blkd:0|nblkd:0|hdr_b:1|hdr_e:10|bdy_b:0|fin:0|recv_end:10|hrd_send:94|bdy_send:233|fin_send:750916|fin_ack:872695|last_send:1815122|last_recv:1184525|mp_state:3|path_info:(1,0,1/1/1/a/a,231063,12,773,2,210)#0-99-1-115603-12-155996-2#1-100-0-117816-0-172616-2|comp_hdr_s:6|comp_hdr_r:10|fst_fin_snd:750916|sched_blk:101|sched_blk_time:773|cwnd_blk:0|cwnd_blk_time:0|pacing_blk:0|pacing_blk_time:0|begin_state:(0,20,19,0,180,217,112),(1,22,22,0,158,190,143)|end_state:(0,21,19,0,172,207,126),(1,29,29,0,182,218,163)|is_fec_protected:0|fec_reco_pkt_cnt:0|fec_block_size_mode:0|fst_rpr_ts:0|last_rpr_ts:0|fec_fin_delay:0|external_stream_info:{}|fastpath:0|
+cwnd_blocked:773
+[2026/09/05 20:23:06 474374] [report] |scid:35ba376261591865195e4289|xqc_conn_destroy|0000562384FBEA4C|has_0rtt:0|0rtt_accept:0|token_ok:0|handshake_time:210559|first_send_delay:211086|conn_persist:16303626|keyupdate_cnt:0|err:0x0|close_msg:|l-0.0.0.0-8448-35ba376261591865195e4289 p-100.64.0.12-36240-5e82dccde68c7373|hsk_recv:210361|close_recv:0|close_send:0|last_recv:15524177|last_send:16154774|mp_enable:1|create:2|validated:2|active:2|path_info:1/1/1/a/a,2,2,2,0,0,0,0,0,14958,22,3174,1485,1485,3529631,123029,1207,i32,4,59,72,100000,717,15523,0,4,59,72,100000,718,15524,0,4,59,72,100000,719,15524,0,4,1200,80,1546,16038,4,1200,80,1709,16154,4,1200,80,1710,16154,0-2,0-2,0-0,0-0,0-0,0-155,0-1735614,0-73708,0-1495,0-791,0-135,0-2,0-0,0-0,0-0,0-0,0-0,0-0,1-2,1-2,1-0,1-695,1-0,1-172,1-1921101,1-51789,1-1610,1-694,1-138,1-2,1-0,1-0,1-0,1-0,1-0|alpn:h3|rebind_count:0|rebind_valid:0|rtx_pkt:273|tlp_pkt:4|snd_pkt:3105|spurious_loss:11|detected_loss:285|max_pto:2|finished_streams:0|cli_bidi_s:35|svr_bidi_s:0|fec_exist:0|fec_ensch:NO_FEC|fec_desch:NO_FEC|fec_neg_fail:0|fec_mp_mode:NO_FEC|send_fec_pkts:0|recovered_fec_num:0|max_po_size:1200|max_probing_size:1420|ppo_size:1420|ext_conn_info:{"common": "0,0,0,0,18",}|max_acked_po_size:1227|enable_pmtud:0|avg_closed_time:0|passive_bidi_s_max:11|
+[2026/09/05 20:23:06 474496] [report] |scid:35ba376261591865195e4289|xqc_h3_request_destroy|stream_id:128|close_msg:conn closed|err:0|rcvd_bdy_sz:0|snd_bdy_sz:340393|rcvd_hdr_sz:198|snd_hdr_sz:52|create:1788610984039398|blkd:0|nblkd:0|hdr_b:1|hdr_e:9|bdy_b:0|fin:0|recv_end:10|hrd_send:93|bdy_send:384|fin_send:0|fin_ack:0|last_send:2286124|last_recv:1655527|mp_state:3|path_info:(1,0,1/1/1/a/a,340406,12,1561,2,210)#0-67-1-78940-12-155996-2#1-47-0-55382-0-172616-2|comp_hdr_s:6|comp_hdr_r:10|fst_fin_snd:0|sched_blk:63|sched_blk_time:1561|cwnd_blk:0|cwnd_blk_time:0|pacing_blk:0|pacing_blk_time:0|begin_state:(0,24,23,0,193,232,126),(1,27,26,0,124,149,216)|end_state:(0,21,23,0,140,168,155),(1,31,34,0,180,216,172)|is_fec_protected:0|fec_reco_pkt_cnt:0|fec_block_size_mode:0|fst_rpr_ts:0|last_rpr_ts:0|fec_fin_delay:0|external_stream_info:{}|fastpath:0|
+cwnd_blocked:1561
+[2026/09/05 20:23:06 474531] [report] |scid:35ba376261591865195e4289|xqc_h3_request_destroy|stream_id:136|close_msg:conn closed|err:0|rcvd_bdy_sz:0|snd_bdy_sz:437461|rcvd_hdr_sz:199|snd_hdr_sz:52|create:1788610985319215|blkd:0|nblkd:0|hdr_b:1|hdr_e:10|bdy_b:0|fin:0|recv_end:10|hrd_send:77|bdy_send:333|fin_send:0|fin_ack:0|last_send:1006307|last_recv:375710|mp_state:3|path_info:(1,0,1/1/1/a/a,437474,12,585,2,210)#0-11-1-12958-12-155996-2#1-44-0-51862-0-172616-2|comp_hdr_s:6|comp_hdr_r:10|fst_fin_snd:0|sched_blk:28|sched_blk_time:585|cwnd_blk:0|cwnd_blk_time:0|pacing_blk:0|pacing_blk_time:0|begin_state:(0,20,18,0,182,218,110),(1,28,28,0,174,209,162)|end_state:(0,21,23,0,140,168,155),(1,31,34,0,180,216,172)|is_fec_protected:0|fec_reco_pkt_cnt:0|fec_block_size_mode:0|fst_rpr_ts:0|last_rpr_ts:0|fec_fin_delay:0|external_stream_info:{}|fastpath:0|
+cwnd_blocked:585
+send_count:3105, lost_count:273, tlp_count:4, recv_count:1485, srtt:155996 avg_allocation_ack_delay:44.037, early_data_flag:0, conn_err:0, ack_info:#814-792#0-0#0-0#v0429, path_info:1/1/1/a/a,2,2,2,0,0,0,0,0,14958,22,3174,1485,1485,3529631,123029,1207,i32,4,59,72,100000,717,15523,0,4,59,72,100000,718,15524,0,4,59,72,100000,719,15524,0,4,1200,80,1546,16038,4,1200,80,1709,16154,4,1200,80,1710,16154,0-2,0-2,0-0,0-0,0-0,0-155,0-1735614,0-73708,0-1495,0-791,0-135,0-2,0-0,0-0,0-0,0-0,0-0,0-0,1-2,1-2,1-0,1-695,1-0,1-172,1-1921101,1-51789,1-1610,1-694,1-138,1-2,1-0,1-0,1-0,1-0,1-0
+[2026/09/05 20:22:50 176147] [stats] |scid:35ba376261591865195e4289|xqc_send_packet_with_pn|[DATA OWD MEASUREMENT SEND] send_us=1788610970176125 path_id=0 pns=2 pkt_num=0 srtt_us=250000 estimated_data_owd_us=125000 estimator=residual peer_raw_us=0 peer_min_raw_us=0 minrtt_us=4294967295 calibration_offset_us=-125000 size=33|
+[2026/09/05 20:22:50 381665] [stats] |scid:35ba376261591865195e4289|xqc_send_ctl_on_ack_received|[RTT MEASUREMENT ACK] ack_recv_us=1788610970381660 send_us=1788610970176125 actual_rtt_us=205535 ack_delay_us=48 path_id=0 pns=2 pkt_num=0 size=33|
+[2026/09/05 20:22:51 605070] [stats] |scid:35ba376261591865195e4289|xqc_send_packet_with_pn|[DATA OWD MEASUREMENT SEND] send_us=1788610971605057 path_id=0 pns=2 pkt_num=50 srtt_us=322996 estimated_data_owd_us=425153 estimator=ack_timestamp peer_raw_us=469204 peer_min_raw_us=94125 minrtt_us=100149 calibration_offset_us=44051 size=1200|
+[2026/09/05 20:22:51 606091] [stats] |scid:35ba376261591865195e4289|xqc_send_packet_with_pn|[DATA OWD MEASUREMENT SEND] send_us=1788610971606079 path_id=1 pns=2 pkt_num=50 srtt_us=163798 estimated_data_owd_us=38765 estimator=ack_timestamp peer_raw_us=82816 peer_min_raw_us=49311 minrtt_us=163345 calibration_offset_us=44051 size=1200|
+[2026/09/05 20:22:51 854799] [stats] |scid:35ba376261591865195e4289|xqc_conn_process_packet|[ACK OWD MEASUREMENT RECV] recv_us=1788610971854766 path_id=0 pns=2 pkt_num=50 size=64|
+[2026/09/05 20:22:52 066109] [stats] |scid:35ba376261591865195e4289|xqc_send_packet_with_pn|[DATA OWD MEASUREMENT SEND] send_us=1788610972066094 path_id=0 pns=2 pkt_num=100 srtt_us=315905 estimated_data_owd_us=385826 estimator=ack_timestamp peer_raw_us=365644 peer_min_raw_us=29892 minrtt_us=100149 calibration_offset_us=-20182 size=1200|
+[2026/09/05 20:22:52 262201] [stats] |scid:35ba376261591865195e4289|xqc_send_packet_with_pn|[DATA OWD MEASUREMENT SEND] send_us=1788610972262181 path_id=1 pns=2 pkt_num=100 srtt_us=214141 estimated_data_owd_us=127240 estimator=ack_timestamp peer_raw_us=107058 peer_min_raw_us=48710 minrtt_us=162984 calibration_offset_us=-20182 size=1200|
+[2026/09/05 20:22:52 507311] [stats] |scid:35ba376261591865195e4289|xqc_send_ctl_on_ack_received|[RTT MEASUREMENT ACK] ack_recv_us=1788610972507282 send_us=1788610972262181 actual_rtt_us=245101 ack_delay_us=16 path_id=1 pns=2 pkt_num=100 size=1200|
+[2026/09/05 20:22:52 507341] [stats] |scid:35ba376261591865195e4289|xqc_conn_process_packet|[ACK OWD MEASUREMENT RECV] recv_us=1788610972507282 path_id=1 pns=2 pkt_num=50 size=70|
+[2026/09/05 20:22:52 837181] [stats] |scid:35ba376261591865195e4289|xqc_send_packet_with_pn|[DATA OWD MEASUREMENT SEND] send_us=1788610972837168 path_id=0 pns=2 pkt_num=150 srtt_us=376331 estimated_data_owd_us=455470 estimator=ack_timestamp peer_raw_us=435288 peer_min_raw_us=29892 minrtt_us=100149 calibration_offset_us=-20182 size=1200|
+[2026/09/05 20:22:52 837986] [stats] |scid:35ba376261591865195e4289|xqc_send_packet_with_pn|[DATA OWD MEASUREMENT SEND] send_us=1788610972837962 path_id=1 pns=2 pkt_num=150 srtt_us=224268 estimated_data_owd_us=180903 estimator=ack_timestamp peer_raw_us=160721 peer_min_raw_us=48710 minrtt_us=162984 calibration_offset_us=-20182 size=1200|
+[2026/09/05 20:22:52 919590] [stats] |scid:35ba376261591865195e4289|xqc_send_packet_with_pn|[DATA OWD MEASUREMENT SEND] send_us=1788610972919578 path_id=0 pns=2 pkt_num=200 srtt_us=376331 estimated_data_owd_us=455470 estimator=ack_timestamp peer_raw_us=435288 peer_min_raw_us=29892 minrtt_us=100149 calibration_offset_us=-20182 size=1200|
+[2026/09/05 20:22:52 920101] [stats] |scid:35ba376261591865195e4289|xqc_send_packet_with_pn|[DATA OWD MEASUREMENT SEND] send_us=1788610972920089 path_id=1 pns=2 pkt_num=200 srtt_us=224268 estimated_data_owd_us=180903 estimator=ack_timestamp peer_raw_us=160721 peer_min_raw_us=48710 minrtt_us=162984 calibration_offset_us=-20182 size=1200|
+[2026/09/05 20:22:53 412555] [stats] |scid:35ba376261591865195e4289|xqc_send_packet_with_pn|[DATA OWD MEASUREMENT SEND] send_us=1788610973412538 path_id=1 pns=2 pkt_num=250 srtt_us=231316 estimated_data_owd_us=116995 estimator=ack_timestamp peer_raw_us=96813 peer_min_raw_us=48710 minrtt_us=162601 calibration_offset_us=-20182 size=1200|
+[2026/09/05 20:22:53 657222] [stats] |scid:35ba376261591865195e4289|xqc_conn_process_packet|[ACK OWD MEASUREMENT RECV] recv_us=1788610973657154 path_id=1 pns=2 pkt_num=100 size=74|
+[2026/09/05 20:22:53 919903] [stats] |scid:35ba376261591865195e4289|xqc_send_packet_with_pn|[DATA OWD MEASUREMENT SEND] send_us=1788610973919882 path_id=1 pns=2 pkt_num=300 srtt_us=202766 estimated_data_owd_us=131436 estimator=ack_timestamp peer_raw_us=111254 peer_min_raw_us=48710 minrtt_us=151990 calibration_offset_us=-20182 size=1200|
+[2026/09/05 20:22:54 040776] [stats] |scid:35ba376261591865195e4289|xqc_send_ctl_on_ack_received|[RTT MEASUREMENT ACK] ack_recv_us=1788610974040730 send_us=1788610973919882 actual_rtt_us=120848 ack_delay_us=16 path_id=1 pns=2 pkt_num=300 size=1200|
+[2026/09/05 20:22:54 276069] [stats] |scid:35ba376261591865195e4289|xqc_send_packet_with_pn|[DATA OWD MEASUREMENT SEND] send_us=1788610974276052 path_id=1 pns=2 pkt_num=350 srtt_us=123021 estimated_data_owd_us=58076 estimator=ack_timestamp peer_raw_us=56784 peer_min_raw_us=48710 minrtt_us=100004 calibration_offset_us=-1292 size=1200|
+[2026/09/05 20:22:54 308227] [stats] |scid:35ba376261591865195e4289|xqc_send_packet_with_pn|[DATA OWD MEASUREMENT SEND] send_us=1788610974308203 path_id=0 pns=2 pkt_num=250 srtt_us=367068 estimated_data_owd_us=248935 estimator=ack_timestamp peer_raw_us=236735 peer_min_raw_us=29892 minrtt_us=84185 calibration_offset_us=-12200 size=1200|
+[2026/09/05 20:22:54 377092] [stats] |scid:35ba376261591865195e4289|xqc_send_ctl_on_ack_received|[RTT MEASUREMENT ACK] ack_recv_us=1788610974377050 send_us=1788610974276052 actual_rtt_us=100998 ack_delay_us=24 path_id=1 pns=2 pkt_num=350 size=1200|
+[2026/09/05 20:22:54 405693] [stats] |scid:35ba376261591865195e4289|xqc_send_ctl_on_ack_received|[RTT MEASUREMENT ACK] ack_recv_us=1788610974405640 send_us=1788610974308203 actual_rtt_us=97437 ack_delay_us=8 path_id=0 pns=2 pkt_num=250 size=1200|
+[2026/09/05 20:22:54 410034] [stats] |scid:35ba376261591865195e4289|xqc_conn_process_packet|[ACK OWD MEASUREMENT RECV] recv_us=1788610974409998 path_id=1 pns=2 pkt_num=150 size=81|
+[2026/09/05 20:22:54 553841] [stats] |scid:35ba376261591865195e4289|xqc_send_packet_with_pn|[DATA OWD MEASUREMENT SEND] send_us=1788610974553822 path_id=0 pns=2 pkt_num=300 srtt_us=262632 estimated_data_owd_us=103538 estimator=ack_timestamp peer_raw_us=91338 peer_min_raw_us=29892 minrtt_us=84185 calibration_offset_us=-12200 size=1212|
+[2026/09/05 20:22:54 612210] [stats] |scid:35ba376261591865195e4289|xqc_send_packet_with_pn|[DATA OWD MEASUREMENT SEND] send_us=1788610974612191 path_id=1 pns=2 pkt_num=400 srtt_us=119258 estimated_data_owd_us=66819 estimator=ack_timestamp peer_raw_us=54619 peer_min_raw_us=48710 minrtt_us=100004 calibration_offset_us=-12200 size=1200|
+[2026/09/05 20:22:54 713635] [stats] |scid:35ba376261591865195e4289|xqc_send_ctl_on_ack_received|[RTT MEASUREMENT ACK] ack_recv_us=1788610974713598 send_us=1788610974612191 actual_rtt_us=101407 ack_delay_us=16 path_id=1 pns=2 pkt_num=400 size=1200|
+[2026/09/05 20:22:54 725665] [stats] |scid:35ba376261591865195e4289|xqc_send_ctl_on_ack_received|[RTT MEASUREMENT ACK] ack_recv_us=1788610974725552 send_us=1788610974553822 actual_rtt_us=171730 ack_delay_us=16 path_id=0 pns=2 pkt_num=300 size=1212|
+[2026/09/05 20:22:54 880440] [stats] |scid:35ba376261591865195e4289|xqc_send_packet_with_pn|[DATA OWD MEASUREMENT SEND] send_us=1788610974880425 path_id=1 pns=2 pkt_num=450 srtt_us=121315 estimated_data_owd_us=71775 estimator=ack_timestamp peer_raw_us=59575 peer_min_raw_us=48710 minrtt_us=100004 calibration_offset_us=-12200 size=1200|
+[2026/09/05 20:22:54 880510] [stats] |scid:35ba376261591865195e4289|xqc_conn_process_packet|[ACK OWD MEASUREMENT RECV] recv_us=1788610974880483 path_id=1 pns=2 pkt_num=200 size=69|
+[2026/09/05 20:22:55 015941] [stats] |scid:35ba376261591865195e4289|xqc_send_ctl_on_ack_received|[RTT MEASUREMENT ACK] ack_recv_us=1788610975015930 send_us=1788610974880425 actual_rtt_us=135505 ack_delay_us=16 path_id=1 pns=2 pkt_num=450 size=1200|
+[2026/09/05 20:22:55 049578] [stats] |scid:35ba376261591865195e4289|xqc_send_packet_with_pn|[DATA OWD MEASUREMENT SEND] send_us=1788610975049557 path_id=0 pns=2 pkt_num=350 srtt_us=191264 estimated_data_owd_us=121494 estimator=ack_timestamp peer_raw_us=109294 peer_min_raw_us=29892 minrtt_us=84185 calibration_offset_us=-12200 size=1200|
+[2026/09/05 20:22:55 150366] [stats] |scid:35ba376261591865195e4289|xqc_send_packet_with_pn|[DATA OWD MEASUREMENT SEND] send_us=1788610975150344 path_id=1 pns=2 pkt_num=500 srtt_us=127561 estimated_data_owd_us=73471 estimator=ack_timestamp peer_raw_us=61271 peer_min_raw_us=48710 minrtt_us=100004 calibration_offset_us=-12200 size=1200|
+[2026/09/05 20:22:55 241474] [stats] |scid:35ba376261591865195e4289|xqc_send_ctl_on_ack_received|[RTT MEASUREMENT ACK] ack_recv_us=1788610975241439 send_us=1788610975049557 actual_rtt_us=191882 ack_delay_us=16 path_id=0 pns=2 pkt_num=350 size=1200|
+[2026/09/05 20:22:55 271077] [stats] |scid:35ba376261591865195e4289|xqc_send_ctl_on_ack_received|[RTT MEASUREMENT ACK] ack_recv_us=1788610975271066 send_us=1788610975150344 actual_rtt_us=120722 ack_delay_us=16 path_id=1 pns=2 pkt_num=500 size=1200|
+[2026/09/05 20:22:55 364323] [stats] |scid:35ba376261591865195e4289|xqc_send_packet_with_pn|[DATA OWD MEASUREMENT SEND] send_us=1788610975364298 path_id=1 pns=2 pkt_num=550 srtt_us=124687 estimated_data_owd_us=67977 estimator=ack_timestamp peer_raw_us=55777 peer_min_raw_us=48710 minrtt_us=100004 calibration_offset_us=-12200 size=1200|
+[2026/09/05 20:22:55 467002] [stats] |scid:35ba376261591865195e4289|xqc_send_ctl_on_ack_received|[RTT MEASUREMENT ACK] ack_recv_us=1788610975466996 send_us=1788610975364298 actual_rtt_us=102698 ack_delay_us=24 path_id=1 pns=2 pkt_num=550 size=1200|
+[2026/09/05 20:22:55 639742] [stats] |scid:35ba376261591865195e4289|xqc_send_packet_with_pn|[DATA OWD MEASUREMENT SEND] send_us=1788610975639728 path_id=1 pns=2 pkt_num=600 srtt_us=152876 estimated_data_owd_us=118914 estimator=ack_timestamp peer_raw_us=106714 peer_min_raw_us=48710 minrtt_us=100004 calibration_offset_us=-12200 size=1200|
+[2026/09/05 20:22:55 683221] [stats] |scid:35ba376261591865195e4289|xqc_send_packet_with_pn|[DATA OWD MEASUREMENT SEND] send_us=1788610975683198 path_id=0 pns=2 pkt_num=400 srtt_us=154842 estimated_data_owd_us=91309 estimator=ack_timestamp peer_raw_us=79109 peer_min_raw_us=29892 minrtt_us=84185 calibration_offset_us=-12200 size=1200|
+[2026/09/05 20:22:55 899485] [stats] |scid:35ba376261591865195e4289|xqc_send_packet_with_pn|[DATA OWD MEASUREMENT SEND] send_us=1788610975899471 path_id=1 pns=2 pkt_num=650 srtt_us=188003 estimated_data_owd_us=163037 estimator=ack_timestamp peer_raw_us=150837 peer_min_raw_us=48710 minrtt_us=100004 calibration_offset_us=-12200 size=1200|
+[2026/09/05 20:22:56 070516] [stats] |scid:35ba376261591865195e4289|xqc_send_ctl_on_ack_received|[RTT MEASUREMENT ACK] ack_recv_us=1788610976070483 send_us=1788610975899471 actual_rtt_us=171012 ack_delay_us=24 path_id=1 pns=2 pkt_num=650 size=1200|
+[2026/09/05 20:22:56 156524] [stats] |scid:35ba376261591865195e4289|xqc_conn_process_packet|[ACK OWD MEASUREMENT RECV] recv_us=1788610976156511 path_id=1 pns=2 pkt_num=350 size=72|
+[2026/09/05 20:22:56 243400] [stats] |scid:35ba376261591865195e4289|xqc_send_packet_with_pn|[DATA OWD MEASUREMENT SEND] send_us=1788610976243385 path_id=1 pns=2 pkt_num=700 srtt_us=151203 estimated_data_owd_us=83320 estimator=ack_timestamp peer_raw_us=71120 peer_min_raw_us=48710 minrtt_us=100004 calibration_offset_us=-12200 size=1200|
+[2026/09/05 20:22:56 443952] [stats] |scid:35ba376261591865195e4289|xqc_send_packet_with_pn|[DATA OWD MEASUREMENT SEND] send_us=1788610976443928 path_id=0 pns=2 pkt_num=450 srtt_us=134491 estimated_data_owd_us=107623 estimator=ack_timestamp peer_raw_us=95423 peer_min_raw_us=29892 minrtt_us=84185 calibration_offset_us=-12200 size=1200|
+[2026/09/05 20:22:56 545875] [stats] |scid:35ba376261591865195e4289|xqc_send_packet_with_pn|[DATA OWD MEASUREMENT SEND] send_us=1788610976545862 path_id=1 pns=2 pkt_num=750 srtt_us=183766 estimated_data_owd_us=141733 estimator=ack_timestamp peer_raw_us=129533 peer_min_raw_us=48710 minrtt_us=100004 calibration_offset_us=-12200 size=1200|
+[2026/09/05 20:22:56 558664] [stats] |scid:35ba376261591865195e4289|xqc_send_ctl_on_ack_received|[RTT MEASUREMENT ACK] ack_recv_us=1788610976558639 send_us=1788610976443928 actual_rtt_us=114711 ack_delay_us=48 path_id=0 pns=2 pkt_num=450 size=1200|
+[2026/09/05 20:22:56 718100] [stats] |scid:35ba376261591865195e4289|xqc_send_ctl_on_ack_received|[RTT MEASUREMENT ACK] ack_recv_us=1788610976718080 send_us=1788610976545862 actual_rtt_us=172218 ack_delay_us=8 path_id=1 pns=2 pkt_num=750 size=1200|
+[2026/09/05 20:22:56 847822] [stats] |scid:35ba376261591865195e4289|xqc_conn_process_packet|[ACK OWD MEASUREMENT RECV] recv_us=1788610976847788 path_id=1 pns=2 pkt_num=400 size=79|
+[2026/09/05 20:22:56 976184] [stats] |scid:35ba376261591865195e4289|xqc_send_packet_with_pn|[DATA OWD MEASUREMENT SEND] send_us=1788610976976156 path_id=1 pns=2 pkt_num=800 srtt_us=148805 estimated_data_owd_us=88967 estimator=ack_timestamp peer_raw_us=76767 peer_min_raw_us=48710 minrtt_us=100004 calibration_offset_us=-12200 size=1200|
+[2026/09/05 20:22:57 054757] [stats] |scid:35ba376261591865195e4289|xqc_conn_process_packet|[ACK OWD MEASUREMENT RECV] recv_us=1788610977054711 path_id=0 pns=2 pkt_num=150 size=72|
+[2026/09/05 20:22:57 074213] [stats] |scid:35ba376261591865195e4289|xqc_send_packet_with_pn|[DATA OWD MEASUREMENT SEND] send_us=1788610977074194 path_id=0 pns=2 pkt_num=500 srtt_us=120797 estimated_data_owd_us=72885 estimator=ack_timestamp peer_raw_us=60685 peer_min_raw_us=29892 minrtt_us=84185 calibration_offset_us=-12200 size=1200|
+[2026/09/05 20:22:57 105906] [stats] |scid:35ba376261591865195e4289|xqc_send_ctl_on_ack_received|[RTT MEASUREMENT ACK] ack_recv_us=1788610977105882 send_us=1788610976976156 actual_rtt_us=129726 ack_delay_us=16 path_id=1 pns=2 pkt_num=800 size=1200|
+[2026/09/05 20:22:57 207863] [stats] |scid:35ba376261591865195e4289|xqc_send_ctl_on_ack_received|[RTT MEASUREMENT ACK] ack_recv_us=1788610977207841 send_us=1788610977074194 actual_rtt_us=133647 ack_delay_us=32 path_id=0 pns=2 pkt_num=500 size=1200|
+[2026/09/05 20:22:57 262014] [stats] |scid:35ba376261591865195e4289|xqc_send_packet_with_pn|[DATA OWD MEASUREMENT SEND] send_us=1788610977262001 path_id=1 pns=2 pkt_num=850 srtt_us=136642 estimated_data_owd_us=75398 estimator=ack_timestamp peer_raw_us=63198 peer_min_raw_us=48710 minrtt_us=100004 calibration_offset_us=-12200 size=1200|
+[2026/09/05 20:22:57 494098] [stats] |scid:35ba376261591865195e4289|xqc_send_ctl_on_ack_received|[RTT MEASUREMENT ACK] ack_recv_us=1788610977494064 send_us=1788610977262001 actual_rtt_us=232063 ack_delay_us=24 path_id=1 pns=2 pkt_num=850 size=1200|
+[2026/09/05 20:22:57 640025] [stats] |scid:35ba376261591865195e4289|xqc_send_packet_with_pn|[DATA OWD MEASUREMENT SEND] send_us=1788610977640000 path_id=0 pns=2 pkt_num=550 srtt_us=138246 estimated_data_owd_us=126000 estimator=ack_timestamp peer_raw_us=113800 peer_min_raw_us=29892 minrtt_us=84185 calibration_offset_us=-12200 size=1212|
+[2026/09/05 20:22:57 733462] [stats] |scid:35ba376261591865195e4289|xqc_conn_process_packet|[ACK OWD MEASUREMENT RECV] recv_us=1788610977733389 path_id=1 pns=2 pkt_num=450 size=81|
+[2026/09/05 20:22:57 735904] [stats] |scid:35ba376261591865195e4289|xqc_send_ctl_on_ack_received|[RTT MEASUREMENT ACK] ack_recv_us=1788610977735869 send_us=1788610977640000 actual_rtt_us=95869 ack_delay_us=0 path_id=0 pns=2 pkt_num=550 size=1212|
+[2026/09/05 20:22:57 812426] [stats] |scid:35ba376261591865195e4289|xqc_send_packet_with_pn|[DATA OWD MEASUREMENT SEND] send_us=1788610977812410 path_id=1 pns=2 pkt_num=900 srtt_us=253673 estimated_data_owd_us=173631 estimator=ack_timestamp peer_raw_us=181177 peer_min_raw_us=48710 minrtt_us=100004 calibration_offset_us=7546 size=1200|
+[2026/09/05 20:22:58 131114] [stats] |scid:35ba376261591865195e4289|xqc_send_ctl_on_ack_received|[RTT MEASUREMENT ACK] ack_recv_us=1788610978131082 send_us=1788610977812410 actual_rtt_us=318672 ack_delay_us=16 path_id=1 pns=2 pkt_num=900 size=1200|
+[2026/09/05 20:22:58 200700] [stats] |scid:35ba376261591865195e4289|xqc_conn_process_packet|[ACK OWD MEASUREMENT RECV] recv_us=1788610978200616 path_id=0 pns=2 pkt_num=200 size=86|
+[2026/09/05 20:22:58 211075] [stats] |scid:35ba376261591865195e4289|xqc_send_packet_with_pn|[DATA OWD MEASUREMENT SEND] send_us=1788610978211059 path_id=0 pns=2 pkt_num=600 srtt_us=88022 estimated_data_owd_us=66130 estimator=ack_timestamp peer_raw_us=73676 peer_min_raw_us=29892 minrtt_us=44693 calibration_offset_us=7546 size=25|
+[2026/09/05 20:22:58 296120] [stats] |scid:35ba376261591865195e4289|xqc_send_ctl_on_ack_received|[RTT MEASUREMENT ACK] ack_recv_us=1788610978296085 send_us=1788610978211059 actual_rtt_us=85026 ack_delay_us=32 path_id=0 pns=2 pkt_num=600 size=25|
+[2026/09/05 20:22:58 392225] [stats] |scid:35ba376261591865195e4289|xqc_send_packet_with_pn|[DATA OWD MEASUREMENT SEND] send_us=1788610978392203 path_id=1 pns=2 pkt_num=950 srtt_us=289025 estimated_data_owd_us=167077 estimator=ack_timestamp peer_raw_us=174623 peer_min_raw_us=48710 minrtt_us=100004 calibration_offset_us=7546 size=1200|
+[2026/09/05 20:22:58 963875] [stats] |scid:35ba376261591865195e4289|xqc_conn_process_packet|[ACK OWD MEASUREMENT RECV] recv_us=1788610978963774 path_id=0 pns=2 pkt_num=250 size=91|
+[2026/09/05 20:22:59 021327] [stats] |scid:35ba376261591865195e4289|xqc_send_packet_with_pn|[DATA OWD MEASUREMENT SEND] send_us=1788610979021297 path_id=1 pns=2 pkt_num=1000 srtt_us=289025 estimated_data_owd_us=218380 estimator=ack_timestamp peer_raw_us=225926 peer_min_raw_us=48710 minrtt_us=100004 calibration_offset_us=7546 size=1200|
+[2026/09/05 20:22:59 404059] [stats] |scid:35ba376261591865195e4289|xqc_send_packet_with_pn|[DATA OWD MEASUREMENT SEND] send_us=1788610979404044 path_id=0 pns=2 pkt_num=700 srtt_us=80349 estimated_data_owd_us=61030 estimator=ack_timestamp peer_raw_us=68576 peer_min_raw_us=29892 minrtt_us=44693 calibration_offset_us=7546 size=1200|
+[2026/09/05 20:22:59 517882] [stats] |scid:35ba376261591865195e4289|xqc_send_ctl_on_ack_received|[RTT MEASUREMENT ACK] ack_recv_us=1788610979517805 send_us=1788610979404044 actual_rtt_us=113761 ack_delay_us=16 path_id=0 pns=2 pkt_num=700 size=1200|
+[2026/09/05 20:22:59 578141] [stats] |scid:35ba376261591865195e4289|xqc_send_packet_with_pn|[DATA OWD MEASUREMENT SEND] send_us=1788610979578129 path_id=1 pns=2 pkt_num=1050 srtt_us=289025 estimated_data_owd_us=194181 estimator=ack_timestamp peer_raw_us=201727 peer_min_raw_us=48710 minrtt_us=100004 calibration_offset_us=7546 size=1200|
+[2026/09/05 20:22:59 724990] [stats] |scid:35ba376261591865195e4289|xqc_conn_process_packet|[ACK OWD MEASUREMENT RECV] recv_us=1788610979724933 path_id=1 pns=2 pkt_num=500 size=91|
+[2026/09/05 20:22:59 727496] [stats] |scid:35ba376261591865195e4289|xqc_conn_process_packet|[ACK OWD MEASUREMENT RECV] recv_us=1788610979727426 path_id=0 pns=2 pkt_num=300 size=90|
+[2026/09/05 20:23:00 073681] [stats] |scid:35ba376261591865195e4289|xqc_send_packet_with_pn|[DATA OWD MEASUREMENT SEND] send_us=1788610980073644 path_id=0 pns=2 pkt_num=750 srtt_us=84380 estimated_data_owd_us=60448 estimator=ack_timestamp peer_raw_us=67994 peer_min_raw_us=29892 minrtt_us=44693 calibration_offset_us=7546 size=1200|
+[2026/09/05 20:23:00 196476] [stats] |scid:35ba376261591865195e4289|xqc_send_ctl_on_ack_received|[RTT MEASUREMENT ACK] ack_recv_us=1788610980196402 send_us=1788610980073644 actual_rtt_us=122758 ack_delay_us=8 path_id=0 pns=2 pkt_num=750 size=1200|
+[2026/09/05 20:23:00 219791] [stats] |scid:35ba376261591865195e4289|xqc_send_packet_with_pn|[DATA OWD MEASUREMENT SEND] send_us=1788610980219769 path_id=1 pns=2 pkt_num=1100 srtt_us=267165 estimated_data_owd_us=72612 estimator=ack_timestamp peer_raw_us=80158 peer_min_raw_us=48710 minrtt_us=100004 calibration_offset_us=7546 size=1200|
+[2026/09/05 20:23:00 506788] [stats] |scid:35ba376261591865195e4289|xqc_conn_process_packet|[ACK OWD MEASUREMENT RECV] recv_us=1788610980506710 path_id=0 pns=2 pkt_num=350 size=98|
+[2026/09/05 20:23:00 570778] [stats] |scid:35ba376261591865195e4289|xqc_send_packet_with_pn|[DATA OWD MEASUREMENT SEND] send_us=1788610980570748 path_id=0 pns=2 pkt_num=800 srtt_us=120001 estimated_data_owd_us=56118 estimator=ack_timestamp peer_raw_us=63664 peer_min_raw_us=29892 minrtt_us=44693 calibration_offset_us=7546 size=1200|
+[2026/09/05 20:23:00 712478] [stats] |scid:35ba376261591865195e4289|xqc_send_ctl_on_ack_received|[RTT MEASUREMENT ACK] ack_recv_us=1788610980712363 send_us=1788610980570748 actual_rtt_us=141615 ack_delay_us=25512 path_id=0 pns=2 pkt_num=800 size=1200|
+[2026/09/05 20:23:00 792821] [stats] |scid:35ba376261591865195e4289|xqc_send_packet_with_pn|[DATA OWD MEASUREMENT SEND] send_us=1788610980792804 path_id=1 pns=2 pkt_num=1150 srtt_us=246959 estimated_data_owd_us=162372 estimator=ack_timestamp peer_raw_us=169918 peer_min_raw_us=48710 minrtt_us=100004 calibration_offset_us=7546 size=1200|
+[2026/09/05 20:23:00 947330] [stats] |scid:35ba376261591865195e4289|xqc_send_ctl_on_ack_received|[RTT MEASUREMENT ACK] ack_recv_us=1788610980947269 send_us=1788610980792804 actual_rtt_us=154465 ack_delay_us=24 path_id=1 pns=2 pkt_num=1150 size=1200|
+[2026/09/05 20:23:01 162343] [stats] |scid:35ba376261591865195e4289|xqc_send_packet_with_pn|[DATA OWD MEASUREMENT SEND] send_us=1788610981162328 path_id=0 pns=2 pkt_num=850 srtt_us=90916 estimated_data_owd_us=21241 estimator=ack_timestamp peer_raw_us=27754 peer_min_raw_us=19187 minrtt_us=25349 calibration_offset_us=6513 size=1212|
+[2026/09/05 20:23:01 187285] [stats] |scid:35ba376261591865195e4289|xqc_send_ctl_on_ack_received|[RTT MEASUREMENT ACK] ack_recv_us=1788610981187195 send_us=1788610981162328 actual_rtt_us=24867 ack_delay_us=16 path_id=0 pns=2 pkt_num=850 size=1212|
+[2026/09/05 20:23:01 250709] [stats] |scid:35ba376261591865195e4289|xqc_send_packet_with_pn|[DATA OWD MEASUREMENT SEND] send_us=1788610981250696 path_id=1 pns=2 pkt_num=1200 srtt_us=188447 estimated_data_owd_us=83711 estimator=ack_timestamp peer_raw_us=90017 peer_min_raw_us=48710 minrtt_us=100004 calibration_offset_us=6306 size=1200|
+[2026/09/05 20:23:01 260056] [stats] |scid:35ba376261591865195e4289|xqc_conn_process_packet|[ACK OWD MEASUREMENT RECV] recv_us=1788610981259886 path_id=0 pns=2 pkt_num=400 size=106|
+[2026/09/05 20:23:01 456603] [stats] |scid:35ba376261591865195e4289|xqc_send_packet_with_pn|[DATA OWD MEASUREMENT SEND] send_us=1788610981456583 path_id=0 pns=2 pkt_num=900 srtt_us=52155 estimated_data_owd_us=37143 estimator=ack_timestamp peer_raw_us=43449 peer_min_raw_us=18739 minrtt_us=24867 calibration_offset_us=6306 size=1212|
+[2026/09/05 20:23:01 459538] [stats] |scid:35ba376261591865195e4289|xqc_conn_process_packet|[ACK OWD MEASUREMENT RECV] recv_us=1788610981459520 path_id=1 pns=2 pkt_num=550 size=71|
+[2026/09/05 20:23:01 499530] [stats] |scid:35ba376261591865195e4289|xqc_send_ctl_on_ack_received|[RTT MEASUREMENT ACK] ack_recv_us=1788610981499416 send_us=1788610981456583 actual_rtt_us=42833 ack_delay_us=24 path_id=0 pns=2 pkt_num=900 size=1212|
+[2026/09/05 20:23:01 722628] [stats] |scid:35ba376261591865195e4289|xqc_conn_process_packet|[ACK OWD MEASUREMENT RECV] recv_us=1788610981722536 path_id=0 pns=2 pkt_num=450 size=110|
+[2026/09/05 20:23:01 736108] [stats] |scid:35ba376261591865195e4289|xqc_send_packet_with_pn|[DATA OWD MEASUREMENT SEND] send_us=1788610981736083 path_id=0 pns=2 pkt_num=950 srtt_us=44161 estimated_data_owd_us=32418 estimator=ack_timestamp peer_raw_us=38724 peer_min_raw_us=18739 minrtt_us=24867 calibration_offset_us=6306 size=1200|
+[2026/09/05 20:23:01 795387] [stats] |scid:35ba376261591865195e4289|xqc_send_ctl_on_ack_received|[RTT MEASUREMENT ACK] ack_recv_us=1788610981795281 send_us=1788610981736083 actual_rtt_us=59198 ack_delay_us=8 path_id=0 pns=2 pkt_num=950 size=1200|
+[2026/09/05 20:23:01 808986] [stats] |scid:35ba376261591865195e4289|xqc_send_packet_with_pn|[DATA OWD MEASUREMENT SEND] send_us=1788610981808968 path_id=1 pns=2 pkt_num=1250 srtt_us=188447 estimated_data_owd_us=155129 estimator=ack_timestamp peer_raw_us=161435 peer_min_raw_us=48710 minrtt_us=100004 calibration_offset_us=6306 size=1200|
+[2026/09/05 20:23:02 019208] [stats] |scid:35ba376261591865195e4289|xqc_send_packet_with_pn|[DATA OWD MEASUREMENT SEND] send_us=1788610982019194 path_id=0 pns=2 pkt_num=1000 srtt_us=48401 estimated_data_owd_us=31423 estimator=ack_timestamp peer_raw_us=37729 peer_min_raw_us=18739 minrtt_us=24867 calibration_offset_us=6306 size=1200|
+[2026/09/05 20:23:02 078860] [stats] |scid:35ba376261591865195e4289|xqc_send_ctl_on_ack_received|[RTT MEASUREMENT ACK] ack_recv_us=1788610982078681 send_us=1788610982019194 actual_rtt_us=59487 ack_delay_us=8 path_id=0 pns=2 pkt_num=1000 size=1200|
+[2026/09/05 20:23:02 171757] [stats] |scid:35ba376261591865195e4289|xqc_conn_process_packet|[ACK OWD MEASUREMENT RECV] recv_us=1788610982171729 path_id=0 pns=2 pkt_num=500 size=72|
+[2026/09/05 20:23:02 306254] [stats] |scid:35ba376261591865195e4289|xqc_send_packet_with_pn|[DATA OWD MEASUREMENT SEND] send_us=1788610982306240 path_id=0 pns=2 pkt_num=1050 srtt_us=48082 estimated_data_owd_us=31001 estimator=ack_timestamp peer_raw_us=37307 peer_min_raw_us=18739 minrtt_us=24867 calibration_offset_us=6306 size=1200|
+[2026/09/05 20:23:02 318646] [stats] |scid:35ba376261591865195e4289|xqc_send_packet_with_pn|[DATA OWD MEASUREMENT SEND] send_us=1788610982318636 path_id=1 pns=2 pkt_num=1300 srtt_us=188447 estimated_data_owd_us=149061 estimator=ack_timestamp peer_raw_us=155367 peer_min_raw_us=48710 minrtt_us=100004 calibration_offset_us=6306 size=1200|
+[2026/09/05 20:23:02 356331] [stats] |scid:35ba376261591865195e4289|xqc_send_ctl_on_ack_received|[RTT MEASUREMENT ACK] ack_recv_us=1788610982356219 send_us=1788610982306240 actual_rtt_us=49979 ack_delay_us=8 path_id=0 pns=2 pkt_num=1050 size=1200|
+[2026/09/05 20:23:02 622560] [stats] |scid:35ba376261591865195e4289|xqc_send_packet_with_pn|[DATA OWD MEASUREMENT SEND] send_us=1788610982622536 path_id=0 pns=2 pkt_num=1100 srtt_us=42470 estimated_data_owd_us=30457 estimator=ack_timestamp peer_raw_us=33463 peer_min_raw_us=15439 minrtt_us=24867 calibration_offset_us=3006 size=1212|
+[2026/09/05 20:23:02 716856] [stats] |scid:35ba376261591865195e4289|xqc_send_ctl_on_ack_received|[RTT MEASUREMENT ACK] ack_recv_us=1788610982716729 send_us=1788610982622536 actual_rtt_us=94193 ack_delay_us=16 path_id=0 pns=2 pkt_num=1100 size=1212|
+[2026/09/05 20:23:02 875061] [stats] |scid:35ba376261591865195e4289|xqc_send_packet_with_pn|[DATA OWD MEASUREMENT SEND] send_us=1788610982875038 path_id=1 pns=2 pkt_num=1350 srtt_us=188447 estimated_data_owd_us=157580 estimator=ack_timestamp peer_raw_us=160586 peer_min_raw_us=48710 minrtt_us=100004 calibration_offset_us=3006 size=1200|
+[2026/09/05 20:23:03 110697] [stats] |scid:35ba376261591865195e4289|xqc_send_packet_with_pn|[DATA OWD MEASUREMENT SEND] send_us=1788610983110669 path_id=0 pns=2 pkt_num=1150 srtt_us=108791 estimated_data_owd_us=62110 estimator=ack_timestamp peer_raw_us=65116 peer_min_raw_us=15439 minrtt_us=24867 calibration_offset_us=3006 size=1200|
+[2026/09/05 20:23:03 224594] [stats] |scid:35ba376261591865195e4289|xqc_send_ctl_on_ack_received|[RTT MEASUREMENT ACK] ack_recv_us=1788610983224472 send_us=1788610983110669 actual_rtt_us=113803 ack_delay_us=8 path_id=0 pns=2 pkt_num=1150 size=1200|
+[2026/09/05 20:23:03 224614] [stats] |scid:35ba376261591865195e4289|xqc_conn_process_packet|[ACK OWD MEASUREMENT RECV] recv_us=1788610983224472 path_id=0 pns=2 pkt_num=600 size=126|
+[2026/09/05 20:23:03 399232] [stats] |scid:35ba376261591865195e4289|xqc_send_packet_with_pn|[DATA OWD MEASUREMENT SEND] send_us=1788610983399219 path_id=1 pns=2 pkt_num=1400 srtt_us=194717 estimated_data_owd_us=151365 estimator=ack_timestamp peer_raw_us=154371 peer_min_raw_us=48710 minrtt_us=100004 calibration_offset_us=3006 size=1200|
+[2026/09/05 20:23:03 430218] [stats] |scid:35ba376261591865195e4289|xqc_send_packet_with_pn|[DATA OWD MEASUREMENT SEND] send_us=1788610983430205 path_id=0 pns=2 pkt_num=1200 srtt_us=103236 estimated_data_owd_us=50660 estimator=ack_timestamp peer_raw_us=53666 peer_min_raw_us=15439 minrtt_us=24867 calibration_offset_us=3006 size=1200|
+[2026/09/05 20:23:03 551584] [stats] |scid:35ba376261591865195e4289|xqc_send_ctl_on_ack_received|[RTT MEASUREMENT ACK] ack_recv_us=1788610983551457 send_us=1788610983430205 actual_rtt_us=121252 ack_delay_us=16 path_id=0 pns=2 pkt_num=1200 size=1200|
+[2026/09/05 20:23:03 753683] [stats] |scid:35ba376261591865195e4289|xqc_send_packet_with_pn|[DATA OWD MEASUREMENT SEND] send_us=1788610983753667 path_id=0 pns=2 pkt_num=1250 srtt_us=116709 estimated_data_owd_us=65338 estimator=ack_timestamp peer_raw_us=68344 peer_min_raw_us=15439 minrtt_us=24867 calibration_offset_us=3006 size=1200|
+[2026/09/05 20:23:03 786079] [stats] |scid:35ba376261591865195e4289|xqc_conn_process_packet|[ACK OWD MEASUREMENT RECV] recv_us=1788610983786034 path_id=0 pns=2 pkt_num=650 size=74|
+[2026/09/05 20:23:03 800402] [stats] |scid:35ba376261591865195e4289|xqc_conn_process_packet|[ACK OWD MEASUREMENT RECV] recv_us=1788610983800374 path_id=1 pns=2 pkt_num=600 size=74|
+[2026/09/05 20:23:03 883129] [stats] |scid:35ba376261591865195e4289|xqc_send_packet_with_pn|[DATA OWD MEASUREMENT SEND] send_us=1788610983883102 path_id=1 pns=2 pkt_num=1450 srtt_us=214024 estimated_data_owd_us=182259 estimator=ack_timestamp peer_raw_us=185265 peer_min_raw_us=48710 minrtt_us=100004 calibration_offset_us=3006 size=1200|
+[2026/09/05 20:23:03 890467] [stats] |scid:35ba376261591865195e4289|xqc_send_ctl_on_ack_received|[RTT MEASUREMENT ACK] ack_recv_us=1788610983890333 send_us=1788610983753667 actual_rtt_us=136666 ack_delay_us=8704 path_id=0 pns=2 pkt_num=1250 size=1200|
+[2026/09/05 20:23:04 040161] [stats] |scid:35ba376261591865195e4289|xqc_send_packet_with_pn|[DATA OWD MEASUREMENT SEND] send_us=1788610984040148 path_id=0 pns=2 pkt_num=1300 srtt_us=128298 estimated_data_owd_us=78610 estimator=ack_timestamp peer_raw_us=81616 peer_min_raw_us=15439 minrtt_us=24867 calibration_offset_us=3006 size=1200|
+[2026/09/05 20:23:04 183195] [stats] |scid:35ba376261591865195e4289|xqc_send_ctl_on_ack_received|[RTT MEASUREMENT ACK] ack_recv_us=1788610984183076 send_us=1788610984040148 actual_rtt_us=142928 ack_delay_us=24 path_id=0 pns=2 pkt_num=1300 size=1200|
+[2026/09/05 20:23:04 249417] [stats] |scid:35ba376261591865195e4289|xqc_conn_process_packet|[ACK OWD MEASUREMENT RECV] recv_us=1788610984249275 path_id=0 pns=2 pkt_num=700 size=135|
+[2026/09/05 20:23:04 308889] [stats] |scid:35ba376261591865195e4289|xqc_send_packet_with_pn|[DATA OWD MEASUREMENT SEND] send_us=1788610984308872 path_id=1 pns=2 pkt_num=1500 srtt_us=153271 estimated_data_owd_us=58019 estimator=ack_timestamp peer_raw_us=61025 peer_min_raw_us=48710 minrtt_us=100004 calibration_offset_us=3006 size=1200|
+[2026/09/05 20:23:04 409345] [stats] |scid:35ba376261591865195e4289|xqc_send_packet_with_pn|[DATA OWD MEASUREMENT SEND] send_us=1788610984409322 path_id=0 pns=2 pkt_num=1350 srtt_us=116401 estimated_data_owd_us=61044 estimator=ack_timestamp peer_raw_us=64050 peer_min_raw_us=15439 minrtt_us=24867 calibration_offset_us=3006 size=1200|
+[2026/09/05 20:23:04 481985] [stats] |scid:35ba376261591865195e4289|xqc_send_ctl_on_ack_received|[RTT MEASUREMENT ACK] ack_recv_us=1788610984481972 send_us=1788610984308872 actual_rtt_us=173100 ack_delay_us=32 path_id=1 pns=2 pkt_num=1500 size=1200|
+[2026/09/05 20:23:04 520682] [stats] |scid:35ba376261591865195e4289|xqc_send_ctl_on_ack_received|[RTT MEASUREMENT ACK] ack_recv_us=1788610984520667 send_us=1788610984409322 actual_rtt_us=111345 ack_delay_us=0 path_id=0 pns=2 pkt_num=1350 size=1200|
+[2026/09/05 20:23:04 655437] [stats] |scid:35ba376261591865195e4289|xqc_send_packet_with_pn|[DATA OWD MEASUREMENT SEND] send_us=1788610984655412 path_id=0 pns=2 pkt_num=1400 srtt_us=113592 estimated_data_owd_us=60713 estimator=ack_timestamp peer_raw_us=63719 peer_min_raw_us=15439 minrtt_us=24867 calibration_offset_us=3006 size=1200|
+[2026/09/05 20:23:04 698532] [stats] |scid:35ba376261591865195e4289|xqc_send_packet_with_pn|[DATA OWD MEASUREMENT SEND] send_us=1788610984698520 path_id=1 pns=2 pkt_num=1550 srtt_us=143890 estimated_data_owd_us=75278 estimator=ack_timestamp peer_raw_us=78284 peer_min_raw_us=48710 minrtt_us=100004 calibration_offset_us=3006 size=1200|
+[2026/09/05 20:23:04 783419] [stats] |scid:35ba376261591865195e4289|xqc_send_ctl_on_ack_received|[RTT MEASUREMENT ACK] ack_recv_us=1788610984783388 send_us=1788610984655412 actual_rtt_us=127976 ack_delay_us=24 path_id=0 pns=2 pkt_num=1400 size=1200|
+[2026/09/05 20:23:04 786238] [stats] |scid:35ba376261591865195e4289|xqc_conn_process_packet|[ACK OWD MEASUREMENT RECV] recv_us=1788610984786218 path_id=1 pns=2 pkt_num=650 size=68|
+[2026/09/05 20:23:04 829212] [stats] |scid:35ba376261591865195e4289|xqc_send_ctl_on_ack_received|[RTT MEASUREMENT ACK] ack_recv_us=1788610984829204 send_us=1788610984698520 actual_rtt_us=130684 ack_delay_us=16 path_id=1 pns=2 pkt_num=1550 size=1200|
+[2026/09/05 20:23:04 857788] [stats] |scid:35ba376261591865195e4289|xqc_conn_process_packet|[ACK OWD MEASUREMENT RECV] recv_us=1788610984857743 path_id=0 pns=2 pkt_num=750 size=69|
+[2026/09/05 20:23:04 970359] [stats] |scid:35ba376261591865195e4289|xqc_send_packet_with_pn|[DATA OWD MEASUREMENT SEND] send_us=1788610984970339 path_id=0 pns=2 pkt_num=1450 srtt_us=123580 estimated_data_owd_us=76801 estimator=ack_timestamp peer_raw_us=79807 peer_min_raw_us=15439 minrtt_us=24867 calibration_offset_us=3006 size=1200|
+[2026/09/05 20:23:05 001633] [stats] |scid:35ba376261591865195e4289|xqc_send_packet_with_pn|[DATA OWD MEASUREMENT SEND] send_us=1788610985001608 path_id=1 pns=2 pkt_num=1600 srtt_us=146058 estimated_data_owd_us=79798 estimator=ack_timestamp peer_raw_us=82804 peer_min_raw_us=48710 minrtt_us=100004 calibration_offset_us=3006 size=1200|
+[2026/09/05 20:23:05 110860] [stats] |scid:35ba376261591865195e4289|xqc_send_ctl_on_ack_received|[RTT MEASUREMENT ACK] ack_recv_us=1788610985110813 send_us=1788610984970339 actual_rtt_us=140474 ack_delay_us=8 path_id=0 pns=2 pkt_num=1450 size=1200|
+[2026/09/05 20:23:05 174121] [stats] |scid:35ba376261591865195e4289|xqc_send_ctl_on_ack_received|[RTT MEASUREMENT ACK] ack_recv_us=1788610985174101 send_us=1788610985001608 actual_rtt_us=172493 ack_delay_us=16 path_id=1 pns=2 pkt_num=1600 size=1200|
+[2026/09/05 20:23:05 325354] [stats] |scid:35ba376261591865195e4289|xqc_send_packet_with_pn|[DATA OWD MEASUREMENT SEND] send_us=1788610985325333 path_id=0 pns=2 pkt_num=1500 srtt_us=109893 estimated_data_owd_us=54683 estimator=ack_timestamp peer_raw_us=57689 peer_min_raw_us=15439 minrtt_us=24867 calibration_offset_us=3006 size=1200|
+[2026/09/05 20:23:05 347294] [stats] |scid:35ba376261591865195e4289|xqc_send_packet_with_pn|[DATA OWD MEASUREMENT SEND] send_us=1788610985347280 path_id=1 pns=2 pkt_num=1650 srtt_us=165046 estimated_data_owd_us=90828 estimator=ack_timestamp peer_raw_us=93834 peer_min_raw_us=48710 minrtt_us=100004 calibration_offset_us=3006 size=1200|
+[2026/09/05 20:23:05 430575] [stats] |scid:35ba376261591865195e4289|xqc_conn_process_packet|[ACK OWD MEASUREMENT RECV] recv_us=1788610985430519 path_id=0 pns=2 pkt_num=800 size=76|
+[2026/09/05 20:23:05 439703] [stats] |scid:35ba376261591865195e4289|xqc_send_ctl_on_ack_received|[RTT MEASUREMENT ACK] ack_recv_us=1788610985439667 send_us=1788610985325333 actual_rtt_us=114334 ack_delay_us=16 path_id=0 pns=2 pkt_num=1500 size=1200|
+[2026/09/05 20:23:05 521958] [stats] |scid:35ba376261591865195e4289|xqc_conn_process_packet|[ACK OWD MEASUREMENT RECV] recv_us=1788610985521918 path_id=1 pns=2 pkt_num=700 size=72|
+[2026/09/05 20:23:05 522049] [stats] |scid:35ba376261591865195e4289|xqc_send_ctl_on_ack_received|[RTT MEASUREMENT ACK] ack_recv_us=1788610985522039 send_us=1788610985347280 actual_rtt_us=174759 ack_delay_us=8 path_id=1 pns=2 pkt_num=1650 size=1200|
+[2026/09/05 20:23:05 652073] [stats] |scid:35ba376261591865195e4289|xqc_send_packet_with_pn|[DATA OWD MEASUREMENT SEND] send_us=1788610985652055 path_id=1 pns=2 pkt_num=1700 srtt_us=172562 estimated_data_owd_us=106861 estimator=ack_timestamp peer_raw_us=109867 peer_min_raw_us=48710 minrtt_us=100004 calibration_offset_us=3006 size=1200|
+[2026/09/05 20:22:50 370833] [stats] |scid:5e82dccde68c7373|xqc_conn_process_packet|[DATA OWD MEASUREMENT RECV] recv_us=1788610970370820 path_id=0 pns=2 pkt_num=0 size=49|
+[2026/09/05 20:22:51 746506] [stats] |scid:5e82dccde68c7373|xqc_send_packet_with_pn|[ACK OWD MEASUREMENT SEND] send_us=1788610971746491 path_id=0 pns=2 pkt_num=50 estimated_ack_owd_us=193449 size=48|
+[2026/09/05 20:22:52 399762] [stats] |scid:5e82dccde68c7373|xqc_conn_process_packet|[DATA OWD MEASUREMENT RECV] recv_us=1788610972399754 path_id=1 pns=2 pkt_num=100 size=1216|
+[2026/09/05 20:22:53 007331] [stats] |scid:5e82dccde68c7373|xqc_conn_process_packet|[DATA OWD MEASUREMENT RECV] recv_us=1788610973007325 path_id=1 pns=2 pkt_num=150 size=1216|
+[2026/09/05 20:22:53 549756] [stats] |scid:5e82dccde68c7373|xqc_send_packet_with_pn|[ACK OWD MEASUREMENT SEND] send_us=1788610973549738 path_id=1 pns=2 pkt_num=100 estimated_ack_owd_us=136930 size=58|
+[2026/09/05 20:22:53 968804] [stats] |scid:5e82dccde68c7373|xqc_conn_process_packet|[DATA OWD MEASUREMENT RECV] recv_us=1788610973968799 path_id=1 pns=2 pkt_num=300 size=1216|
+[2026/09/05 20:22:54 325884] [stats] |scid:5e82dccde68c7373|xqc_conn_process_packet|[DATA OWD MEASUREMENT RECV] recv_us=1788610974325879 path_id=1 pns=2 pkt_num=350 size=1216|
+[2026/09/05 20:22:54 352259] [stats] |scid:5e82dccde68c7373|xqc_conn_process_packet|[DATA OWD MEASUREMENT RECV] recv_us=1788610974352247 path_id=0 pns=2 pkt_num=250 size=1216|
+[2026/09/05 20:22:54 358740] [stats] |scid:5e82dccde68c7373|xqc_send_packet_with_pn|[ACK OWD MEASUREMENT SEND] send_us=1788610974358724 path_id=1 pns=2 pkt_num=150 estimated_ack_owd_us=103689 size=65|
+[2026/09/05 20:22:54 661534] [stats] |scid:5e82dccde68c7373|xqc_conn_process_packet|[DATA OWD MEASUREMENT RECV] recv_us=1788610974661530 path_id=1 pns=2 pkt_num=400 size=1216|
+[2026/09/05 20:22:54 670091] [stats] |scid:5e82dccde68c7373|xqc_conn_process_packet|[DATA OWD MEASUREMENT RECV] recv_us=1788610974670081 path_id=0 pns=2 pkt_num=300 size=1228|
+[2026/09/05 20:22:54 823976] [stats] |scid:5e82dccde68c7373|xqc_send_packet_with_pn|[ACK OWD MEASUREMENT SEND] send_us=1788610974823954 path_id=1 pns=2 pkt_num=200 estimated_ack_owd_us=83041 size=53|
+[2026/09/05 20:22:54 944872] [stats] |scid:5e82dccde68c7373|xqc_conn_process_packet|[DATA OWD MEASUREMENT RECV] recv_us=1788610974944867 path_id=1 pns=2 pkt_num=450 size=1216|
+[2026/09/05 20:22:55 173174] [stats] |scid:5e82dccde68c7373|xqc_conn_process_packet|[DATA OWD MEASUREMENT RECV] recv_us=1788610975173165 path_id=0 pns=2 pkt_num=350 size=1216|
+[2026/09/05 20:22:55 213533] [stats] |scid:5e82dccde68c7373|xqc_conn_process_packet|[DATA OWD MEASUREMENT RECV] recv_us=1788610975213524 path_id=1 pns=2 pkt_num=500 size=1216|
+[2026/09/05 20:22:55 414371] [stats] |scid:5e82dccde68c7373|xqc_conn_process_packet|[DATA OWD MEASUREMENT RECV] recv_us=1788610975414359 path_id=1 pns=2 pkt_num=550 size=1216|
+[2026/09/05 20:22:55 767674] [stats] |scid:5e82dccde68c7373|xqc_conn_process_packet|[DATA OWD MEASUREMENT RECV] recv_us=1788610975767668 path_id=1 pns=2 pkt_num=600 size=1216|
+[2026/09/05 20:22:55 983513] [stats] |scid:5e82dccde68c7373|xqc_conn_process_packet|[DATA OWD MEASUREMENT RECV] recv_us=1788610975983507 path_id=1 pns=2 pkt_num=650 size=1216|
+[2026/09/05 20:22:56 074968] [stats] |scid:5e82dccde68c7373|xqc_send_packet_with_pn|[ACK OWD MEASUREMENT SEND] send_us=1788610976074947 path_id=1 pns=2 pkt_num=350 estimated_ack_owd_us=76271 size=56|
+[2026/09/05 20:22:56 328201] [stats] |scid:5e82dccde68c7373|xqc_conn_process_packet|[DATA OWD MEASUREMENT RECV] recv_us=1788610976328179 path_id=1 pns=2 pkt_num=700 size=1216|
+[2026/09/05 20:22:56 510454] [stats] |scid:5e82dccde68c7373|xqc_conn_process_packet|[DATA OWD MEASUREMENT RECV] recv_us=1788610976510436 path_id=0 pns=2 pkt_num=450 size=1216|
+[2026/09/05 20:22:56 638686] [stats] |scid:5e82dccde68c7373|xqc_conn_process_packet|[DATA OWD MEASUREMENT RECV] recv_us=1788610976638669 path_id=1 pns=2 pkt_num=750 size=1216|
+[2026/09/05 20:22:56 793541] [stats] |scid:5e82dccde68c7373|xqc_send_packet_with_pn|[ACK OWD MEASUREMENT SEND] send_us=1788610976793524 path_id=1 pns=2 pkt_num=400 estimated_ack_owd_us=76491 size=63|
+[2026/09/05 20:22:57 006916] [stats] |scid:5e82dccde68c7373|xqc_send_packet_with_pn|[ACK OWD MEASUREMENT SEND] send_us=1788610977006899 path_id=0 pns=2 pkt_num=150 estimated_ack_owd_us=84267 size=56|
+[2026/09/05 20:22:57 026501] [stats] |scid:5e82dccde68c7373|xqc_conn_process_packet|[DATA OWD MEASUREMENT RECV] recv_us=1788610977026494 path_id=1 pns=2 pkt_num=800 size=1216|
+[2026/09/05 20:22:57 159909] [stats] |scid:5e82dccde68c7373|xqc_conn_process_packet|[DATA OWD MEASUREMENT RECV] recv_us=1788610977159892 path_id=0 pns=2 pkt_num=500 size=1216|
+[2026/09/05 20:22:57 403705] [stats] |scid:5e82dccde68c7373|xqc_conn_process_packet|[DATA OWD MEASUREMENT RECV] recv_us=1788610977403693 path_id=1 pns=2 pkt_num=850 size=1216|
+[2026/09/05 20:22:57 674392] [stats] |scid:5e82dccde68c7373|xqc_send_packet_with_pn|[ACK OWD MEASUREMENT SEND] send_us=1788610977674375 path_id=1 pns=2 pkt_num=450 estimated_ack_owd_us=78673 size=65|
+[2026/09/05 20:22:57 713181] [stats] |scid:5e82dccde68c7373|xqc_conn_process_packet|[DATA OWD MEASUREMENT RECV] recv_us=1788610977713161 path_id=0 pns=2 pkt_num=550 size=1228|
+[2026/09/05 20:22:58 042051] [stats] |scid:5e82dccde68c7373|xqc_conn_process_packet|[DATA OWD MEASUREMENT RECV] recv_us=1788610978042044 path_id=1 pns=2 pkt_num=900 size=1216|
+[2026/09/05 20:22:58 184289] [stats] |scid:5e82dccde68c7373|xqc_send_packet_with_pn|[ACK OWD MEASUREMENT SEND] send_us=1788610978184266 path_id=0 pns=2 pkt_num=200 estimated_ack_owd_us=39782 size=70|
+[2026/09/05 20:22:58 285593] [stats] |scid:5e82dccde68c7373|xqc_conn_process_packet|[DATA OWD MEASUREMENT RECV] recv_us=1788610978285589 path_id=0 pns=2 pkt_num=600 size=41|
+[2026/09/05 20:22:58 583392] [stats] |scid:5e82dccde68c7373|xqc_conn_process_packet|[DATA OWD MEASUREMENT RECV] recv_us=1788610978583378 path_id=1 pns=2 pkt_num=950 size=1216|
+[2026/09/05 20:22:58 953296] [stats] |scid:5e82dccde68c7373|xqc_send_packet_with_pn|[ACK OWD MEASUREMENT SEND] send_us=1788610978953281 path_id=0 pns=2 pkt_num=250 estimated_ack_owd_us=21494 size=75|
+[2026/09/05 20:22:59 189133] [stats] |scid:5e82dccde68c7373|xqc_conn_process_packet|[DATA OWD MEASUREMENT RECV] recv_us=1788610979189127 path_id=1 pns=2 pkt_num=1000 size=1216|
+[2026/09/05 20:22:59 488390] [stats] |scid:5e82dccde68c7373|xqc_conn_process_packet|[DATA OWD MEASUREMENT RECV] recv_us=1788610979488373 path_id=0 pns=2 pkt_num=700 size=1216|
+[2026/09/05 20:22:59 635279] [stats] |scid:5e82dccde68c7373|xqc_send_packet_with_pn|[ACK OWD MEASUREMENT SEND] send_us=1788610979635259 path_id=1 pns=2 pkt_num=500 estimated_ack_owd_us=83847 size=75|
+[2026/09/05 20:22:59 714848] [stats] |scid:5e82dccde68c7373|xqc_send_packet_with_pn|[ACK OWD MEASUREMENT SEND] send_us=1788610979714827 path_id=0 pns=2 pkt_num=300 estimated_ack_owd_us=19947 size=74|
+[2026/09/05 20:22:59 810522] [stats] |scid:5e82dccde68c7373|xqc_conn_process_packet|[DATA OWD MEASUREMENT RECV] recv_us=1788610979810516 path_id=1 pns=2 pkt_num=1050 size=1216|
+[2026/09/05 20:23:00 131232] [stats] |scid:5e82dccde68c7373|xqc_conn_process_packet|[DATA OWD MEASUREMENT RECV] recv_us=1788610980131217 path_id=0 pns=2 pkt_num=750 size=1216|
+[2026/09/05 20:23:00 320772] [stats] |scid:5e82dccde68c7373|xqc_conn_process_packet|[DATA OWD MEASUREMENT RECV] recv_us=1788610980320761 path_id=1 pns=2 pkt_num=1100 size=1216|
+[2026/09/05 20:23:00 448692] [stats] |scid:5e82dccde68c7373|xqc_send_packet_with_pn|[ACK OWD MEASUREMENT SEND] send_us=1788610980448678 path_id=0 pns=2 pkt_num=350 estimated_ack_owd_us=37623 size=82|
+[2026/09/05 20:23:00 629049] [stats] |scid:5e82dccde68c7373|xqc_conn_process_packet|[DATA OWD MEASUREMENT RECV] recv_us=1788610980629037 path_id=0 pns=2 pkt_num=800 size=1216|
+[2026/09/05 20:23:00 848862] [stats] |scid:5e82dccde68c7373|xqc_conn_process_packet|[DATA OWD MEASUREMENT RECV] recv_us=1788610980848852 path_id=1 pns=2 pkt_num=1150 size=1216|
+[2026/09/05 20:23:01 181068] [stats] |scid:5e82dccde68c7373|xqc_conn_process_packet|[DATA OWD MEASUREMENT RECV] recv_us=1788610981181063 path_id=0 pns=2 pkt_num=850 size=1228|
+[2026/09/05 20:23:01 249487] [stats] |scid:5e82dccde68c7373|xqc_send_packet_with_pn|[ACK OWD MEASUREMENT SEND] send_us=1788610981249474 path_id=0 pns=2 pkt_num=400 estimated_ack_owd_us=47617 size=90|
+[2026/09/05 20:23:01 389249] [stats] |scid:5e82dccde68c7373|xqc_send_packet_with_pn|[ACK OWD MEASUREMENT SEND] send_us=1788610981389232 path_id=1 pns=2 pkt_num=550 estimated_ack_owd_us=120177 size=55|
+[2026/09/05 20:23:01 404354] [stats] |scid:5e82dccde68c7373|xqc_conn_process_packet|[DATA OWD MEASUREMENT RECV] recv_us=1788610981404346 path_id=1 pns=2 pkt_num=1200 size=1216|
+[2026/09/05 20:23:01 490081] [stats] |scid:5e82dccde68c7373|xqc_conn_process_packet|[DATA OWD MEASUREMENT RECV] recv_us=1788610981490064 path_id=0 pns=2 pkt_num=900 size=1228|
+[2026/09/05 20:23:01 713060] [stats] |scid:5e82dccde68c7373|xqc_send_packet_with_pn|[ACK OWD MEASUREMENT SEND] send_us=1788610981713049 path_id=0 pns=2 pkt_num=450 estimated_ack_owd_us=22973 size=94|
+[2026/09/05 20:23:01 789112] [stats] |scid:5e82dccde68c7373|xqc_conn_process_packet|[DATA OWD MEASUREMENT RECV] recv_us=1788610981789093 path_id=0 pns=2 pkt_num=950 size=1216|
+[2026/09/05 20:23:01 946725] [stats] |scid:5e82dccde68c7373|xqc_conn_process_packet|[DATA OWD MEASUREMENT RECV] recv_us=1788610981946715 path_id=1 pns=2 pkt_num=1250 size=1216|
+[2026/09/05 20:23:02 063093] [stats] |scid:5e82dccde68c7373|xqc_conn_process_packet|[DATA OWD MEASUREMENT RECV] recv_us=1788610982063081 path_id=0 pns=2 pkt_num=1000 size=1216|
+[2026/09/05 20:23:02 165382] [stats] |scid:5e82dccde68c7373|xqc_send_packet_with_pn|[ACK OWD MEASUREMENT SEND] send_us=1788610982165367 path_id=0 pns=2 pkt_num=500 estimated_ack_owd_us=17172 size=56|
+[2026/09/05 20:23:02 337751] [stats] |scid:5e82dccde68c7373|xqc_conn_process_packet|[DATA OWD MEASUREMENT RECV] recv_us=1788610982337732 path_id=0 pns=2 pkt_num=1050 size=1216|
+[2026/09/05 20:23:02 487995] [stats] |scid:5e82dccde68c7373|xqc_conn_process_packet|[DATA OWD MEASUREMENT RECV] recv_us=1788610982487978 path_id=1 pns=2 pkt_num=1300 size=1216|
+[2026/09/05 20:23:02 662388] [stats] |scid:5e82dccde68c7373|xqc_conn_process_packet|[DATA OWD MEASUREMENT RECV] recv_us=1788610982662382 path_id=0 pns=2 pkt_num=1100 size=1228|
+[2026/09/05 20:23:03 029398] [stats] |scid:5e82dccde68c7373|xqc_conn_process_packet|[DATA OWD MEASUREMENT RECV] recv_us=1788610983029382 path_id=1 pns=2 pkt_num=1350 size=1216|
+[2026/09/05 20:23:03 170511] [stats] |scid:5e82dccde68c7373|xqc_conn_process_packet|[DATA OWD MEASUREMENT RECV] recv_us=1788610983170498 path_id=0 pns=2 pkt_num=1150 size=1216|
+[2026/09/05 20:23:03 170554] [stats] |scid:5e82dccde68c7373|xqc_send_packet_with_pn|[ACK OWD MEASUREMENT SEND] send_us=1788610983170539 path_id=0 pns=2 pkt_num=600 estimated_ack_owd_us=43712 size=110|
+[2026/09/05 20:23:03 494909] [stats] |scid:5e82dccde68c7373|xqc_conn_process_packet|[DATA OWD MEASUREMENT RECV] recv_us=1788610983494894 path_id=0 pns=2 pkt_num=1200 size=1216|
+[2026/09/05 20:23:03 600304] [stats] |scid:5e82dccde68c7373|xqc_conn_process_packet|[DATA OWD MEASUREMENT RECV] recv_us=1788610983600294 path_id=1 pns=2 pkt_num=1400 size=1216|
+[2026/09/05 20:23:03 718073] [stats] |scid:5e82dccde68c7373|xqc_send_packet_with_pn|[ACK OWD MEASUREMENT SEND] send_us=1788610983718056 path_id=1 pns=2 pkt_num=600 estimated_ack_owd_us=114633 size=58|
+[2026/09/05 20:23:03 732964] [stats] |scid:5e82dccde68c7373|xqc_send_packet_with_pn|[ACK OWD MEASUREMENT SEND] send_us=1788610983732947 path_id=0 pns=2 pkt_num=650 estimated_ack_owd_us=51236 size=58|
+[2026/09/05 20:23:03 827811] [stats] |scid:5e82dccde68c7373|xqc_conn_process_packet|[DATA OWD MEASUREMENT RECV] recv_us=1788610983827801 path_id=0 pns=2 pkt_num=1250 size=1216|
+[2026/09/05 20:23:04 064621] [stats] |scid:5e82dccde68c7373|xqc_conn_process_packet|[DATA OWD MEASUREMENT RECV] recv_us=1788610984064614 path_id=1 pns=2 pkt_num=1450 size=1216|
+[2026/09/05 20:23:04 134661] [stats] |scid:5e82dccde68c7373|xqc_conn_process_packet|[DATA OWD MEASUREMENT RECV] recv_us=1788610984134646 path_id=0 pns=2 pkt_num=1300 size=1216|
+[2026/09/05 20:23:04 195508] [stats] |scid:5e82dccde68c7373|xqc_send_packet_with_pn|[ACK OWD MEASUREMENT SEND] send_us=1788610984195495 path_id=0 pns=2 pkt_num=700 estimated_ack_owd_us=55377 size=119|
+[2026/09/05 20:23:04 393241] [stats] |scid:5e82dccde68c7373|xqc_conn_process_packet|[DATA OWD MEASUREMENT RECV] recv_us=1788610984393236 path_id=1 pns=2 pkt_num=1500 size=1216|
+[2026/09/05 20:23:04 466751] [stats] |scid:5e82dccde68c7373|xqc_conn_process_packet|[DATA OWD MEASUREMENT RECV] recv_us=1788610984466742 path_id=0 pns=2 pkt_num=1350 size=1216|
+[2026/09/05 20:23:04 714886] [stats] |scid:5e82dccde68c7373|xqc_send_packet_with_pn|[ACK OWD MEASUREMENT SEND] send_us=1788610984714873 path_id=1 pns=2 pkt_num=650 estimated_ack_owd_us=79824 size=52|
+[2026/09/05 20:23:04 729668] [stats] |scid:5e82dccde68c7373|xqc_conn_process_packet|[DATA OWD MEASUREMENT RECV] recv_us=1788610984729656 path_id=0 pns=2 pkt_num=1400 size=1216|
+[2026/09/05 20:23:04 766716] [stats] |scid:5e82dccde68c7373|xqc_conn_process_packet|[DATA OWD MEASUREMENT RECV] recv_us=1788610984766707 path_id=1 pns=2 pkt_num=1550 size=1216|
+[2026/09/05 20:23:04 809145] [stats] |scid:5e82dccde68c7373|xqc_send_packet_with_pn|[ACK OWD MEASUREMENT SEND] send_us=1788610984809124 path_id=0 pns=2 pkt_num=750 estimated_ack_owd_us=55139 size=53|
+[2026/09/05 20:23:05 053402] [stats] |scid:5e82dccde68c7373|xqc_conn_process_packet|[DATA OWD MEASUREMENT RECV] recv_us=1788610985053394 path_id=0 pns=2 pkt_num=1450 size=1216|
+[2026/09/05 20:23:05 086304] [stats] |scid:5e82dccde68c7373|xqc_conn_process_packet|[DATA OWD MEASUREMENT RECV] recv_us=1788610985086289 path_id=1 pns=2 pkt_num=1600 size=1216|
+[2026/09/05 20:23:05 383035] [stats] |scid:5e82dccde68c7373|xqc_send_packet_with_pn|[ACK OWD MEASUREMENT SEND] send_us=1788610985383022 path_id=0 pns=2 pkt_num=800 estimated_ack_owd_us=53440 size=60|
+[2026/09/05 20:23:05 391207] [stats] |scid:5e82dccde68c7373|xqc_conn_process_packet|[DATA OWD MEASUREMENT RECV] recv_us=1788610985391202 path_id=0 pns=2 pkt_num=1500 size=1216|
+[2026/09/05 20:23:05 434004] [stats] |scid:5e82dccde68c7373|xqc_send_packet_with_pn|[ACK OWD MEASUREMENT SEND] send_us=1788610985433985 path_id=1 pns=2 pkt_num=700 estimated_ack_owd_us=75502 size=56|
+[2026/09/05 20:23:05 441364] [stats] |scid:5e82dccde68c7373|xqc_conn_process_packet|[DATA OWD MEASUREMENT RECV] recv_us=1788610985441356 path_id=1 pns=2 pkt_num=1650 size=1216|
