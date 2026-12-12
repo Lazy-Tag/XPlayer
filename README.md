@@ -1,69 +1,95 @@
-# XPlayer
+<p align="center">
+  <img src="docs/assets/amphi-crest.png" width="180" alt="Amphi crest">
+</p>
 
-## Player overview and features
+<h1 align="center">XPlayer</h1>
 
-XPlayer is a multi-stream short-video player and end-to-end experimentation
-platform that contains the implementation of **Amphi**. It connects
-application-layer preloading, adaptive bitrate selection (ABR), and bandwidth
-allocation with a real HTTP/3 and multi-path QUIC transport stack built on
-XQUIC. This common pipeline supports controlled comparisons of short-video
-algorithms at both the application and transport layers.
+<p align="center"><strong>Turning concurrency into resilience.</strong></p>
 
-The simulation player downloads DASH videos over networks emulated by multipath Mahimahi. It parses MPD manifests and fragmented MP4 segments. A timed playback consumer emulates video playback and tracks playback progress, buffer occupancy, rebuffering events, and video switches.
+<p align="center">
+  <a href="#how-amphi-works">How Amphi works</a> ·
+  <a href="#run-a-comparison">Run a comparison</a> ·
+  <a href="docs/README.md">Documentation</a>
+</p>
 
-Its main features include:
+**XPlayer** is a multi-stream short-video player and Linux testbed for
+**Amphi**, a streaming system that adapts to unpredictable swipes and
+fluctuating mobile networks. It downloads DASH video over HTTP/3 using
+a customized multipath QUIC stack, XQUIC.
 
-- **Multi-video preloading and ABR.** Pluggable policies include Dashlet,
-  DeLoad, Gamora, and Amphi. Dashlet and DeLoad use MPC-based bitrate selection;
-  Gamora jointly selects a chunk and its representation using a learned
-  policy. A throughput-based ABR option is also available.
-- **Amphi multi-stream scheduling.** The Multi-Stream Scheduler uses a semi-Markov decision
-  process (SMDP) to allocate bandwidth using user-swipe distributions and
-  playback/download states. The default experiments use three concurrent
-  video slots and a lookahead horizon of three transitions. Amphi combines
-  this allocation with multi-stream-aware MPC, server-side data scheduling,
-  and client-side ACK scheduling through the customized XQUIC stack.
-- **Transport comparisons.** Experiments support single-path and multi-path
-  transmission, including MinRTT, XLINK, and Chorus configurations, as well as
-  selectable congestion-control algorithms.
-- **Trace-driven playback.** The modified `mpshell` replays Wi-Fi and cellular
-  bandwidth and RTT traces. The player samples swipe times from empirical
-  per-video distributions. Within each comparison group, methods use the same
-  media, network conditions, and sampled swipe sequence. Optional experiments
-  cover fast swipes, pause, back navigation, seeking, and playback speed changes.
-- **Evaluation and measurement.** The runners automate baseline comparisons,
-  component ablations, and parameter sweeps, and export QoE, bitrate,
-  rebuffering, startup delay, bandwidth waste, and transport measurements.
-  CPU and memory measurements and plotting scripts are also available.
+## How Amphi works
 
-## Running experiments
+When a viewer swipes, the next video may already be downloading. Amphi can
+shift bandwidth to that video without waiting for the previous chunk to
+finish. The client and server coordinate each update in three steps.
 
-Prepare the Linux environment, player/server binaries, and video resources as
-specified in the [setup instructions](docs/development.md#experiment-setup).
-Download the anonymous dependency snapshots into the following directories:
+1. **Which video needs bandwidth?** The client's Multi-Stream Scheduler
+   uses per-video viewing-time distributions, buffer levels, and download
+   progress to revise each stream's share. A semi-Markov decision process
+   weighs expected playback quality against bytes the viewer may never watch.
+2. **How does the server learn about the change?** The client's ACK Scheduler
+   sends the new allocation in acknowledgments. It favors low delay while
+   keeping feedback flowing on the paths that delivered the data.
+3. **Which path should carry each stream?** The server's Multi-Path Scheduler
+   distributes traffic across Wi-Fi and cellular paths to meet the requested
+   shares while minimizing the data that must wait for earlier packets.
 
-| Dependency | Directory |
-| --- | --- |
-| [XQUIC](https://anonymous.4open.science/r/xquic/README.md) | `third_party/xquic/` |
-| [Trace set](https://anonymous.4open.science/r/short-video_streaming_trace_set/README.md) | `third_party/short-video_streaming_trace_set/` |
-| [mpshell](https://anonymous.4open.science/r/mpshell/README.md) | `third_party/mpshell/` |
+The default experiments allow three concurrent downloads across the
+current video and the next two. The scheduler looks ahead three state
+transitions and works with a multi-stream adaptive bitrate (ABR) controller.
 
-These links provide browsable snapshots, not Git clone endpoints; download and
-extract their contents into the listed directories.
+## Run a comparison
 
-From `script/`, run Amphi and the XLINK variants of Dashlet, DeLoad,
-and Gamora with four parallel jobs:
+### 1. Prepare the testbed
+
+Use Linux with network namespaces, TUN support, and sudo access. Download
+and extract each anonymous snapshot into the directory shown below. The
+snapshot links support browsing and downloads only, so a recursive Git
+checkout cannot fetch these dependencies.
+
+| Dependency | Purpose | Destination |
+| --- | --- | --- |
+| [XQUIC](https://anonymous.4open.science/r/xquic/README.md) | HTTP/3 and multipath QUIC | `third_party/xquic/` |
+| [Trace set](https://anonymous.4open.science/r/short-video_streaming_trace_set/README.md) | Network traces and viewing times | `third_party/short-video_streaming_trace_set/` |
+| [mpshell](https://anonymous.4open.science/r/mpshell/README.md) | Multipath Mahimahi emulator | `third_party/mpshell/` |
+
+Follow the [Linux setup guide](docs/development.md#experiment-setup) to
+install dependencies, build the player and server, and run the tests.
+Prepare the [DASH video set](docs/video-resources.md) separately.
+
+### 2. Compare Amphi with three baselines
+
+Mode `5` runs **Amphi**, **Dashlet-XLINK**, **DeLoad-XLINK**, and
+**Gamora-XLINK**. Within each group, all four methods see the same videos,
+network traces, and sampled swipe sequence.
+
+With the Python environment active, start at the repository root. These
+commands run four parallel jobs and plot only the results from this run.
 
 ```bash
-./qoe_test.py -m 5 --jobs 4
+cd script
+run="stats_$(date +%Y%m%d_%H%M%S)"
+./qoe_test.py -m 5 --jobs 4 --out-dir "$run" &&
+  ./plot/qoe_breakdown.py "$run" -o "$run/performance_breakdown"
 ```
 
-Results are written to `stats_<timestamp>/`. Generate the performance breakdown
-from those results:
+The run directory contains the result CSVs and two versions of the plot,
+`performance_breakdown.png` and `performance_breakdown.pdf`.
 
-```bash
-./plot/qoe_breakdown.py stats_*
-```
+### 3. Interpret the results
 
-The plotting command writes `performance_breakdown.png` and
-`performance_breakdown.pdf`.
+XPlayer transfers real video segments while `mpshell` replays Wi-Fi and
+cellular bandwidth and round-trip time traces. A playback clock simulates
+viewing and tracks buffer occupancy, stalls, and video switches. Compare
+quality of experience (QoE), bitrate, startup delay, and rebuffering
+alongside bandwidth wasted on unwatched video.
+
+## Explore the testbed
+
+- [Architecture](docs/architecture.md) — locate the player, experiment
+  server, and transport stack in the source tree.
+- [Experiments](docs/experiments.md) — compare single-path and multipath
+  delivery with MinRTT, XLINK, or Chorus. Use the runners to vary congestion
+  control, swipe speed, and playback behavior.
+- [Gamora training](docs/training.md) — train the policy that selects both
+  a chunk and its bitrate, or serve an existing checkpoint.
