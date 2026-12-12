@@ -32,9 +32,13 @@ export PIP_DISABLE_PIP_VERSION_CHECK=1
 
 if (( apt )); then
     command -v apt-get >/dev/null || fail "Install system dependencies first and use --skip-apt."
-    packages=(build-essential ca-certificates cmake git pkg-config libevent-dev
+    packages=(build-essential ca-certificates cmake git libevent-dev
               libxml2-dev libcunit1-dev libssl-dev openssl python3 python3-venv
               protobuf-compiler libprotobuf-dev iproute2 iptables util-linux procps time sudo)
+    # Some Debian/Ubuntu images provide pkg-config via pkgconf.
+    if ! command -v pkg-config >/dev/null && ! command -v pkgconf >/dev/null; then
+        packages+=(pkg-config)
+    fi
     if (( media )); then packages+=(ffmpeg curl); fi
     missing=()
     for pkg in "${packages[@]}"; do
