@@ -8,88 +8,169 @@
 
 <p align="center">
   <a href="#how-amphi-works">How Amphi works</a> ·
-  <a href="#run-a-comparison">Run a comparison</a> ·
-  <a href="docs/README.md">Documentation</a>
+  <a href="#quick-start">Quick start</a> ·
+  <a href="#experiments">Experiments</a> ·
+  <a href="#development">Development</a> ·
+  <a href="docs/README.md">Docs</a>
 </p>
 
-**XPlayer** is a multi-stream short-video player and Linux testbed for
-**Amphi**, a streaming system that adapts to unpredictable swipes and
-fluctuating mobile networks. It downloads DASH video over HTTP/3 using
-a customized multipath QUIC stack, XQUIC.
+**XPlayer** is a multi-stream short-video player and Linux research testbed.
+Use it to compare preloading, adaptive bitrate (ABR), and transport policies
+under the same network conditions and viewer swipes.
+
+XPlayer implements **Amphi**, a streaming system that coordinates concurrent
+video downloads across Wi-Fi and cellular paths. When a viewer swipes,
+Amphi can shift bandwidth to the next video without waiting for the
+previous chunk to finish.
+
+- **Real transfers.** The player downloads DASH segments over HTTP/3 using
+  a customized build of XQUIC with multipath QUIC support.
+- **Repeatable playback.** Multipath Mahimahi replays bandwidth and delay
+  traces. A playback clock simulates viewing, buffering, stalls, and swipes
+  sampled from per-video viewing-time distributions.
+- **End-to-end measurements.** Compare playback quality and wasted bytes
+  alongside packet loss, reordering delay, and ACK timing.
 
 ## How Amphi works
 
-When a viewer swipes, the next video may already be downloading. Amphi can
-shift bandwidth to that video without waiting for the previous chunk to
-finish. The client and server coordinate each update in three steps.
+```mermaid
+flowchart LR
+    A["Playback buffer"] -->|State and swipes| B["Multi-Stream Scheduler"]
+    B -->|Stream shares| C["ACK Scheduler"]
+    C -->|Allocation feedback| D["Server · Multi-Path Scheduler"]
+    D -->|Wi-Fi| A
+    D -->|Cellular| A
+```
 
-1. **Which video needs bandwidth?** The client's Multi-Stream Scheduler
-   uses per-video viewing-time distributions, buffer levels, and download
-   progress to revise each stream's share. A semi-Markov decision process
-   weighs expected playback quality against bytes the viewer may never watch.
-2. **How does the server learn about the change?** The client's ACK Scheduler
-   sends the new allocation in acknowledgments. It favors low delay while
-   keeping feedback flowing on the paths that delivered the data.
-3. **Which path should carry each stream?** The server's Multi-Path Scheduler
-   distributes traffic across Wi-Fi and cellular paths to meet the requested
-   shares while minimizing the data that must wait for earlier packets.
+- **Allocate bandwidth on the client.** The [Multi-Stream Scheduler](src/allocation/)
+  uses a semi-Markov decision process to weigh expected playback quality
+  against the cost of downloading unwatched video. The default experiments
+  consider the current video and the next two, looking ahead three state
+  transitions.
+- **Send feedback.** The ACK Scheduler carries the new shares in QUIC
+  acknowledgments. It balances low feedback delay with the need to return
+  ACKs on the paths that delivered the data.
+- **Schedule packets on the server.** The Multi-Path Scheduler splits each
+  stream across paths to meet its allocation while minimizing the expected
+  number of packets waiting for earlier packets to arrive.
 
-The default experiments allow three concurrent downloads across the
-current video and the next two. The scheduler looks ahead three state
-transitions and works with a multi-stream adaptive bitrate (ABR) controller.
+For the full design, see *Amphi: Resilient Short-Video Streaming Against
+Swipes and Network Uncertainty*, especially Sections 5–7.
 
-## Run a comparison
+## Quick start
 
-### 1. Prepare the testbed
+To explore the command line before installing the testbed, run this from
+the repository root with Python 3.
 
-Use Linux with network namespaces, TUN support, and sudo access. Download
-and extract each anonymous snapshot into the directory shown below. The
-snapshot links support browsing and downloads only, so a recursive Git
-checkout cannot fetch these dependencies.
+```bash
+./script/qoe_test.py --help
+```
 
-| Dependency | Purpose | Destination |
+### Set up the Linux testbed
+
+Use a Linux host with network namespaces, a TUN device, and sudo access.
+Download each snapshot and extract its contents directly into the listed
+directory.
+
+| Snapshot | What it provides | Extract into |
 | --- | --- | --- |
-| [XQUIC](https://anonymous.4open.science/r/xquic/README.md) | HTTP/3 and multipath QUIC | `third_party/xquic/` |
-| [Trace set](https://anonymous.4open.science/r/short-video_streaming_trace_set/README.md) | Network traces and viewing times | `third_party/short-video_streaming_trace_set/` |
+| [XQUIC](https://anonymous.4open.science/r/xquic/README.md) | Transport stack and experiment server | `third_party/xquic/` |
 | [mpshell](https://anonymous.4open.science/r/mpshell/README.md) | Multipath Mahimahi emulator | `third_party/mpshell/` |
+| [Trace set](https://anonymous.4open.science/r/short-video_streaming_trace_set/README.md) | Wi-Fi, cellular, and swipe traces | `third_party/short-video_streaming_trace_set/` |
 
-Follow the [Linux setup guide](docs/development.md#experiment-setup) to
-install dependencies, build the player and server, and run the tests.
-Prepare the [DASH video set](docs/video-resources.md) separately.
+1. Follow the [build and test instructions](docs/development.md#experiment-setup)
+   to install system and Python dependencies, prepare BoringSSL, install
+   `mpshell`, and build the player and server.
+2. Prepare the [DASH media](docs/video-resources.md) under
+   `script/video_resources/bbb/default/video_set/`. The default run needs
+   a `SegmentBase` MPD and the corresponding six bitrate representations.
+   See the [media catalog](script/video_resources/source_catalog.json)
+   for source URLs and the [bitrate ladder](docs/video-resources.md#fixed-bitrate-ladder)
+   for encoding settings.
 
-### 2. Compare Amphi with three baselines
+### Run one trace group
 
-Mode `5` runs **Amphi**, **Dashlet-XLINK**, **DeLoad-XLINK**, and
-**Gamora-XLINK**. Within each group, all four methods see the same videos,
-network traces, and sampled swipe sequence.
-
-With the Python environment active, start at the repository root. These
-commands run four parallel jobs and plot only the results from this run.
+From the repository root, with the Python environment active, run Amphi
+alone on the first trace group.
 
 ```bash
 cd script
+./qoe_test.py -m 0 --only-group 1
+```
+
+A successful run creates a timestamped `stats_*/` directory under `script/`.
+Open `qoe.csv` and look for an `Amphi` row with `group` set to `1`.
+Use the [results guide](#read-the-results) below to interpret the other files.
+
+## Experiments
+
+### Compare Amphi with the XLINK baselines
+
+Run the following from `script/`. Mode `5` compares **Amphi** with
+**Dashlet-XLINK**, **DeLoad-XLINK**, and **Gamora-XLINK**. Each method in a
+group uses the same media, network traces, and sampled swipe sequence.
+Gamora uses the [included checkpoint](script/rl/models/gamora/policy.pt).
+
+```bash
 run="stats_$(date +%Y%m%d_%H%M%S)"
-./qoe_test.py -m 5 --jobs 4 --out-dir "$run" &&
+./qoe_test.py -m 5 --jobs 4 --seed 123456 --out-dir "$run" &&
   ./plot/qoe_breakdown.py "$run" -o "$run/performance_breakdown"
 ```
 
-The run directory contains the result CSVs and two versions of the plot,
-`performance_breakdown.png` and `performance_breakdown.pdf`.
+The plotter saves `performance_breakdown.png` and `performance_breakdown.pdf`
+beside the CSV files in the new timestamped directory.
 
-### 3. Interpret the results
+### Read the results
 
-XPlayer transfers real video segments while `mpshell` replays Wi-Fi and
-cellular bandwidth and round-trip time traces. A playback clock simulates
-viewing and tracks buffer occupancy, stalls, and video switches. Compare
-quality of experience (QoE), bitrate, startup delay, and rebuffering
-alongside bandwidth wasted on unwatched video.
+Start with the same `group` and `scene` across methods. Check whether a
+higher quality of experience (QoE) came from fewer stalls, a faster first
+frame, or a higher bitrate. Then check how much downloaded video went
+unwatched.
 
-## Explore the testbed
+The plot scales each quality and timing metric by the 95th percentile
+of its absolute values across the input. Waste rate stays on a 0–1 scale.
+Use the CSVs for raw values and compare bars within the same metric.
 
-- [Architecture](docs/architecture.md) — locate the player, experiment
-  server, and transport stack in the source tree.
-- [Experiments](docs/experiments.md) — compare single-path and multipath
-  delivery with MinRTT, XLINK, or Chorus. Use the runners to vary congestion
-  control, swipe speed, and playback behavior.
-- [Gamora training](docs/training.md) — train the policy that selects both
-  a chunk and its bitrate, or serve an existing checkpoint.
+| File | Question | Selected columns |
+| --- | --- | --- |
+| `qoe.csv` | What did the viewer experience? | `avg_qoe`, `avg_bitrate`, `rebuffering_time`, `ttff` |
+| `waste_rate.csv` | How much video went unwatched? | `avg_waste_rate`, `consume_data_mb`, `recv_video_data_mb` |
+| `transport.csv` | Where did delivery slow down? | `avg_assembling_delay`, `avg_ack_owd`, `lost_count` |
+| `others.csv` | What did the player estimate and buffer? | `avg_bw_sample`, `avg_harmonic_est_bandwidth`, `buffer_levels` |
+
+### Choose another experiment
+
+Pass these options to `./qoe_test.py` from `script/`. Use `--only-group 1`
+to try a single trace group before running a full sweep.
+
+| Goal | Options |
+| --- | --- |
+| Compare MinRTT, XLINK, and Chorus across all three baselines | `-m 1` |
+| Isolate the effects of data and ACK scheduling | `-m 2` |
+| Compare single-path policies | `-m 3` |
+| Vary the number of concurrent streams | `-m 0 --smdp-k` |
+| Test pause, back navigation, seeking, and speed changes | `-m 5 --user-ops` |
+
+See the [experiment guide](docs/experiments.md) for additional runners
+and the [mode definitions](script/experiments/config.py) for exact settings.
+
+## Development
+
+| To work on | Start here |
+| --- | --- |
+| Chunk selection and bitrate adaptation | [Preloading](src/preload/) · [ABR](src/abr/) |
+| Bandwidth allocation and HTTP/3 downloads | [Allocation](src/allocation/) · [Downloader](src/network/) |
+| Experiment design and analysis | [Runners](script/experiments/) · [Plots](script/plot/) · [Tests](script/tests/) |
+| Training or serving the learned baseline | [Gamora guide](docs/training.md) |
+
+After [setup](docs/development.md#experiment-setup), keep `XQC_SSL_LIBS`
+set and run the following from the repository root.
+
+```bash
+./script/validate.sh build
+./script/validate.sh test
+```
+
+Run `./script/validate.sh protocol` for the XQUIC CUnit suite.
+
+[Architecture](docs/architecture.md) · [Contributing](CONTRIBUTING.md) · [Apache 2.0 license](LICENSE)
