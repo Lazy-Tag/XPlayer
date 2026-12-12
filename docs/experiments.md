@@ -33,12 +33,15 @@ Completed cases remain in the result tables.
 
 ## Figures and batch runs
 
-For a single comparison use the [README example](../README.md#experiments).
-For a complete set of grouped inputs, preview the figure tasks first.
+The 22 rendering tasks use the archive under `result_nsdi27_0901/` with
+70 CSV tables and 89 logs under `sensitivity_analyze/owd_measurement/run_logs/`.
+The logs use relative paths and retain original packet timestamps. Resource
+plots read `resource_usage/others.csv`. The interaction plot uses the runs
+marked `user_ops=1`.
 
 ```bash
 .venv/bin/python -B script/plot/render_all_figures.py --list
-.venv/bin/python -B script/plot/render_all_figures.py --result-root result --dry-run
+.venv/bin/python -B script/plot/render_all_figures.py --result-root result_nsdi27_0901
 .venv/bin/python -B script/experiments/overall.py --help
 ```
 

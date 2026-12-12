@@ -22,11 +22,11 @@
 
 ## 绘图与批量实验
 
-单次对比实验的绘图命令见[首页示例](../../README.zh-CN.md#实验)。准备好按任务分组的数据后，可以先预览批量绘图命令。
+使用 `result_nsdi27_0901/` 中的 70 张 CSV 和 `sensitivity_analyze/owd_measurement/run_logs/` 中的 89 份原始日志运行 22 项绘图任务。日志中的个人路径前缀已替换为相对路径，逐包时间戳保留原值。CPU 和内存图直接读取 `resource_usage/others.csv`。用户交互图使用标记为 `user_ops=1` 的实验。
 
 ```bash
 .venv/bin/python -B script/plot/render_all_figures.py --list
-.venv/bin/python -B script/plot/render_all_figures.py --result-root result --dry-run
+.venv/bin/python -B script/plot/render_all_figures.py --result-root result_nsdi27_0901
 .venv/bin/python -B script/experiments/overall.py --help
 ```
 

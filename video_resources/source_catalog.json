@@ -21,12 +21,12 @@
     "segmentCount": 16,
     "mediaPresentationDuration": "PT193.680S",
     "representations": [
-      {"id": "v5_257", "bandwidth": 300000, "width": 320, "height": 180},
-      {"id": "v9_257", "bandwidth": 750000, "width": 640, "height": 360},
-      {"id": "v1_257", "bandwidth": 1200000, "width": 768, "height": 432},
-      {"id": "v2_257", "bandwidth": 1850000, "width": 1024, "height": 576},
-      {"id": "v3_257", "bandwidth": 2850000, "width": 1280, "height": 720},
-      {"id": "v6_257", "bandwidth": 4300000, "width": 1280, "height": 720}
+      {"id": "v5_257", "bandwidth": 300000, "width": 320, "height": 180, "mdatSha256": "a97a4b4d2c3757793b97ab1f19b5a0c561a8de9dd1c05c8b49c3603dfd8140a4"},
+      {"id": "v9_257", "bandwidth": 750000, "width": 640, "height": 360, "mdatSha256": "0ff8aeb6e4bf34da7fc1c4176e775ff9cffcf366cc106e0752fdc3038d2be8b3"},
+      {"id": "v1_257", "bandwidth": 1200000, "width": 768, "height": 432, "mdatSha256": "819e61ba69e2069f4963eda820d4fddba643a7e701acf5fd97c18e3ce157ed6e"},
+      {"id": "v2_257", "bandwidth": 1850000, "width": 1024, "height": 576, "mdatSha256": "38fe2527080561d4d50bfb5a3ad43814f2a971c1ff5728d44090c116935663f6"},
+      {"id": "v3_257", "bandwidth": 2850000, "width": 1280, "height": 720, "mdatSha256": "1efdc08054db1c5c742b82cff6b66f8bd9e3a1b95612b6c5279cdeeb22c4d996"},
+      {"id": "v6_257", "bandwidth": 4300000, "width": 1280, "height": 720, "mdatSha256": "7424db820be837ceacf85b0849d1af3a220005cb8ed19954a039d78f35bb9530"}
     ]
   },
   "videos": [

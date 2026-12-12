@@ -62,16 +62,20 @@ the repository root with Python 3.
 
 ### Set up the Linux testbed
 
-Use a Linux host with network namespaces, a TUN device, and sudo access.
-Clone the repository and its pinned submodules, including BoringSSL.
+Use Ubuntu 22.04 with network namespaces and TUN enabled. Run as a regular
+user with non-interactive sudo access.
 
 ```bash
-git clone --recurse-submodules https://github.com/Lazy-Tag/XPlayer.git
+git clone https://github.com/Lazy-Tag/XPlayer.git
 cd XPlayer
+./install.sh --smoke-test
 ```
 
-For an existing checkout, run `git submodule sync --recursive` followed by
-`git submodule update --init --recursive` from the repository root.
+The installer initializes pinned submodules, installs system packages and
+[Python dependencies](requirements.txt), builds the player, server and
+emulator, runs architecture tests and [fetches video from the source](docs/video-resources.md).
+The optional `--smoke-test` runs one Amphi case and checks all four result
+tables. In an existing checkout, run the last command from the project root.
 
 | Repository | What it provides | Local path |
 | --- | --- | --- |
@@ -79,20 +83,21 @@ For an existing checkout, run `git submodule sync --recursive` followed by
 | [mpshell](https://github.com/Lazy-Tag/mpshell) | Multipath Mahimahi emulator | `third_party/mpshell/` |
 | [Trace set](https://github.com/Lazy-Tag/short-video_streaming_trace_set) | Wi-Fi, cellular, and swipe traces | `third_party/short-video_streaming_trace_set/` |
 
-1. Follow the [build and test instructions](docs/development.md#experiment-setup)
-   to install system and Python dependencies, prepare BoringSSL, install
-   `mpshell`, and build the player and server.
-2. Prepare the [DASH media](docs/video-resources.md) under
-   `video_resources/bbb/default/video_set/`. The default run needs
-   a `SegmentBase` MPD and the corresponding six bitrate representations.
-   See the [media catalog](video_resources/source_catalog.json)
-   for source URLs and the [bitrate ladder](docs/video-resources.md#fixed-bitrate-ladder)
-   for encoding settings.
+### Reproduce figures from the archived experiments
+
+For figure reproduction alone, install with `./install.sh --skip-media`.
+
+```bash
+.venv/bin/python -B script/plot/render_all_figures.py --result-root result_nsdi27_0901
+```
+
+The [renderer](docs/experiments.md) reads the archived tables and 89 OWD
+logs and writes 30 PNG/PDF pairs under `result/fig_evaluation/`.
 
 ### Run one trace group
 
-From the repository root, with the Python environment active, run Amphi
-alone on the first trace group.
+After [installation](docs/development.md#experiment-setup), run Amphi on
+the first trace group from the project root. The launcher uses `.venv` automatically.
 
 ```bash
 ./script/run_test.py -m 0 --only-group 1

@@ -2,11 +2,21 @@
 
 [简体中文](zh-CN/video-resources.md)
 
-`video_resources/` stores the local media used by XPlayer experiments.
-Large MP4 files are not committed to Git. The repository records
-[`source_catalog.json`](../video_resources/source_catalog.json),
-manifest conventions, and the directory layout. When using existing media,
-keep the directory layout, MPD, and encoded content consistent.
+Git stores only the [source catalog and checksums](../video_resources/source_catalog.json).
+`./install.sh` fetches Big Buck Bunny (BBB) from Akamai's Envivio DASH
+origin, checks the MPD, remuxes six video tracks with FFmpeg and verifies the
+SHA-256 of each encoded payload. Video stays local under `video_resources/`.
+
+The first command below prepares or verifies BBB. The second fetches the other
+three resource-sweep inputs from their listed origins, checks the source files
+and encodes the ladder with libx264. Preparation removes temporary fragments
+and publishes a directory only after all tracks pass validation. Move an
+invalid local directory aside before retrying.
+
+```bash
+.venv/bin/python -B script/experiments/prepare_media.py
+.venv/bin/python -B script/experiments/prepare_media.py --video daily-dweebs charge coffee-run
+```
 
 ## Fixed Bitrate Ladder
 

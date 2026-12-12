@@ -43,14 +43,15 @@ XPlayer 实现了短视频传输系统 **Amphi**。它通过 Wi-Fi 和蜂窝网�
 
 ### 搭建 Linux 实验环境
 
-准备一台支持网络命名空间和 TUN 设备、可使用 sudo 的 Linux 主机。递归克隆仓库，获取项目指定版本的子模块和嵌套依赖 BoringSSL。
+在支持网络命名空间和 TUN 的 Ubuntu 22.04 上，以可执行 `sudo -n` 的普通用户运行以下命令。
 
 ```bash
-git clone --recurse-submodules https://github.com/Lazy-Tag/XPlayer.git
+git clone https://github.com/Lazy-Tag/XPlayer.git
 cd XPlayer
+./install.sh --smoke-test
 ```
 
-已有仓库请在根目录依次运行 `git submodule sync --recursive` 和 `git submodule update --init --recursive`。
+安装脚本拉取锁定版本的子模块，安装系统依赖和 [Python 依赖](requirements.txt)，构建播放器、服务端和仿真器，并运行架构测试。脚本从[原站下载视频](docs/zh-CN/video-resources.md)。`--smoke-test` 会额外运行一组 Amphi 并检查四张结果表。已有仓库可直接在根目录运行安装命令。
 
 | 仓库 | 用途 | 本地路径 |
 | --- | --- | --- |
@@ -58,12 +59,19 @@ cd XPlayer
 | [mpshell](https://github.com/Lazy-Tag/mpshell) | 多路径 Mahimahi 仿真器 | `third_party/mpshell/` |
 | [轨迹集](https://github.com/Lazy-Tag/short-video_streaming_trace_set) | Wi-Fi、蜂窝网络和用户滑动轨迹 | `third_party/short-video_streaming_trace_set/` |
 
-1. 按照[构建与测试指南](docs/zh-CN/development.md#实验环境)安装系统和 Python 依赖，准备 BoringSSL，安装 `mpshell`，再构建播放器和服务端。
-2. 将 [DASH 视频资源](docs/zh-CN/video-resources.md)放到 `video_resources/bbb/default/video_set/`。默认实验使用 `SegmentBase` 格式的 MPD 和六档码率的视频文件。下载地址见[媒体源清单](video_resources/source_catalog.json)，编码参数见[固定码率阶梯](docs/zh-CN/video-resources.md#固定码率阶梯)。
+### 从已发布数据复现图表
+
+如果只需要绘图，安装时使用 `./install.sh --skip-media`。在仓库根目录执行以下命令。
+
+```bash
+.venv/bin/python -B script/plot/render_all_figures.py --result-root result_nsdi27_0901
+```
+
+[绘图脚本](docs/zh-CN/experiments.md)从 0901 的 CSV 和 89 份 OWD 日志读取数据，在 `result/fig_evaluation/` 下生成 30 对 PNG 和 PDF。
 
 ### 试跑一组轨迹
 
-激活 Python 环境后，从仓库根目录执行以下命令，在第一组轨迹上单独运行 Amphi。
+[安装完成](docs/zh-CN/development.md#实验环境)后，从仓库根目录执行以下命令，无需激活虚拟环境。
 
 ```bash
 ./script/run_test.py -m 0 --only-group 1

@@ -32,28 +32,11 @@ git submodule status --recursive
 
 ## 实验环境
 
-在支持网络命名空间、TUN 和启动脚本所需 sudo 权限的 Linux 上运行实验。使用 Debian 或 Ubuntu 时，从仓库根目录安装播放器与 Python 依赖。
+在 Debian 或 Ubuntu 上，从 XPlayer 仓库根目录运行 `./install.sh`。已在 Ubuntu 22.04、Python 3.10 上验证。脚本将 [requirements.txt](../../requirements.txt) 中的依赖安装到项目的 `.venv/`，在 Linux x86-64 上安装 PyTorch CPU 版。BoringSSL、mpshell、播放器、服务端和本地测试证书均放在 `build/`。安装脚本会运行架构测试。
 
-```bash
-sudo apt-get install build-essential cmake pkg-config libevent-dev \
-    libxml2-dev libcunit1-dev openssl python3 python3-venv \
-    iproute2 util-linux procps time
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install numpy torch tqdm pandas matplotlib scipy
-```
+- 用 `PYTHON=python3.11 ./install.sh` 选择 Python 3.10 至 3.12。创建环境前安装对应的 venv 包。
+- 用 `XPLAYER_BUILD_JOBS` 设置编译并发数，默认 2。实验默认串行。
+- 已安装系统依赖时可加 `--skip-apt`。只需构建和绘图时加 `--skip-media`。
+- 用 `./install.sh --smoke-test` 测试一组 Amphi，检查 `result/stats_*/` 下的四张表。播放需要网络命名空间、`/dev/net/tun` 和可用的 `sudo -n`。以普通用户运行脚本。
 
-递归检出后，BoringSSL 源码位于 `third_party/xquic/third_party/boringssl/`。安装 `third_party/mpshell/` 所需依赖，将修改版仿真器编译为 `build/mpshell/mpshell`。启动器需要可用的 `sudo -n`。
-
-```bash
-cmake -S third_party/xquic/third_party/boringssl -B build/boringssl \
-    -DBUILD_SHARED_LIBS=0 -DCMAKE_C_FLAGS=-fPIC -DCMAKE_CXX_FLAGS=-fPIC
-cmake --build build/boringssl --target ssl crypto --parallel 4
-export XQC_SSL_LIBS="$PWD/build/boringssl/libssl.a;$PWD/build/boringssl/libcrypto.a"
-./script/tests/validate.sh build
-./script/tests/validate.sh test
-```
-
-后续使用这套 BoringSSL 验证时，保留 `XQC_SSL_LIBS`。构建过程会准备播放器、实验服务端和本地 TLS 文件。按照[视频资源说明](video-resources.md)在 `video_resources/bbb/default/video_set/` 单独准备媒体。默认视频使用 2 秒分片和固定的六档码率。
-
-运行[首页实验](../../README.zh-CN.md#实验)时保持 Python 环境激活。从仓库根目录运行实验和绘图命令，默认结果目录为 `result/stats_<timestamp>/`。
+更多说明见[视频资源](video-resources.md)和[绘图与批量实验](experiments.md)。

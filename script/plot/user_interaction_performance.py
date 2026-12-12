@@ -175,7 +175,7 @@ def output_paths(output: Path) -> Tuple[Path, Path]:
     return base.with_suffix(".png"), base.with_suffix(".pdf")
 
 
-def load_metrics(result_dir: Path) -> pd.DataFrame:
+def load_metrics(result_dir: Path, *, interaction: bool = False) -> pd.DataFrame:
     qoe_path = result_dir / "qoe.csv"
     waste_path = result_dir / "waste_rate.csv"
     for path in (qoe_path, waste_path):
@@ -184,6 +184,8 @@ def load_metrics(result_dir: Path) -> pd.DataFrame:
 
     qoe = pd.read_csv(qoe_path)
     waste = pd.read_csv(waste_path)
+    if interaction and "resource" in qoe and "user_ops" not in qoe:
+        raise ValueError(f"{qoe_path} contains a video source sweep, expected --user-ops results")
     qoe_column = "avg_qoe" if "avg_qoe" in qoe.columns else "qoe"
     waste_column = (
         "avg_waste_rate"
@@ -553,7 +555,7 @@ def main() -> None:
         args.result_root / "sensitivity_analyze" / "user_interaction"
     )
     overall = filter_max_group(load_metrics(overall_dir), args.max_group)
-    interaction = filter_max_group(load_metrics(interaction_dir), args.max_group)
+    interaction = filter_max_group(load_metrics(interaction_dir, interaction=True), args.max_group)
     points, matching_rows = build_points(
         overall,
         interaction,

@@ -2,7 +2,14 @@
 
 [English](../video-resources.md) · [文档目录](README.md)
 
-XPlayer 将本地实验视频放在 `video_resources/` 下。仓库记录[媒体源清单](../../video_resources/source_catalog.json)、清单文件规范和目录布局，大型 MP4 文件单独存放。复用已有视频时，请保持目录结构、MPD 和实际编码内容一致。
+仓库仅保存[来源与校验值](../../video_resources/source_catalog.json)。`./install.sh` 从 Akamai 的 Envivio DASH 原站获取 Big Buck Bunny（BBB），校验 MPD，使用 FFmpeg 直接封装六档视频，核对每档压缩数据的 SHA-256。生成的视频仅保存在本地 `video_resources/`。
+
+第一条命令单独准备或校验 BBB，第二条按需从清单中的原站下载另外三部视频，校验源文件并用 libx264 编码为固定六档。脚本在全部档位完成后才发布目录，并自动清除临时分片。已有目录校验失败时，先移开该目录再重试。
+
+```bash
+.venv/bin/python -B script/experiments/prepare_media.py
+.venv/bin/python -B script/experiments/prepare_media.py --video daily-dweebs charge coffee-run
+```
 
 ## 固定码率阶梯
 

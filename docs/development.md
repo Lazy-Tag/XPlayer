@@ -60,39 +60,20 @@ git submodule status --recursive
 
 ## Experiment setup
 
-Run experiments on Linux with network namespaces, TUN support, and the sudo
-permissions needed by the launchers. From the repository root, install the
-player and Python dependencies on Debian/Ubuntu:
+Run `./install.sh` from the repository root on Debian or Ubuntu. Tested on
+Ubuntu 22.04 with Python 3.10. The installer creates `.venv/` from
+[requirements.txt](../requirements.txt), using CPU PyTorch on Linux x86-64.
+It builds BoringSSL, mpshell, the player and the server under `build/`,
+creates local test certificates and runs the architecture tests.
 
-```bash
-sudo apt-get install build-essential cmake pkg-config libevent-dev \
-    libxml2-dev libcunit1-dev openssl python3 python3-venv \
-    iproute2 util-linux procps time
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install numpy torch tqdm pandas matplotlib scipy
-```
+- Select Python 3.10 through 3.12 with e.g. `PYTHON=python3.11 ./install.sh`.
+  Install its matching venv package first.
+- `XPLAYER_BUILD_JOBS` controls compilation parallelism and defaults to 2.
+  Experiments default to a single job.
+- Use `--skip-apt` with preinstalled system packages or `--skip-media` to
+  build and render archived results without downloading video.
+- `./install.sh --smoke-test` runs one Amphi case and checks the four tables
+  under `result/stats_*/`. Run as a regular user with working `sudo -n`,
+  network namespaces and `/dev/net/tun` for playback.
 
-The recursive checkout puts BoringSSL in
-`third_party/xquic/third_party/boringssl/`.
-Build the patched emulator from `third_party/mpshell/` and place its executable
-at `build/mpshell/mpshell`. The launcher requires non-interactive `sudo -n`.
-
-```bash
-cmake -S third_party/xquic/third_party/boringssl -B build/boringssl \
-    -DBUILD_SHARED_LIBS=0 -DCMAKE_C_FLAGS=-fPIC -DCMAKE_CXX_FLAGS=-fPIC
-cmake --build build/boringssl --target ssl crypto --parallel 4
-export XQC_SSL_LIBS="$PWD/build/boringssl/libssl.a;$PWD/build/boringssl/libcrypto.a"
-./script/tests/validate.sh build
-./script/tests/validate.sh test
-```
-
-Keep `XQC_SSL_LIBS` set for subsequent validation with this BoringSSL build.
-The build prepares the player, experiment server, and local TLS files.
-Prepare the media separately under `video_resources/bbb/default/video_set/`
-following the [video resource instructions](video-resources.md). The default
-media uses 2-second chunks and the fixed six-level bitrate ladder.
-
-Keep the Python environment active for the [README experiments](../README.md#experiments).
-Run the experiment and plotting commands from the repository root. The default result
-directory is `result/stats_<timestamp>/`.
+See [media preparation](video-resources.md) and [figure reproduction](experiments.md).
