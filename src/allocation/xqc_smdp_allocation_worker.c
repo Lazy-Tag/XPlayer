@@ -14,6 +14,7 @@
 #include "xplayer_log.h"
 #include "xplayer_util.h"
 #include "xqc_smdp_allocation.h"
+#include "xqc_downloader.h"
 
 /* ---------- worker loop ---------- */
 
@@ -95,6 +96,16 @@ alloc_worker_loop(void *arg)
         }
         last_seq = seq;
 
+#if XQC_SMDP_USE_TRANSPORT_BW
+        if (xplayer && out_alloc) {
+            uint64_t sampled_bw = 0;
+            int valid = xqc_downloader_get_transport_bandwidth(
+                xplayer->downloader, &sampled_bw);
+            bw = valid ? (size_t)sampled_bw
+                       : (size_t)(MIN_BW_Mbps * 1000000.0);
+            LOGD("SMDP", "transport bandwidth=%zu bps sampled=%d", bw, valid);
+        }
+#endif
         if (xplayer && out_alloc && bw > 0) {
             uint64_t req_seq =
                 atomic_load_explicit(&xplayer->next_request_seq,
@@ -107,9 +118,15 @@ alloc_worker_loop(void *arg)
                                      memory_order_acquire);
             double tmp[VIDEO_SIZE] = {0};
             xqc_usec_t start = xqc_now();
-            (void)xqc_player_allocate_bandwidth_smdp(
-                xplayer, (double)bw, tmp, xplayer->config.smdp_horizon,
-                (double)effective_delay_usec / 1e6);
+            if (xplayer->config.enable_ru_allocation) {
+                (void)xqc_player_allocate_bandwidth_ru(xplayer, tmp);
+            } else if (xplayer->config.enable_equal_allocation) {
+                (void)xqc_player_allocate_bandwidth_equal(xplayer, tmp);
+            } else {
+                (void)xqc_player_allocate_bandwidth_smdp(
+                    xplayer, (double)bw, tmp, xplayer->config.smdp_horizon,
+                    (double)effective_delay_usec / 1e6);
+            }
 
             uint64_t cost_usec = xqc_now() - start;
             uint64_t old_avg =

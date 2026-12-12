@@ -606,12 +606,15 @@ def plot_bar_metrics(
     plt.close(fig)
 
 def _print_mean_ci(title: str, stats_dict: Dict[str, Tuple[float, float, float]], order: List[str]) -> None:
-    print(f"\n=== {title} (mean) ===")
+    print(f"\n=== {title} ===")
+    width = max([len("test_name"), *(len(lb) for lb in order)])
+    print(f"{'test_name':<{width}}  {'mean ± 95%CI':>25}")
     for lb in order:
         if lb not in stats_dict:
             continue
         m, lo, hi = stats_dict[lb]
-        print(f"  {lb}: mean={_fmt(m,6)}  ci=[{_fmt(lo,6)}, {_fmt(hi,6)}]")
+        cell = f"{_fmt(m, 6)} ± {_fmt((hi - lo) / 2.0, 6)}"
+        print(f"{lb:<{width}}  {cell:>25}")
 
 
 # =========================

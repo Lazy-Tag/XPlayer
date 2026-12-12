@@ -333,6 +333,28 @@ xqc_amphi_base_bw_for_window_video(const xqc_player_ctx_t *player,
         player, lookup_video, total_bw_mbps);
 }
 
+static double
+xqc_amphi_equalize_zero_current_bw(const xqc_player_ctx_t *player,
+                                    int curr, int target_video,
+                                    double total_bw_mbps,
+                                    double *prefix_bw,
+                                    double prefix_sum_mbps)
+{
+    if (prefix_bw[curr] != 0.0) return prefix_sum_mbps;
+
+    /* A zero current-position sample uses equal shares for the window.
+     * Positive samples, however small, retain their observed shares. */
+    int k = xqc_amphi_active_video_limit(player);
+    if (k < 1) k = 1;
+    double fair_bw = total_bw_mbps / (double)k;
+    prefix_sum_mbps = 0.0;
+    for (int v = curr; v <= target_video; ++v) {
+        prefix_bw[v] = fair_bw;
+        prefix_sum_mbps += fair_bw;
+    }
+    return prefix_sum_mbps;
+}
+
 static int
 xqc_amphi_video_has_request_record(const xqc_video_ctx_t *video)
 {
@@ -910,30 +932,36 @@ xqc_amphi_expected_leave_delay(const xqc_video_ctx_t *video,
 }
 
 static double
-xqc_amphi_effective_prefix_bw_mbps(double raw_bw,
+xqc_amphi_effective_prefix_bw_mbps(const xqc_player_ctx_t *player,
+                                   double raw_bw,
                                    double prefix_sum_mbps,
                                    double total_bw_mbps,
                                    double fallback_bw_mbps)
 {
 #if XQC_AMPHI_ABR_PREFIX_NORMALIZE
-    if (prefix_sum_mbps > XQC_EPS && raw_bw > 0.0) {
-        return total_bw_mbps * raw_bw / prefix_sum_mbps;
-    } else if (prefix_sum_mbps > XQC_EPS) {
-        return 0.0;
+    if (!player || !player->config.enable_equal_allocation) {
+        if (prefix_sum_mbps > XQC_EPS && raw_bw > 0.0) {
+            return total_bw_mbps * raw_bw / prefix_sum_mbps;
+        } else if (prefix_sum_mbps > XQC_EPS) {
+            return 0.0;
+        }
+        return fallback_bw_mbps;
     }
-    return fallback_bw_mbps;
 #else
+    (void)player;
+    (void)total_bw_mbps;
+#endif
     if (raw_bw > 0.0) {
         return raw_bw;
     } else if (prefix_sum_mbps > XQC_EPS) {
         return 0.0;
     }
     return fallback_bw_mbps;
-#endif
 }
 
 static void
-xqc_amphi_log_position_bw_estimates(int curr,
+xqc_amphi_log_position_bw_estimates(const xqc_player_ctx_t *player,
+                                    int curr,
                                     int target_video,
                                     int allocation_shift,
                                     double total_bw_mbps,
@@ -958,7 +986,7 @@ xqc_amphi_log_position_bw_estimates(int curr,
         if (!isfinite(raw_bw) || raw_bw < 0.0) raw_bw = 0.0;
 
         double effective_bw = xqc_amphi_effective_prefix_bw_mbps(
-            raw_bw, prefix_sum_mbps, total_bw_mbps, fallback_bw_mbps);
+            player, raw_bw, prefix_sum_mbps, total_bw_mbps, fallback_bw_mbps);
         if (!isfinite(effective_bw) || effective_bw < 0.0) {
             effective_bw = 0.0;
         }
@@ -985,7 +1013,7 @@ xqc_amphi_log_position_bw_estimates(int curr,
     }
 
     if (off > 0) {
-        LOGI("AmphiABR",
+        LOG_RESULT("AmphiABR",
              "pos_bw curr=%d target=%d shift=%d total=%.3fMbps sum=%.3fMbps %s",
              curr, target_video, allocation_shift, total_bw_mbps,
              prefix_sum_mbps, line);
@@ -993,13 +1021,14 @@ xqc_amphi_log_position_bw_estimates(int curr,
 }
 
 static int
-xqc_amphi_build_bw_segments(xqc_player_ctx_t *player,
+xqc_amphi_build_bw_segments(const xqc_amphi_playback_view_t *view,
                             int target_video,
                             double total_bw_mbps,
                             int allocation_shift,
                             xqc_amphi_bw_segment_t *segments,
                             int cap)
 {
+    const xqc_player_ctx_t *player = view ? view->player : NULL;
     if (!player || !segments || cap <= 0) return 0;
     if (target_video < 0 || target_video >= VIDEO_SIZE) return 0;
     if (!(total_bw_mbps > MIN_BW_Mbps)) total_bw_mbps = MIN_BW_Mbps;
@@ -1029,6 +1058,9 @@ xqc_amphi_build_bw_segments(xqc_player_ctx_t *player,
         prefix_bw[v] = bw;
         prefix_sum_mbps += bw;
     }
+
+    prefix_sum_mbps = xqc_amphi_equalize_zero_current_bw(
+        player, curr, target_video, total_bw_mbps, prefix_bw, prefix_sum_mbps);
 
 #if XQC_AMPHI_ABR_SMOOTH_LOW_BW
     double smooth_threshold_mbps = total_bw_mbps / (double)smooth_k;
@@ -1066,7 +1098,7 @@ xqc_amphi_build_bw_segments(xqc_player_ctx_t *player,
         segments[n].duration_s = duration_s;
         double raw_bw = prefix_bw[bw_video];
         segments[n].bw_mbps = xqc_amphi_effective_prefix_bw_mbps(
-            raw_bw, prefix_sum_mbps, total_bw_mbps, fallback_bw_mbps);
+            player, raw_bw, prefix_sum_mbps, total_bw_mbps, fallback_bw_mbps);
         n++;
     }
 
@@ -1083,7 +1115,7 @@ xqc_amphi_build_bw_segments(xqc_player_ctx_t *player,
         }
     }
     xqc_amphi_log_position_bw_estimates(
-        curr, target_video, allocation_shift, total_bw_mbps,
+        player, curr, target_video, allocation_shift, total_bw_mbps,
         prefix_sum_mbps, fallback_bw_mbps, prefix_bw);
     return n;
 }
@@ -2017,6 +2049,10 @@ xqc_amphi_smdp_build_bw_segments(const xqc_amphi_playback_view_t *view,
         prefix_sum_mbps += bw;
     }
 
+    prefix_sum_mbps = xqc_amphi_equalize_zero_current_bw(
+        view->player, curr, target_video, total_bw_mbps,
+        prefix_bw, prefix_sum_mbps);
+
 #if XQC_AMPHI_ABR_SMOOTH_LOW_BW
     int smooth_k = xqc_amphi_active_video_limit(view->player);
     if (smooth_k < 1) smooth_k = 1;
@@ -2054,7 +2090,7 @@ xqc_amphi_smdp_build_bw_segments(const xqc_amphi_playback_view_t *view,
 
         segments[n].duration_s = duration_s;
         segments[n].bw_mbps = xqc_amphi_effective_prefix_bw_mbps(
-            prefix_bw[bw_video], prefix_sum_mbps, total_bw_mbps,
+            view->player, prefix_bw[bw_video], prefix_sum_mbps, total_bw_mbps,
             fallback_bw_mbps);
         n++;
     }
@@ -2244,7 +2280,7 @@ xqc_amphi_assign_mpc_request(xqc_player_ctx_t *player,
 
     xqc_amphi_bw_segment_t bw_segments[VIDEO_SIZE];
     int bw_segment_count = xqc_amphi_build_bw_segments(
-        player, video_index, total_bw_mbps, allocation_shift,
+        &playback, video_index, total_bw_mbps, allocation_shift,
         bw_segments, (int)(sizeof(bw_segments) / sizeof(bw_segments[0])));
     double video_bw_mbps = bw_segment_count > 0
                          ? bw_segments[0].bw_mbps
@@ -2284,7 +2320,7 @@ xqc_amphi_assign_mpc_request(xqc_player_ctx_t *player,
                            : xqc_abr_estimate_chunk_bytes(
                                  player->abr->bitrates[rep], dur);
     double cost_ms = (double)(xqc_now() - start_ts) / 1000.0;
-    LOGI("AmphiABR",
+    LOG_RESULT("AmphiABR",
          "mpc v=%d c=%d bw0=%.3fMbps bwN=%.3fMbps total=%.3fMbps share=%.3f shift=%d segs=%d horizon=%d playable=%.3fs rep=%d bitrate=%.3fMbps cost=%.3fms",
          video_index, real_req->chunk_index,
          bw_segment_count > 0 ? bw_segments[0].bw_mbps : video_bw_mbps,

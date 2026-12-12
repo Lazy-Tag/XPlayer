@@ -2,7 +2,7 @@
 """Plot Amphi QoE or score across SMDP stream-count settings.
 
 The script follows ``param_setting_horizon.py`` for aggregation and visual
-style, while reading the ``smdp_k`` sweep from current split qoe_test results.
+style, while reading the ``smdp_k`` sweep from current split run_test results.
 Each run gets a score first, runs are averaged within each network group, and
 groups are then weighted equally for every SMDP K value.
 """
@@ -52,9 +52,9 @@ except ImportError:
     )
 
 
-EXP_ROOT = Path(__file__).resolve().parents[1]
+EXP_ROOT = Path(__file__).resolve().parents[2] / "result"
 DEFAULT_STATS_DIR = (
-    EXP_ROOT / "result_nsdi27" / "sensitivity_analyze" / "smdp_k"
+    EXP_ROOT / "sensitivity_analyze" / "smdp_k"
 )
 
 COLOR_LINE = "#305089"
@@ -77,7 +77,7 @@ KEY_COLUMNS: Sequence[str] = (
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description=(
-            "Plot QoE or score across SMDP K values from current qoe_test.py "
+            "Plot QoE or score across SMDP K values from current run_test.py "
             "split results."
         )
     )
@@ -133,7 +133,7 @@ def parse_args() -> argparse.Namespace:
         default=None,
         help=(
             "output prefix or .png/.pdf path; default is "
-            "script/result_smdp_k"
+            "result/result_smdp_k"
         ),
     )
     parser.add_argument("--quiet", action="store_true")
@@ -400,7 +400,7 @@ def plot(summary: pd.DataFrame,
         axis="both", labelsize=XTICK_FONTSIZE, width=1.5, length=6
     )
     axis.xaxis.set_major_locator(mticker.MaxNLocator(integer=True))
-    axis.yaxis.set_major_locator(mticker.MultipleLocator(0.2))
+    axis.yaxis.set_major_locator(mticker.MaxNLocator(nbins=5))
     axis.grid(
         linestyle="--",
         alpha=0.55,

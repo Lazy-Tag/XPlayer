@@ -52,7 +52,7 @@ main(int argc, char *argv[])
 
     if (xplayer->config.enable_smdp_allocation) {
         if (xqc_allocation_async_start(
-                &xplayer->alloc_async, XQC_SMDP_RUN_INTERVAL_MS) < 0)
+                &xplayer->alloc_async, xplayer->config.smdp_run_interval_ms) < 0)
         {
             LOGW("SMDP", "failed to start async allocation worker");
         }

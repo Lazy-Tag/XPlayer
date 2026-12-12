@@ -16,6 +16,75 @@
 #include <math.h>
 #include <stdatomic.h>
 
+int
+xqc_player_allocate_bandwidth_equal(const xqc_player_ctx_t *player,
+                                    double *out_Bi)
+{
+    if (!player || !out_Bi) return -1;
+
+    memset(out_Bi, 0, VIDEO_SIZE * sizeof(*out_Bi));
+    int limit = xqc_player_download_video_count(player);
+    int active = 0;
+    for (int vid = 0; vid < limit; ++vid) {
+        const xqc_video_ctx_t *video = player->videos[vid];
+        if (!video
+            || atomic_load_explicit(&video->state, memory_order_relaxed)
+                == XQC_VIDEO_FINISH
+            || xqc_video_get_inflight_chunk_index(video) < 0)
+        {
+            continue;
+        }
+        out_Bi[vid] = 1.0;
+        active++;
+    }
+    if (active > 0) {
+        for (int vid = 0; vid < limit; ++vid) {
+            out_Bi[vid] /= (double)active;
+        }
+    }
+    return active;
+}
+
+int
+xqc_player_allocate_bandwidth_ru(const xqc_player_ctx_t *player,
+                                 double *out_Bi)
+{
+    if (!player || !out_Bi) return -1;
+
+    memset(out_Bi, 0, VIDEO_SIZE * sizeof(*out_Bi));
+    int limit = xqc_player_download_video_count(player);
+    int curr = atomic_load_explicit(&player->curr_index, memory_order_acquire);
+    if (curr < 0 || curr >= limit) return 0;
+    double duration = player->duration;
+    if (!isfinite(duration) || duration <= 0.0) duration = XPLAYER_DURATION;
+    double weight_sum = 0.0;
+    int active = 0;
+    for (int vid = curr; vid < limit; ++vid) {
+        const xqc_video_ctx_t *video = player->videos[vid];
+        if (!video
+            || atomic_load_explicit(&video->state, memory_order_relaxed)
+                == XQC_VIDEO_FINISH
+            || xqc_video_get_inflight_chunk_index(video) < 0)
+        {
+            continue;
+        }
+        /* Use the same live buffer snapshot as SMDP. Playlist distance is
+         * the video-index difference, not the rank among active requests. */
+        double buffer_s = video->video_ts - video->played_ts;
+        if (!isfinite(buffer_s) || buffer_s < 0.0) buffer_s = 0.0;
+        double slack_s = buffer_s + (double)(vid - curr) * duration;
+        out_Bi[vid] = 1.0 / (slack_s + XQC_RU_SLACK_EPS_S);
+        weight_sum += out_Bi[vid];
+        active++;
+    }
+    if (active > 0) {
+        for (int vid = curr; vid < limit; ++vid) {
+            out_Bi[vid] /= weight_sum;
+        }
+    }
+    return active;
+}
+
 static void
 xqc_smdp_root_clear_slot(xqc_inflight_t *a)
 {

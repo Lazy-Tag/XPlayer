@@ -1,7 +1,9 @@
 #include "xqc_downloader.h"
 #include "xplayer_log.h"
+#include "xplayer_util.h"
 #include <net/if.h>   /* struct ifreq, SO_BINDTODEVICE */
 #include <pthread.h>
+#include <time.h>
 #include <stddef.h>   /* NEW: for offsetof */
 #include <src/http3/xqc_h3_request.h>
 
@@ -72,6 +74,9 @@ struct xqc_downloader_s {
 
     pthread_mutex_t task_lock;
     int             task_lock_inited;
+    uint64_t transport_bw_bps; /* transport-owned estimate, protected by task_lock */
+    int transport_bw_valid;
+    uint64_t reorder_blocked_bytes; /* protected by task_lock */
     xqc_dl_task_t  *task_head;
     xqc_dl_task_t  *task_tail;
 
@@ -81,6 +86,26 @@ struct xqc_downloader_s {
     /* Connection settings, including net_cfg.iflist */
     xqc_player_client_args_t *args;
 };
+
+static void
+xqc_dl_publish_reorder_blocked_bytes(xqc_downloader_t *dl)
+{
+    uint64_t bytes = xqc_conn_get_reorder_blocked_bytes(
+        dl->h3_conn ? dl->h3_conn->conn : NULL);
+    pthread_mutex_lock(&dl->task_lock);
+    dl->reorder_blocked_bytes = bytes;
+    pthread_mutex_unlock(&dl->task_lock);
+}
+
+uint64_t
+xqc_downloader_get_reorder_blocked_bytes(xqc_downloader_t *dl)
+{
+    if (!dl) return 0;
+    pthread_mutex_lock(&dl->task_lock);
+    uint64_t bytes = dl->reorder_blocked_bytes;
+    pthread_mutex_unlock(&dl->task_lock);
+    return bytes;
+}
 
 static int
 xqc_dl_owd_measurement_enabled(void)
@@ -984,9 +1009,40 @@ xqc_dl_h3_conn_qoe_update(xqc_h3_conn_t *h3_conn, void *user_data) {
     }
 
     size_t total_bw = xqc_get_bandwidth(h3_conn->conn);
+#if XQC_SMDP_USE_TRANSPORT_BW
+    if (dl) {
+        uint64_t bps = 0;
+        int valid = xqc_conn_get_received_bandwidth(h3_conn->conn, &bps);
+        pthread_mutex_lock(&dl->task_lock);
+        dl->transport_bw_bps = bps;
+        dl->transport_bw_valid = valid;
+        pthread_mutex_unlock(&dl->task_lock);
+    }
+#endif
     if (dl && dl->cbs.qoe_update) {
         dl->cbs.qoe_update(total_bw, dl->user_ctx);
     }
+}
+
+int
+xqc_downloader_get_transport_bandwidth(xqc_downloader_t *dl, uint64_t *bps)
+{
+    if (!bps) return 0;
+    *bps = 0;
+    if (!dl) return 0;
+    pthread_mutex_lock(&dl->task_lock);
+    int valid = dl->transport_bw_valid;
+    *bps = dl->transport_bw_bps;
+    pthread_mutex_unlock(&dl->task_lock);
+    return valid;
+}
+
+uint64_t
+xqc_downloader_peek_transport_bandwidth(xqc_downloader_t *dl)
+{
+    uint64_t bps = 0;
+    (void)xqc_downloader_get_transport_bandwidth(dl, &bps);
+    return bps;
 }
 
 static int
@@ -1000,6 +1056,11 @@ xqc_dl_h3_conn_create_notify(xqc_h3_conn_t *h3_conn,
     }
     if (dl) {
         dl->h3_conn = h3_conn;
+        pthread_mutex_lock(&dl->task_lock);
+        dl->reorder_blocked_bytes = 0;
+        dl->transport_bw_bps = 0;
+        dl->transport_bw_valid = 0;
+        pthread_mutex_unlock(&dl->task_lock);
     }
     LOGD("Conn", "h3 conn created");
     return 0;
@@ -1272,6 +1333,7 @@ xqc_dl_socket_read_cb(int fd, short what, void *arg)
     } while (recv_size > 0);
 
     xqc_engine_finish_recv(dl->engine);
+    xqc_dl_publish_reorder_blocked_bytes(dl);
 }
 
 static void
@@ -1282,6 +1344,7 @@ xqc_dl_engine_event_cb(int fd, short what, void *arg)
     xqc_downloader_t *dl = (xqc_downloader_t *)arg;
     if (!dl || !dl->engine) return;
     xqc_engine_main_logic(dl->engine);
+    xqc_dl_publish_reorder_blocked_bytes(dl);
 }
 
 static void
@@ -1325,6 +1388,7 @@ xqc_dl_wakeup_cb(int fd, short what, void *arg)
 
     if (dl->engine) {
         xqc_engine_main_logic(dl->engine);
+        xqc_dl_publish_reorder_blocked_bytes(dl);
     }
 }
 
@@ -1527,6 +1591,7 @@ xqc_dl_connect(xqc_downloader_t *dl)
 
     /* Invoke main_logic once to send the handshake packets */
     xqc_engine_main_logic(dl->engine);
+    xqc_dl_publish_reorder_blocked_bytes(dl);
 
     return 0;
 }
@@ -1818,6 +1883,7 @@ xqc_dl_cancel_video_task(void *user_ctx)
 
     if (cancelled > 0 && dl->engine) {
         xqc_engine_main_logic(dl->engine);
+        xqc_dl_publish_reorder_blocked_bytes(dl);
     }
 }
 

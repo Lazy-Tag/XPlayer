@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Run the overall Amphi experiment suite through qoe_test.py.
+"""Run the overall Amphi experiment suite through run_test.py.
 
 The script is an orchestrator only: every experiment is launched by
-script/qoe_test.py, with each case written directly into a stable subdirectory
+script/run_test.py, with each case written directly into a stable subdirectory
 under one result root.
 """
 
@@ -24,19 +24,19 @@ from typing import Iterable, List, Optional, Sequence, Tuple
 if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from experiments.config import DEFAULT_BBB_DATASET_ROOT, LOSS_RATES, MODE_GROUPS
-from paths import SCRIPT_DIR
+from experiments.config import (
+    DEFAULT_BBB_DATASET_ROOT, LOSS_RATES, MODE_GROUPS, PROJECT_ROOT, SCRIPT_DIR,
+)
 
 
-EXP_DIR = SCRIPT_DIR
-QOE_TEST = EXP_DIR / "qoe_test.py"
+RUN_TEST = SCRIPT_DIR / "run_test.py"
 
 GROUP_AMPHI_ONLY = 0
 GROUP_OVERALL = 1
 GROUP_ABLATION = 2
 GROUP_SINGLE_PATH = 3
 GROUP_XLINK_SENSITIVITY = 4
-GROUP_CPU_SENSITIVITY = 5
+GROUP_RESOURCE_SENSITIVITY = 5
 GROUP_USER_OPS = 5
 GROUP_LOSS_SENSITIVITY = 6
 
@@ -50,7 +50,7 @@ SECTIONS = (
     "cold_start",
     "single_path",
     "transport",
-    "cpu_usage",
+    "resource_usage",
     "fast_swipe",
     "user_ops",
     "params",
@@ -105,19 +105,19 @@ def parse_kv_path(value: str) -> Tuple[str, str]:
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
-        "Run overall, ablation, and sensitivity experiments via qoe_test.py"
+        "Run overall, ablation, and sensitivity experiments via run_test.py"
     )
     parser.add_argument(
         "dataset",
         nargs="?",
         default=DEFAULT_BBB_DATASET_ROOT,
-        help=("Dataset root passed to qoe_test.py. Default: "
-              "script/video_resources/bbb/default"),
+        help=("Dataset root passed to run_test.py. Default: "
+              "video_resources/bbb/default"),
     )
     parser.add_argument(
         "--out-root",
         default=None,
-        help="Result root. Default: overall_tests_<dataset-name>, so reruns resume.",
+        help="Result root. Default: result/overall_tests_<dataset-name>, so reruns resume.",
     )
     parser.add_argument(
         "--sections",
@@ -130,7 +130,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--only-group",
         default=None,
-        help="Forwarded to qoe_test.py, e.g. 1-10 or 1,3,7.",
+        help="Forwarded to run_test.py, e.g. 1-10 or 1,3,7.",
     )
     parser.add_argument(
         "--first-group",
@@ -142,20 +142,20 @@ def parse_args() -> argparse.Namespace:
         nargs="*",
         metavar="SOURCE",
         default=None,
-        help=("Forward a video-resource sweep to qoe_test.py. With no SOURCE, "
+        help=("Forward a video-resource sweep to run_test.py. With no SOURCE, "
               "run BBB, Daily, Charge, and Coffee."),
     )
     parser.add_argument(
         "--repeat",
         type=int,
         default=1,
-        help="Forward --repeat to qoe_test.py.",
+        help="Forward --repeat to run_test.py.",
     )
     parser.add_argument(
         "--seed",
         type=int,
         default=123456,
-        help="Forward --seed to qoe_test.py.",
+        help="Forward --seed to run_test.py.",
     )
     parser.add_argument(
         "--dry-run",
@@ -175,20 +175,20 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--archive-transport-logs",
         action="store_true",
-        help="Forward --archive-transport-logs to qoe_test.py.",
+        help="Forward --archive-transport-logs to run_test.py.",
     )
     parser.add_argument(
         "--jobs",
         type=int,
         default=1,
-        help="Number of cases qoe_test.py may run in parallel within each "
+        help="Number of cases run_test.py may run in parallel within each "
              "network-trace group; groups remain sequential. Default: 1.",
     )
     parser.add_argument(
         "--port-base",
         type=int,
         default=8443,
-        help="First server port used by qoe_test.py parallel workers. Default: 8443.",
+        help="First server port used by run_test.py parallel workers. Default: 8443.",
     )
     parser.add_argument(
         "--timeout",
@@ -234,7 +234,7 @@ def parse_args() -> argparse.Namespace:
         "--fast-swipe-sec",
         type=float,
         default=4.0,
-        help="Use qoe_test.py --fast-swipe with this value. Default: 4.",
+        help="Use run_test.py --fast-swipe with this value. Default: 4.",
     )
     args = parser.parse_args()
     if args.first_group:
@@ -255,6 +255,8 @@ def selected_sections(raw: str) -> List[str]:
     valid = set(SECTIONS)
     for item in raw.split(","):
         sec = item.strip()
+        if sec == "cpu_usage":
+            sec = "resource_usage"
         if not sec:
             continue
         if sec not in valid:
@@ -270,7 +272,7 @@ def qoe_base_cmd(
     dataset: str,
     force_serial: bool = False,
 ) -> List[str]:
-    cmd = [sys.executable, str(QOE_TEST), dataset]
+    cmd = [sys.executable, str(RUN_TEST), dataset]
     if args.resource is not None:
         cmd.append("--resource")
         cmd.extend(args.resource)
@@ -318,7 +320,7 @@ def run_cmd(cmd: Sequence[str],
             return
         proc = subprocess.run(
             list(cmd),
-            cwd=str(EXP_DIR),
+            cwd=str(PROJECT_ROOT),
             stdout=log,
             stderr=subprocess.STDOUT,
             text=True,
@@ -360,7 +362,7 @@ def preserve_failed_stats(out_root: Path,
                           rel_dir: str,
                           after_ts: float) -> None:
     candidates = [
-        p for p in EXP_DIR.glob("stats_*")
+        p for p in PROJECT_ROOT.glob("stats_*")
         if p.is_dir() and p.stat().st_mtime >= after_ts - 1.0
     ]
     if not candidates:
@@ -436,7 +438,7 @@ def run_qoe_case(args: argparse.Namespace,
     try:
         run_cmd(cmd, log_path, False)
         if not stats_dir_complete(dst, required_other_columns):
-            raise RuntimeError(f"qoe_test.py finished but output is incomplete: {dst}")
+            raise RuntimeError(f"run_test.py finished but output is incomplete: {dst}")
     except Exception:
         preserve_failed_output_dir(out_root, rel_dir, dst)
         preserve_failed_stats(out_root, rel_dir, start)
@@ -457,7 +459,7 @@ def write_note(path: Path, title: str, lines: Iterable[str]) -> None:
 def default_chunk_size_datasets(dataset: str) -> List[Tuple[str, str]]:
     base = Path(dataset)
     if not base.is_absolute():
-        base = (EXP_DIR / base).resolve()
+        base = (PROJECT_ROOT / base).resolve()
 
     canonical_chunks = base.parent / "chunks"
     prefix = base.parent / f"{base.name}_chunk"
@@ -467,7 +469,7 @@ def default_chunk_size_datasets(dataset: str) -> List[Tuple[str, str]]:
         legacy = prefix.parent / f"{prefix.name}_{seconds}s"
         candidate = canonical if canonical.is_dir() else legacy
         if (candidate / "video_set" / "manifest.mpd").exists():
-            out.append((f"{seconds}s", os.path.relpath(candidate, EXP_DIR)))
+            out.append((f"{seconds}s", os.path.relpath(candidate, PROJECT_ROOT)))
     return out
 
 
@@ -475,9 +477,9 @@ def main() -> None:
     args = parse_args()
     sections = selected_sections(args.sections)
     default_root_name = f"overall_tests_{slug_name(Path(args.dataset).name)}"
-    out_root = Path(args.out_root or default_root_name)
+    out_root = Path(args.out_root) if args.out_root else PROJECT_ROOT / "result" / default_root_name
     if not out_root.is_absolute():
-        out_root = EXP_DIR / out_root
+        out_root = PROJECT_ROOT / out_root
     out_root.mkdir(parents=True, exist_ok=True)
 
     manifest_lines = [
@@ -496,12 +498,12 @@ def main() -> None:
         f"group_ablation={GROUP_ABLATION}:{','.join(MODE_GROUPS[GROUP_ABLATION])}",
         f"group_single_path={GROUP_SINGLE_PATH}:{','.join(MODE_GROUPS[GROUP_SINGLE_PATH])}",
         f"group_xlink_sensitivity={GROUP_XLINK_SENSITIVITY}:{','.join(MODE_GROUPS[GROUP_XLINK_SENSITIVITY])}",
-        f"group_cpu_sensitivity={GROUP_CPU_SENSITIVITY}:{','.join(MODE_GROUPS[GROUP_CPU_SENSITIVITY])}",
+        f"group_resource_sensitivity={GROUP_RESOURCE_SENSITIVITY}:{','.join(MODE_GROUPS[GROUP_RESOURCE_SENSITIVITY])}",
         f"group_user_ops={GROUP_USER_OPS}:{','.join(MODE_GROUPS[GROUP_USER_OPS])}",
         f"group_loss_sensitivity={GROUP_LOSS_SENSITIVITY}:{','.join(MODE_GROUPS[GROUP_LOSS_SENSITIVITY])}",
         f"group_amphi_only={GROUP_AMPHI_ONLY}:{','.join(MODE_GROUPS[GROUP_AMPHI_ONLY])}",
     ]
-    write_note(out_root, "test_overall run", manifest_lines)
+    write_note(out_root, "overall run", manifest_lines)
 
     if "overall" in sections:
         run_qoe_case(
@@ -532,7 +534,7 @@ def main() -> None:
                 [
                     "No chunk-size dataset variants were provided.",
                     "Use --chunk-size-dataset LABEL=PATH for each prepared video/trace dataset.",
-                    "Each variant will be run with qoe_test.py -m 4 (*-X baselines + Amphi).",
+                    "Each variant will be run with run_test.py -m 4 (*-X baselines + Amphi).",
                 ],
             )
         for label, dataset in chunk_size_datasets:
@@ -617,26 +619,26 @@ def main() -> None:
                     "--link-buf", "--cc", cc],
             )
 
-    if "cpu_usage" in sections:
+    if "resource_usage" in sections:
         if args.jobs > 1:
             print(
-                "[CPU] forcing serial execution to avoid cross-run CPU "
+                "[Resources] forcing serial execution to avoid cross-run CPU "
                 "contention"
             )
-        cpu_dir = run_qoe_case(
+        resource_dir = run_qoe_case(
             args,
             out_root,
-            "sensitivity/cpu_usage",
+            "sensitivity/resource_usage",
             mode_group_arg(
-                GROUP_CPU_SENSITIVITY, "CPU-usage sensitivity")
-            + ["--cpu-usage"],
+                GROUP_RESOURCE_SENSITIVITY, "Resource-usage sensitivity")
+            + ["--resource-usage"],
             force_serial=True,
             required_other_columns=("total_cpu_usage_pct",),
         )
-        if cpu_dir is not None:
+        if resource_dir is not None:
             write_note(
-                cpu_dir,
-                "CPU usage sensitivity",
+                resource_dir,
+                "Resource usage sensitivity (CPU and memory)",
                 [
                     "Modes: Dashlet-Chorus, Deload-Chorus, "
                     "Gamora-Chorus, and Amphi.",
@@ -644,7 +646,8 @@ def main() -> None:
                     "Gamora policy process when present.",
                     "CPU usage is aggregate single-core-equivalent usage and "
                     "may exceed 100% for multithreaded execution.",
-                    "CPU measurements are intentionally run serially.",
+                    "Memory columns record per-run peak RSS in MiB.",
+                    "Resource measurements are intentionally run serially.",
                 ],
             )
 

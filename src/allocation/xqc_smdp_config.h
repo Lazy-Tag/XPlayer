@@ -21,6 +21,9 @@
 #define XQC_SMDP_ABR_START_DIST_DT_S  0.2
 #define XQC_SMDP_ENABLE_TERMINAL_CONTINUATION 0
 
+/* Reactive urgency: regularize inverse playback slack, measured in seconds. */
+#define XQC_RU_SLACK_EPS_S 0.1
+
 /* Allow an inactive video to remain idle when its next request is not useful. */
 #define XQC_SMDP_ENABLE_IDLE_PERIOD    1
 

@@ -9,12 +9,12 @@ divide by 1000 to convert to milliseconds, and aggregate by test_name:
   • Plot mean values with 95% confidence intervals
 
 Default input and series:
-  • result_nsdi27/ablation_study/transport.csv
+  • result/ablation_study/transport.csv
   • MS and MS+DS
 
 Supported inputs:
   • Legacy/result CSV files or glob patterns
-  • Current qoe_test.py result directories stats_*/, reading transport.csv automatically
+  • Current run_test.py result directories stats_*/, reading transport.csv automatically
   • Parent directories with stats_* children, reading transport.csv one level below
 
 Additional options:
@@ -84,7 +84,7 @@ apply_plot_style()
 DEFAULT_TEST_NAMES = ("MS", "MS+DS")
 SUMMARY_TEST_NAMES = ("MS", "MS+DS", "MS+AS", "MS+DS+AS")
 DEFAULT_INPUT = os.path.abspath(os.path.join(
-    os.path.dirname(__file__), "..", "result_nsdi27", "ablation_study"
+    os.path.dirname(__file__), "..", "..", "result", "ablation_study"
 ))
 
 ANSI_ESCAPE_RE = re.compile(r"\x1b\[[0-9;]*[A-Za-z]")
@@ -107,8 +107,8 @@ def parse_args() -> argparse.Namespace:
     )
     ap.add_argument(
         "inputs", nargs="*", default=[DEFAULT_INPUT],
-        help=("CSV/glob or qoe_test.py result directories stats_*; defaults to "
-              "result_nsdi27/ablation_study")
+        help=("CSV/glob or run_test.py result directories stats_*; defaults to "
+              "result/ablation_study")
     )
 
     ap.add_argument("-p", "--percentile", type=float, default=90.0,
@@ -142,7 +142,7 @@ def parse_args() -> argparse.Namespace:
     ap.add_argument("--tail-threshold-ms", type=float, default=0.0,
                     help="Print Transport log lines whose assembling delay exceeds this threshold; <=0 disables")
     ap.add_argument("--log-dir", default=None,
-                    help="Path to xplayer_log; default script/xplayer_log")
+                    help="Client logs under result/ablation_study/run_logs")
     ap.add_argument("--tail-limit", type=int, default=80,
                     help="Maximum number of samples in the tail report")
     ap.add_argument("--tail-context", type=int, default=8,
@@ -404,11 +404,12 @@ def plot_cdf(agg_ms: Dict[str, List[float]],
     add_better_arrow(ax)
 
     ax.axhline(y_p, linestyle="--", linewidth=3.4, color="#696969")
-    ax.text(
-        0.02,
-        0.68,
+    ax.annotate(
         f"{perc_to_print:g}%",
-        transform=ax.transAxes,
+        xy=(0.02, y_p),
+        xycoords=("axes fraction", "data"),
+        xytext=(0, -4),
+        textcoords="offset points",
         va="top",
         ha="left",
         fontsize=ANNOTATION_FONTSIZE,
@@ -419,10 +420,11 @@ def plot_cdf(agg_ms: Dict[str, List[float]],
 
     legend = ax.legend(
         loc="upper left",
+        bbox_to_anchor=(0.0, 0.80),
         fontsize=CDF_LEGEND_FONTSIZE,
-        handlelength=CDF_LEGEND_HANDLE_LENGTH,
+        handlelength=CDF_LEGEND_HANDLE_LENGTH * 0.6,
         frameon=True,
-        framealpha=1.0,
+        framealpha=0.65,
         facecolor="white",
         borderaxespad=0.25,
     )
@@ -554,7 +556,7 @@ def clean_log_line(line: str) -> str:
 
 def default_log_dir() -> str:
     return os.path.abspath(
-        os.path.join(os.path.dirname(__file__), "..", "xplayer_log")
+        os.path.join(os.path.dirname(__file__), "..", "..", "result", "ablation_study", "run_logs")
     )
 
 
@@ -592,7 +594,7 @@ def collect_tail_events(log_dir: str,
     for path in sorted(glob.glob(os.path.join(log_dir, "*.log"))):
         if repeat is not None:
             match = re.search(r"-r(\d+)\.log$", os.path.basename(path))
-            # qoe_test omits the -rN suffix for a single-repeat run.
+            # run_test omits the -rN suffix for a single-repeat run.
             log_repeat = int(match.group(1)) if match else 1
             if log_repeat != repeat:
                 continue

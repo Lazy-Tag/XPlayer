@@ -319,6 +319,13 @@ xqc_player_refresh_abr_bandwidth(xqc_player_ctx_t *xplayer)
 static size_t
 xqc_player_estimate_smdp_bandwidth_bps(xqc_player_ctx_t *xplayer)
 {
+#if XQC_SMDP_USE_TRANSPORT_BW
+    if (!xplayer) return 0;
+    /* Read the transport-maintained snapshot without advancing its window.
+     * Before the first transport sample, use the existing startup floor. */
+    uint64_t bps = xqc_downloader_peek_transport_bandwidth(xplayer->downloader);
+    return bps > 0 ? (size_t)bps : (size_t)(MIN_BW_Mbps * 1000000.0);
+#else
     if (!xplayer || !xplayer->abr) return 0;
 
     xqc_abr_ctx_t *abr = xplayer->abr;
@@ -336,6 +343,7 @@ xqc_player_estimate_smdp_bandwidth_bps(xqc_player_ctx_t *xplayer)
     if (!(bw_mbps > 0.0)) return 0;
 
     return (size_t)(bw_mbps * 1000000.0 + 0.5);
+#endif
 }
 
 void
@@ -874,10 +882,11 @@ xqc_player_on_response_complete(xqc_downloader_t               *dl,
         : 0.0;
     LOG_RESULT("Transport",
          "Stream=%d | Video=%d | Chunk=%d | Cost=%.3lfs | Throughput=%.3lfMbps/s | "
-         "Bandwidth estimate=%.3lfMbps | Delay=[%s]",
+         "Bandwidth estimate=%.3lfMbps | Delay=[%s] | CurrentVideo=%d",
          stats ? stats->stream_id : -1, video_index, chunk_index,
          stats ? stats->elapsed_sec : 0.0, chunk_tp_mbps, bw_est_mbps,
-         stats ? stats->assembling_delay : "");
+         stats ? stats->assembling_delay : "",
+         atomic_load_explicit(&xplayer->curr_index, memory_order_acquire));
 
     xqc_video_state_t vc_state =
         atomic_load_explicit(&video->state, memory_order_acquire);
@@ -1712,7 +1721,9 @@ xqc_player_chunk_send(xqc_player_ctx_t *xplayer)
     xqc_player_fill_chunk_request(&chunk_req, url, headers, header_cnt,
                                   video_index, chunk_index, rep_index);
 
-    LOGI("XPlayer", "Next request: Video=%d Chunk=%d Rep=%d",
+    /* The experiment runner records these decisions for locked-ABR replay,
+     * including in release builds where informational logs are disabled. */
+    LOG_RESULT("XPlayer", "Next request: Video=%d Chunk=%d Rep=%d",
          video_index, chunk_index, rep_index);
 
     video->bitrates[chunk_index] = rep_index;

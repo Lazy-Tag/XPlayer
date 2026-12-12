@@ -1,7 +1,30 @@
 import os
+from pathlib import Path
 from typing import Dict, List, Tuple
 
-from paths import TRACE_REPOSITORY
+SCRIPT_DIR = Path(__file__).resolve().parents[1]
+PROJECT_ROOT = SCRIPT_DIR.parent
+TRACE_REPOSITORY = PROJECT_ROOT / "third_party" / "short-video_streaming_trace_set"
+TRACE_SET_DIR = TRACE_REPOSITORY / "trace_set"
+VIDEO_RESOURCE_DIR = PROJECT_ROOT / "video_resources"
+GAMORA_TRAINING_DIR = SCRIPT_DIR / "gamora_training"
+DEFAULT_GAMORA_MODEL = PROJECT_ROOT / "models" / "gamora" / "policy.pt"
+
+
+def build_dir() -> Path:
+    value = Path(os.environ.get("XPLAYER_BUILD_DIR", "build")).expanduser()
+    return value if value.is_absolute() else PROJECT_ROOT / value
+
+
+def player_binary(variant: str = "release") -> Path:
+    if variant not in ("release", "debug"):
+        raise ValueError(f"unsupported player variant: {variant}")
+    name = "player_debug" if variant == "debug" else "player"
+    return build_dir() / "player" / name
+
+
+def server_binary() -> Path:
+    return build_dir() / "demo" / "demo_server"
 
 
 LOSS_RATES: List[float] = [0.0, 0.01, 0.02, 0.03, 0.04, 0.05]
@@ -22,6 +45,8 @@ HORIZON_DEFAULT = 3
 
 SMDP_KS: List[int] = [2, 3, 4, 5]
 SMDP_K_DEFAULT = 3
+SMDP_RUN_INTERVALS_MS: List[int] = [10, 20, 50, 100, 200, 500, 1000]
+SMDP_RUN_INTERVAL_DEFAULT_MS = 100
 PLAY_VIDEO_COUNT = 10
 
 AMPHI_MIN_PLAY_PROBS: List[float] = [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
@@ -38,14 +63,16 @@ MODE_GROUPS = {
         "Gamora-MinRTT", "Gamora-XLINK", "Gamora-Chorus",
         "Amphi",
     ],
-    2: ["MS", "MS+DS", "MS+AS", "MS+DS+AS"],
+    2: ["RU", "MS", "MS+DS", "MS+DS+AS"],
     3: ["Dashlet", "DeLoad", "Gamora", "Amphi-S"],
-    4: ["Gamora-XLINK"],
+    4: ["MS+DS"],
     5: ["Dashlet-XLINK", "DeLoad-XLINK", "Gamora-XLINK", "Amphi"],
     6: ["Dashlet-Chorus", "DeLoad-Chorus", "Gamora-Chorus", "Amphi"],
 }
 
 MODES: List[Tuple[str, Dict[str, str]]] = [
+    ("Equal",       {"-M": "", "-R": "2", "-Q": "equal"                              }),
+    ("RU",          {"-M": "", "-R": "2", "-Q": "ru"                                 }),
     ("MS",          {"-M": "", "-R": "2", "-Q": "amphi"                              }),
     ("MS+DS",       {"-M": "", "-R": "2", "-Q": "amphi", "-Y": ""                    }),
     ("MS+AS",       {"-M": "", "-R": "2", "-Q": "amphi",           "-P": "", "-X": ""}),
@@ -84,11 +111,6 @@ SERVER_MODE_OVERRIDES: Dict[str, Dict[str, str]] = {
     "Gamora-Chorus": {"-s": "chorus"},
 }
 
-SCRIPT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-LOG_DIR = os.path.join(SCRIPT_DIR, "xplayer_log")
-os.makedirs(LOG_DIR, exist_ok=True)
-
-VIDEO_RESOURCE_DIR = os.path.join(SCRIPT_DIR, "video_resources")
 FIXED_BBB_LADDER_BPS: Tuple[int, ...] = (
     300_000,
     750_000,

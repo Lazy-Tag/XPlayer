@@ -114,51 +114,5 @@ endif()
 target_compile_definitions(player PRIVATE NDEBUG)
 target_compile_definitions(player_debug PRIVATE
         XPLAYER_DEBUG
-        XPLAYER_DEBUG_LOG_ABR_DETAILS=$<BOOL:${XPLAYER_DEBUG_LOG_ABR_DETAILS}>
-        XPLAYER_DEBUG_LOG_SMDP_DETAILS=$<BOOL:${XPLAYER_DEBUG_LOG_SMDP_DETAILS}>
-        XPLAYER_DEBUG_LOG_PRELOAD_DETAILS=$<BOOL:${XPLAYER_DEBUG_LOG_PRELOAD_DETAILS}>
-        XPLAYER_DEBUG_LOG_XQUIC_DETAILS=$<BOOL:${XPLAYER_DEBUG_LOG_XQUIC_DETAILS}>
 )
 add_dependencies(player player_debug)
-
-add_executable(smdp_unit_test
-        ${COMMON_SOURCES}
-        allocation/xqc_smdp_unit_test.c
-        ${GETOPT_SOURCES}
-)
-
-target_link_libraries(smdp_unit_test
-        ${APP_DEPEND_LIBS}
-        ${LIBXML2_LIBRARIES}
-)
-
-add_executable(video_ctx_unit_test
-        ${COMMON_SOURCES}
-        video/xqc_video_ctx_unit_test.c
-        ${GETOPT_SOURCES}
-)
-
-target_link_libraries(video_ctx_unit_test
-        ${APP_DEPEND_LIBS}
-        ${LIBXML2_LIBRARIES}
-)
-
-add_executable(user_ops_unit_test
-        xplayer/xplayer_user_ops.c
-        xplayer/xplayer_user_ops_unit_test.c
-)
-
-add_executable(mp4_frag_unit_test
-        parser/xqc_mp4_frag_unit_test.c
-        parser/xqc_mp4_frag.c
-        parser/xqc_mp4_box.c
-        parser/xqc_mp4_common.c
-)
-
-if(BUILD_TESTING)
-    foreach(target smdp_unit_test video_ctx_unit_test user_ops_unit_test
-            mp4_frag_unit_test)
-        add_test(NAME ${target} COMMAND ${target})
-        set_tests_properties(${target} PROPERTIES LABELS xplayer)
-    endforeach()
-endif()

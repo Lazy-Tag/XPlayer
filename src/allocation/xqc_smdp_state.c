@@ -584,12 +584,15 @@ xqc_smdp_request_allowed(const xqc_player_ctx_t *player,
 {
     if (!player || !s) return 0;
 
+    double play_prob =
+        xqc_smdp_chunk_play_prob(player, s, vid, chunk, chunk_dur);
+    /* Match preload admission independently of the optional idle threshold. */
+    if (play_prob <= XQC_EPS) return 0;
+
 #if XQC_SMDP_ENABLE_IDLE_PERIOD
     double min_prob = player->config.amphi_min_play_prob;
     if (!(min_prob > 0.0) || !isfinite(min_prob)) return 1;
 
-    double play_prob =
-        xqc_smdp_chunk_play_prob(player, s, vid, chunk, chunk_dur);
     return play_prob + 1e-12 >= min_prob;
 #else
     (void)vid;

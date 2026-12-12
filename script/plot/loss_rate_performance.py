@@ -44,9 +44,9 @@ except ImportError:
     )
 
 
-EXP_ROOT = Path(__file__).resolve().parents[1]
+EXP_ROOT = Path(__file__).resolve().parents[2] / "result"
 DEFAULT_STATS_DIR = (
-    EXP_ROOT / "result_nsdi27" / "sensitivity_analyze" / "loss_rate"
+    EXP_ROOT / "sensitivity_analyze" / "loss_rate"
 )
 METHOD_ORDER = ("Dashlet", "DeLoad", "Gamora", "Amphi")
 METHOD_ALIASES = {

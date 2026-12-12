@@ -1,7 +1,7 @@
 #!/bin/bash
 # File: mahimahi_qoe_test.sh
 # Run the client inside mpshell, detecting ingress-cell and ingress-wifi automatically
-#       Usage: ./network/mahimahi_qoe_test.sh [client_args...]
+#       Usage: ./tests/mahimahi_qoe_test.sh [client_args...]
 
 set -e
 
@@ -14,6 +14,7 @@ EOF
 }
 
 player_pid=""
+RUN_DIR=${XQC_RUN_DIR:?launch via script/run_test.py}
 PARALLEL_RUN=${XQC_PARALLEL_RUN:-0}
 write_status() {
   if [[ -n "${XQC_MPSHELL_STATUS_FILE:-}" ]]; then
@@ -165,25 +166,22 @@ PROJECT_ROOT=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd)
 PLAYER_BUILD_DIR=${XPLAYER_BUILD_DIR:-$PROJECT_ROOT/build}
 [[ "$PLAYER_BUILD_DIR" = /* ]] || PLAYER_BUILD_DIR="$PROJECT_ROOT/$PLAYER_BUILD_DIR"
 PLAYER_BIN=${XQC_PLAYER_BIN:-$PLAYER_BUILD_DIR/player/player}
-if [[ "$PARALLEL_RUN" == "1" ]]; then
-  RUN_DIR=${XQC_RUN_DIR:-$(pwd)}
-  mkdir -p "$RUN_DIR"
-  cd "$RUN_DIR"
-fi
+cd "$RUN_DIR"
 
 PLAYER_CMD=( "$PLAYER_BIN" "${CLIENT_ARGS[@]}" )
-if [[ -n "${XQC_CPU_METRICS_FILE:-}" ]]; then
+RESOURCE_METRICS_FILE="${XQC_RESOURCE_METRICS_FILE:-${XQC_CPU_METRICS_FILE:-}}"
+if [[ -n "$RESOURCE_METRICS_FILE" ]]; then
   if [[ ! -x /usr/bin/time ]]; then
-    echo "CPU measurement requires /usr/bin/time" >&2
+    echo "Resource measurement requires /usr/bin/time" >&2
     write_status 1
     exit 1
   fi
-  mkdir -p "$(dirname "$XQC_CPU_METRICS_FILE")"
-  rm -f "$XQC_CPU_METRICS_FILE"
+  mkdir -p "$(dirname "$RESOURCE_METRICS_FILE")"
+  rm -f "$RESOURCE_METRICS_FILE"
   PLAYER_CMD=(
     /usr/bin/time
     -f "user_s=%U system_s=%S elapsed_s=%e max_rss_kib=%M"
-    -o "$XQC_CPU_METRICS_FILE"
+    -o "$RESOURCE_METRICS_FILE"
     --
     "${PLAYER_CMD[@]}"
   )

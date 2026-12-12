@@ -58,7 +58,7 @@ except ImportError:
 SCRIPT_DIR = Path(__file__).resolve().parent
 DEFAULT_LOG_DIR = (
     SCRIPT_DIR.parent.parent
-    / "result_nsdi27"
+    / "result"
     / "sensitivity_analyze"
     / "owd_measurement"
     / "run_logs"
@@ -389,7 +389,7 @@ def load_samples(paths: Sequence[Path]) -> Tuple[pd.DataFrame, List[ParseCounts]
     if not frames:
         raise ValueError(
             "no OWD/RTT samples matched; rebuild xquic and rerun "
-            "qoe_test.py with --owd-measurement"
+            "run_test.py with --owd-measurement"
         )
 
     samples = pd.concat(frames, ignore_index=True)
@@ -402,7 +402,7 @@ def load_samples(paths: Sequence[Path]) -> Tuple[pd.DataFrame, List[ParseCounts]
         raise ValueError(
             "missing valid samples for " + ", ".join(missing)
             + "; rebuild both player and demo_server, then rerun "
-            "qoe_test.py with --owd-measurement"
+            "run_test.py with --owd-measurement"
         )
     return samples, counts
 
@@ -591,6 +591,7 @@ def plot_prediction_cdf(samples: pd.DataFrame, output: str) -> None:
     add_named_better_arrow(ax, "owd_measurement")
     legend = ax.legend(
         loc="lower right",
+        bbox_to_anchor=(1.0, 0.32),
         fontsize=CDF_LEGEND_FONTSIZE,
         handlelength=CDF_LEGEND_HANDLE_LENGTH,
         frameon=True,

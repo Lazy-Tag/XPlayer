@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Render all evaluation and supplementary figures from result_nsdi27_0901."""
+"""Clear old PNG/PDF outputs, then render figures from the experiment results."""
 
 from __future__ import annotations
 
@@ -70,16 +70,18 @@ except ImportError:
 
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-EXP_ROOT = REPO_ROOT / "script"
-DEFAULT_RESULT_ROOT = EXP_ROOT / "result_nsdi27_0901"
-EVALUATION_ROOT = EXP_ROOT / "fig_evaluation"
+DEFAULT_RESULT_ROOT = REPO_ROOT / "result"
+EVALUATION_ROOT = DEFAULT_RESULT_ROOT / "fig_evaluation"
 SUPPLEMENTARY_ROOT = EVALUATION_ROOT / "supplementary_experiments"
-PLOT_ROOT = EXP_ROOT / "plot"
+PLOT_ROOT = REPO_ROOT / "script" / "plot"
 MIN_CONTENT_PADDING_PX = 4
-VALIDATORS = (
-    ("validate_arrows", "validate_plot_arrows.py"),
-    ("validate_styles", "validate_plot_styles.py"),
-)
+FIGURE_SUFFIXES = {".png", ".pdf"}
+LEGACY_OUTPUT_STEMS = {
+    "resource_usage": (
+        "resource_usage", "resource_usage_cpu", "resource_usage_memory",
+        "cpu_useage", "memory_useage",
+    ),
+}
 
 FIGURE_TYPE_FIGURES = {
     "scatter": "RW/Cold/SP/SameABR/UI",
@@ -88,7 +90,7 @@ FIGURE_TYPE_FIGURES = {
     "wide_bar": "Overall-BD",
     "rw_wide_bar": "RW-BD",
     "line": "CCA/Chunk/Loss",
-    "parameter": "Horizon/Lambda/K",
+    "parameter": "Horizon/Lambda/K/Interval",
     "cdf": "ACK/Delay/RW-QoE/OWD/Motivation",
     "box": "ACK",
     "table": "RW-BW",
@@ -109,11 +111,12 @@ TASK_FIGURE_TYPES = {
     "loss_rate_performance": ("line", "line"),
     "owd_measurement": ("cdf",),
     "cold_start_performance": ("scatter",),
-    "cpu_usage": ("narrow_bar",),
+    "resource_usage": ("narrow_bar", "narrow_bar"),
     "single_path_performance": ("scatter",),
     "horizon": ("parameter",),
     "lambda": ("parameter",),
     "smdp_k": ("parameter",),
+    "interval": ("parameter",),
     "same_abr": ("scatter", "scatter"),
     "user_interaction": ("scatter",),
 }
@@ -133,12 +136,17 @@ def parse_args() -> argparse.Namespace:
         "--result-root",
         type=Path,
         default=DEFAULT_RESULT_ROOT,
-        help=f"input root; default: script/{DEFAULT_RESULT_ROOT.name}",
+        help=f"input root; default: {DEFAULT_RESULT_ROOT}",
     )
     parser.add_argument(
         "--only",
         default="",
         help="comma-separated task names; empty renders every figure",
+    )
+    parser.add_argument(
+        "--show-ms-as",
+        action="store_true",
+        help="Include MS+AS in the ablation plot and its summaries (default: hidden).",
     )
     parser.add_argument(
         "--list",
@@ -148,7 +156,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--dry-run",
         action="store_true",
-        help="print selected render and validation commands without running them or creating output directories",
+        help="preview cleanup and render commands without deleting files, running commands, or creating directories",
     )
     parser.add_argument(
         "--jobs",
@@ -263,7 +271,7 @@ def paired_outputs(base: Path) -> Tuple[str, str]:
     return str(base.with_suffix(".png")), str(base.with_suffix(".pdf"))
 
 
-def build_tasks(result_root: Path) -> List[FigureTask]:
+def build_tasks(result_root: Path, *, show_ms_as: bool = False) -> List[FigureTask]:
     evaluation = EVALUATION_ROOT
     supplementary = SUPPLEMENTARY_ROOT
     sensitivity = result_root / "sensitivity_analyze"
@@ -299,6 +307,7 @@ def build_tasks(result_root: Path) -> List[FigureTask]:
     loss_rate_out = sensitivity_figures / "loss_rate_performance"
     cold_start_out = sensitivity_figures / "cold_start_performance"
     cpu_out = sensitivity_figures / "cpu_usage"
+    memory_out = sensitivity_figures / "memory_usage"
     owd_measurement_out = sensitivity_figures / "owd_measurement"
     single_path_out = sensitivity_figures / "single_path_performance"
 
@@ -308,6 +317,7 @@ def build_tasks(result_root: Path) -> List[FigureTask]:
     horizon_out = supplementary / "result_horizon"
     lambda_out = supplementary / "result_lambda"
     smdp_k_out = supplementary / "result_smdp_k"
+    interval_out = supplementary / "result_interval"
 
     chunk_duration_input = sensitivity / "chunk_duration"
     legacy_chunk_duration_input = sensitivity / "chunk_size"
@@ -322,7 +332,8 @@ def build_tasks(result_root: Path) -> List[FigureTask]:
             "ablation",
             "ablation.py",
             (str(ablation), "--baseline-input", str(overall),
-             "--repeat", "1", "-o", str(ablation_out)),
+             "--repeat", "1",
+             "-o", str(ablation_out), *(["--show-ms-as"] if show_ms_as else [])),
             paired_outputs(ablation_out),
         ),
         FigureTask(
@@ -485,16 +496,20 @@ def build_tasks(result_root: Path) -> List[FigureTask]:
             paired_outputs(cold_start_out),
         ),
         FigureTask(
-            "cpu_usage",
-            "cpu_usage.py",
+            "resource_usage",
+            "resource_usage.py",
             (
-                str(sensitivity / "cpu_useage"),
-                "--output",
+                str(sensitivity / "resource_usage"),
+                "--metric",
+                "resources",
+                "--cpu-output",
                 str(cpu_out),
+                "--memory-output",
+                str(memory_out),
                 "--dpi",
                 "600",
             ),
-            paired_outputs(cpu_out),
+            paired_outputs(cpu_out) + paired_outputs(memory_out),
         ),
         FigureTask(
             "single_path_performance",
@@ -528,6 +543,12 @@ def build_tasks(result_root: Path) -> List[FigureTask]:
             paired_outputs(smdp_k_out),
         ),
         FigureTask(
+            "interval",
+            "param_setting_interval.py",
+            (str(sensitivity / "interval"), "-o", str(interval_out), "--dpi", "600"),
+            paired_outputs(interval_out),
+        ),
+        FigureTask(
             "same_abr",
             "same_abr_performance.py",
             (
@@ -558,6 +579,52 @@ def task_command(task: FigureTask) -> List[str]:
     return script_command(task.script, (*task.arguments, "--quiet"))
 
 
+def old_figure_paths(tasks: Sequence[FigureTask], *, all_figures: bool) -> List[Path]:
+    """Limit cleanup to generated images, never result tables or linked directories."""
+    root = EVALUATION_ROOT.absolute()
+    if root.name != "fig_evaluation" or root.is_symlink():
+        raise ValueError(f"unsafe figure cleanup root: {root}")
+    resolved_root = root.resolve()
+    candidates = set(root.rglob("*")) if all_figures else set()
+    if not all_figures:
+        for task in tasks:
+            outputs = [Path(output).absolute() for output in task.outputs]
+            candidates.update(outputs)
+            for parent in {output.parent for output in outputs}:
+                for stem in LEGACY_OUTPUT_STEMS.get(task.name, ()):
+                    candidates.update(parent / (stem + suffix) for suffix in FIGURE_SUFFIXES)
+    figures = []
+    for path in sorted(candidates):
+        if path.suffix.lower() not in FIGURE_SUFFIXES:
+            continue
+        # Unlink a file symlink itself, but never traverse a directory symlink.
+        try:
+            relative_parent = path.parent.relative_to(root)
+            path.parent.resolve().relative_to(resolved_root)
+        except ValueError as exc:
+            raise ValueError(f"figure cleanup path outside {root}: {path}") from exc
+        parent = root
+        for part in relative_parent.parts:
+            parent = parent / part
+            if parent.is_symlink():
+                raise ValueError(f"figure cleanup refuses linked directory: {parent}")
+        if path.is_file() or path.is_symlink():
+            figures.append(path)
+    return figures
+
+
+def cleanup_old_figures(paths: Sequence[Path], *, dry_run: bool) -> None:
+    if dry_run:
+        print(f"# Cleanup: would remove {len(paths)} old PNG/PDF files")
+        for path in paths:
+            print(f"# Remove: {shlex.quote(str(path))}")
+        return
+    for path in paths:
+        path.unlink()
+    if paths:
+        print(f"[render_all_figures] removed {len(paths)} old PNG/PDF files", flush=True)
+
+
 def print_dry_run(tasks: Sequence[FigureTask], jobs: int) -> None:
     print(f"# Working directory: {shlex.quote(str(REPO_ROOT))}")
     if jobs > 1:
@@ -565,10 +632,6 @@ def print_dry_run(tasks: Sequence[FigureTask], jobs: int) -> None:
     for task in tasks:
         print(f"# {task.name}")
         print(shlex.join(task_command(task)))
-    print("# Validation commands run after all figure tasks finish")
-    for label, script in VALIDATORS:
-        print(f"# {label}")
-        print(shlex.join(script_command(script)))
 
 
 def run_task(task: FigureTask, verbose: bool) -> None:
@@ -650,7 +713,7 @@ def main() -> None:
         print_shared_config()
         return
     result_root = args.result_root.resolve()
-    tasks = build_tasks(result_root)
+    tasks = build_tasks(result_root, show_ms_as=args.show_ms_as)
     if args.list:
         for task in tasks:
             print(task.name)
@@ -664,15 +727,18 @@ def main() -> None:
     if selected:
         tasks = [task for task in tasks if task.name in selected]
 
+    old_figures = old_figure_paths(tasks, all_figures=not selected)
     if args.dry_run:
+        cleanup_old_figures(old_figures, dry_run=True)
         print_dry_run(tasks, args.jobs)
         return
 
+    cleanup_old_figures(old_figures, dry_run=False)
     for root in (EVALUATION_ROOT, SUPPLEMENTARY_ROOT):
         root.mkdir(parents=True, exist_ok=True)
 
     progress = None if args.verbose else tqdm(
-        total=len(tasks) + len(VALIDATORS),
+        total=len(tasks),
         desc="render",
         unit="task",
         dynamic_ncols=True,
@@ -698,17 +764,6 @@ def main() -> None:
                     future.result()
                     if progress:
                         progress.update(1)
-        for label, script_name in VALIDATORS:
-            if progress:
-                progress.set_postfix_str(label)
-            subprocess.run(
-                script_command(script_name),
-                cwd=REPO_ROOT,
-                check=True,
-                stdout=None if args.verbose else subprocess.DEVNULL,
-            )
-            if progress:
-                progress.update(1)
     finally:
         if progress:
             progress.close()

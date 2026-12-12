@@ -5,12 +5,13 @@ import os
 import re
 from typing import Dict, List, Optional
 
-from .cpu_usage import MEMORY_METRIC_FIELDS
+from .resource_usage import MEMORY_METRIC_FIELDS
 from .parsers import (
     ABR_EST_BW_RE,
     ABR_SAMPLE_BW_RE,
     ERR_RE,
     TRANSPORT_TASK_TIME_RE,
+    extract_reorder_blocked_bytes,
     extract_abr_errors,
     extract_abr_summary,
     extract_smdp_avg_cost_ms,
@@ -58,6 +59,8 @@ def _param_header(args) -> List[str]:
     if args.recv_win:     header += ["recv_win"]
     if args.k_sweep:      header += ["lambda"]
     if args.smdp_k_sweep: header += ["smdp_k"]
+    if getattr(args, "smdp_run_intervals_ms", None) is not None:
+        header += ["smdp_run_interval_ms"]
     if _record_amphi_min_play_prob(args): header += ["amphi_min_play_prob"]
     if args.cold_start:   header += ["cold_start"]
     if getattr(args, "user_ops", False): header += ["user_ops"]
@@ -71,6 +74,9 @@ def build_table_headers(args) -> Dict[str, List[str]]:
     suffix = _param_header(args)
     return {
         "qoe": common + [
+            # Legacy column name retained for plotting compatibility;
+            # avg_qoe now stores total QoE for the run, not a video mean.
+            # rebuffering_time, switch_pen and ttff are also run totals.
             "avg_qoe", "avg_bitrate", "avg_vmaf", "rebuffering_time",
             "switch_pen", "ttff", "details",
         ] + suffix,
@@ -82,7 +88,7 @@ def build_table_headers(args) -> Dict[str, List[str]]:
             "bandwidth", "avg_assembling_delay", "avg_ack_owd",
             "avg_allocation_ack_delay", "lost_count", "reinject",
             "avg_task_time", "task_times", "assembling_delay", "ack_owd",
-            "allocation_ack_delay", "ack_on_same_path",
+            "allocation_ack_delay", "ack_on_same_path", "reorder_blocked_bytes",
         ] + suffix,
         "others": common + [
             "avg_err", "err_count", "avg_bw_sample",
@@ -96,7 +102,8 @@ def build_table_headers(args) -> Dict[str, List[str]]:
             "client_cpu_time_s", "server_cpu_time_s", "policy_cpu_time_s",
             "client_cpu_usage_pct", "server_cpu_usage_pct",
             "policy_cpu_usage_pct", "total_cpu_usage_pct",
-        ] + list(MEMORY_METRIC_FIELDS) if getattr(args, "cpu_usage", False) else []) + suffix,
+        ] + list(MEMORY_METRIC_FIELDS) + ["resource_jobs", "resource_cpu_affinity"]
+        if getattr(args, "resource_usage", False) else []) + suffix,
     }
 
 
@@ -254,7 +261,8 @@ def _param_values(args,
                   repeat_idx: int = 1,
                   cca_val: str = "",
                   resource_val: str = "",
-                  cold_start_mode: str = "all_video") -> List:
+                  cold_start_mode: str = "all_video",
+                  smdp_run_interval_ms: Optional[int] = None) -> List:
     values: List[str] = []
     if _record_resource(args): values += [resource_val]
     if args.h_sweep:
@@ -266,6 +274,8 @@ def _param_values(args,
     if args.recv_win:     values += [str(int(rw_val))]
     if args.k_sweep:      values += [str(k_val)]
     if args.smdp_k_sweep: values += [str(int(smdp_k_val))]
+    if getattr(args, "smdp_run_intervals_ms", None) is not None:
+        values += [str(int(smdp_run_interval_ms))]
     if _record_amphi_min_play_prob(args):
         values += [
             "" if amphi_prob_val is None else f"{float(amphi_prob_val):g}"
@@ -300,11 +310,12 @@ def build_result_rows(args,
                       amphi_prob_val,
                       repeat_idx: int = 1,
                       cca_val: str = "",
-                      cpu_metrics: Optional[Dict[str, float]] = None,
+                      resource_metrics: Optional[Dict[str, object]] = None,
                       resource_val: str = "",
                       client_transport_log: str = "",
                       server_transport_log: str = "",
                       cold_start_mode: str = "all_video",
+                      smdp_run_interval_ms: Optional[int] = None,
                       ) -> Dict[str, List]:
     metrics = extract_server_metrics(delta_out)
 
@@ -362,7 +373,7 @@ def build_result_rows(args,
     suffix = _param_values(
         args, cli_text, delta_out, lb_val, rw_val, k_val, h_val,
         loss_val, smdp_k_val, amphi_prob_val, repeat_idx, cca_val,
-        resource_val, cold_start_mode,
+        resource_val, cold_start_mode, smdp_run_interval_ms,
     )
 
     qoe_details = json.dumps(
@@ -384,12 +395,12 @@ def build_result_rows(args,
         separators=(",", ":"),
     )
 
-    cpu_values: List[str] = []
-    if getattr(args, "cpu_usage", False):
-        if cpu_metrics is None:
-            raise ValueError("CPU metrics are required when --cpu-usage is set")
-        cpu_values = [
-            f"{float(cpu_metrics[name]):.6f}"
+    resource_values: List[str] = []
+    if getattr(args, "resource_usage", False):
+        if resource_metrics is None:
+            raise ValueError("Resource metrics are required when --resource-usage is set")
+        resource_values = [
+            f"{float(resource_metrics[name]):.6f}"
             for name in (
                 "cpu_wall_time_s", "cpu_measurement_time_s",
                 "client_cpu_time_s", "server_cpu_time_s",
@@ -398,10 +409,12 @@ def build_result_rows(args,
                 "total_cpu_usage_pct",
             )
         ]
-        cpu_values += [
-            f"{float(cpu_metrics[name]):.6f}" if name in cpu_metrics else ""
+        resource_values += [
+            f"{float(resource_metrics[name]):.6f}" if name in resource_metrics else ""
             for name in MEMORY_METRIC_FIELDS
         ]
+        resource_values += [str(resource_metrics.get("resource_jobs", 1)),
+                            str(resource_metrics.get("resource_cpu_affinity", ""))]
 
     user_ops_values: List[str] = []
     if getattr(args, "user_ops", False):
@@ -436,7 +449,7 @@ def build_result_rows(args,
         ] + suffix,
         "transport": common + [
             round(bandwidth_val, 2),
-            f"{delay_avg:.3f}",
+            f"{delay_avg:.3f}" if delay_list else "",
             metrics["avg_ack_owd"],
             f"{alloc_ack_avg:.3f}",
             metrics["lost_cnt"],
@@ -447,6 +460,7 @@ def build_result_rows(args,
             metrics["ack_str"],
             alloc_ack_str,
             metrics["ack_sp_str"],
+            " ".join(map(str, extract_reorder_blocked_bytes(cli_text))),
         ] + suffix,
         "others": common + [
             avg_err_str,
@@ -456,5 +470,5 @@ def build_result_rows(args,
             f"{float(client_metrics.get('idle_time', 0.0)):.3f}",
             errors_json,
             buffer_levels_json,
-        ] + user_ops_values + cpu_values + suffix,
+        ] + user_ops_values + resource_values + suffix,
     }

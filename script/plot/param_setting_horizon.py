@@ -4,7 +4,7 @@
 This is the split-result adapter for
 ``amphi_plot/sensitivity_analyze/param_setting_horizon_new.py``. It preserves
 the reference aggregation and visual style while reading current
-``qoe_test.py`` result directories.
+``run_test.py`` result directories.
 """
 
 from __future__ import annotations
@@ -58,9 +58,9 @@ except ImportError:
     )
 
 
-EXP_ROOT = Path(__file__).resolve().parents[1]
+EXP_ROOT = Path(__file__).resolve().parents[2] / "result"
 DEFAULT_STATS_DIR = (
-    EXP_ROOT / "result_nsdi27" / "sensitivity_analyze" / "smdp_horizon"
+    EXP_ROOT / "sensitivity_analyze" / "smdp_horizon"
 )
 
 COLOR_LINE = "#305089"
@@ -85,7 +85,7 @@ def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description=(
             "Plot QoE or score and SMDP runtime across horizons from current "
-            "qoe_test.py split results."
+            "run_test.py split results."
         )
     )
     parser.add_argument(
@@ -434,7 +434,7 @@ def plot(summary: pd.DataFrame,
         axis="both", labelsize=XTICK_FONTSIZE, width=1.5, length=6
     )
     axis.xaxis.set_major_locator(mticker.MaxNLocator(integer=True))
-    axis.yaxis.set_major_locator(mticker.MultipleLocator(0.2))
+    axis.yaxis.set_major_locator(mticker.MaxNLocator(nbins=5))
     axis.grid(
         linestyle="--",
         alpha=0.55,

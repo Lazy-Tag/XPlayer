@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Plot real-world bitrate versus rebuffering for each network condition."""
+"""Plot mean real-world bitrate versus mean rebuffering per network condition."""
 
 from __future__ import annotations
 
@@ -57,7 +57,7 @@ except ImportError:
     )
 
 
-DEFAULT_OUTPUT = Path(__file__).resolve().parents[1] / "real_world_bitrate_rebuffer"
+DEFAULT_OUTPUT = (Path(__file__).resolve().parents[2] / "result") / "real_world_bitrate_rebuffer"
 DEFAULT_CONDITIONS = ("normal", "weak")
 
 ALGORITHM_STYLES = {
@@ -188,12 +188,6 @@ def ci_summary(values: np.ndarray) -> Tuple[float, float]:
     return mean, max(0.0, (upper - lower) / 2.0)
 
 
-def cumulative_ci_summary(values: np.ndarray) -> Tuple[float, float]:
-    mean, ci = ci_summary(values)
-    sample_count = len(values)
-    return mean * sample_count, ci * sample_count
-
-
 def collect_points(
     dataframe: pd.DataFrame,
     algorithms: Sequence[str],
@@ -212,14 +206,14 @@ def collect_points(
             rebuffer, bitrate = paired_metric_values(algorithm_rows)
             if len(rebuffer) == 0:
                 continue
-            rebuffer_total, rebuffer_ci = cumulative_ci_summary(rebuffer)
+            rebuffer_mean, rebuffer_ci = ci_summary(rebuffer)
             bitrate_mean, bitrate_ci = ci_summary(bitrate)
             condition_points.append(
                 Point(
                     condition=condition,
                     algorithm=algorithm,
                     sample_count=len(rebuffer),
-                    rebuffer=rebuffer_total,
+                    rebuffer=rebuffer_mean,
                     rebuffer_ci=rebuffer_ci,
                     bitrate=bitrate_mean,
                     bitrate_ci=bitrate_ci,
@@ -294,7 +288,7 @@ def plot_condition(
         y_low - SCATTER_PADDING * y_span,
         y_high + SCATTER_PADDING * y_span,
     )
-    axis.set_xlabel("Rebuffering Time (s)", fontsize=AXIS_LABEL_FONTSIZE)
+    axis.set_xlabel("Avg. Rebuffering (s)", fontsize=AXIS_LABEL_FONTSIZE)
     axis.set_ylabel("Bitrate (Mbps)", fontsize=AXIS_LABEL_FONTSIZE)
     axis.grid(True, linestyle="--", linewidth=0.6, alpha=0.35, zorder=0)
     axis.xaxis.set_major_locator(mticker.MaxNLocator(5))
@@ -361,7 +355,7 @@ def print_summary(
         "Condition",
         "Algorithm",
         "n",
-        "Rebuffer total (sum ± 95%CI)",
+        "Rebuffer (mean ± 95%CI)",
         "Bitrate (mean ± 95%CI)",
     ]
     rows: List[List[str]] = []
@@ -406,7 +400,7 @@ def print_summary(
     improvement_rows: List[List[str]] = []
     metric_specs = [
         ("Bitrate", "Higher", "bitrate", "bitrate_ci", True),
-        ("Rebuffer total", "Lower", "rebuffer", "rebuffer_ci", False),
+        ("Rebuffer", "Lower", "rebuffer", "rebuffer_ci", False),
     ]
     for condition in conditions:
         condition_points = {

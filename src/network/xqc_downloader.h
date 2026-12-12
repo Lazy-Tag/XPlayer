@@ -132,6 +132,13 @@ xqc_downloader_cancel_video_before_chunk(xqc_downloader_t *dl,
 int
 xqc_downloader_run(xqc_downloader_t *dl);
 
+/* Thread-safe, non-consuming reads of the transport's per-RTT estimate.
+ * Timer/ACK callbacks publish snapshots; SMDP reads never change sampling. */
+int xqc_downloader_get_transport_bandwidth(xqc_downloader_t *dl, uint64_t *bps);
+uint64_t xqc_downloader_peek_transport_bandwidth(xqc_downloader_t *dl);
+/* Last completed network-event snapshot, in unique STREAM bytes. */
+uint64_t xqc_downloader_get_reorder_blocked_bytes(xqc_downloader_t *dl);
+
 int
 xqc_downloader_post(xqc_downloader_t *dl,
                     xqc_downloader_task_pt task,

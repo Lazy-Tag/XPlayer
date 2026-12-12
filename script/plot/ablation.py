@@ -1,21 +1,26 @@
 #!/usr/bin/env python3
-"""Plot the MS/DS/AS Amphi ablation with current qoe_test.py results.
+"""Plot RU/Equal/MS/DS/AS Amphi ablations with current run_test.py results.
 
 The script accepts split result directories or merged CSV files. It compares:
 
-1. MS+DS against MS
-2. MS+AS against MS
-3. MS+DS+AS against MS+DS
-4. MS+DS+AS against MS+AS
+1. MS against RU
+2. MS+DS against MS
+3. MS+AS against MS
+4. MS+DS+AS against MS+DS
+5. MS+DS+AS against MS+AS
 
 By default it plots normalized QoE and raw waste rate. Pass
 ``--qoe-breakdown`` to plot normalized bitrate, rebuffering, and switch penalty.
 The default plot also includes a ``Baseline`` entry selected by the highest
 mean QoE among XLINK baselines by default. Both its QoE and waste rate come
-from that same baseline method.
-Pass ``--repeat N`` to select one repeat, including baseline and MS+AS inputs.
+from that same baseline method. If no matching baseline data is available,
+the remaining ablation methods are still printed and plotted.
+Pass ``--repeat N`` or ``--repeat 1,2`` to pool selected repeats, including
+baseline and MS+AS inputs.
 Without this option, all repeats are pooled.
 Both PNG and PDF are always written.
+Equal remains in the statistics but is hidden from plots, legends, and printed summaries.
+MS+AS is also hidden by default; pass ``--show-ms-as`` to display it.
 """
 
 from __future__ import annotations
@@ -87,11 +92,18 @@ except ImportError:
 
 
 MS_AS_METHOD = "MS+AS"
+
+
+class NoMatchingResults(ValueError):
+    """No usable observations exist for the requested input or filters."""
+
+
 BASELINE_LABEL = "Baseline"
-METHOD_ORDER = ["MS", "MS+DS", MS_AS_METHOD, "MS+DS+AS"]
+METHOD_ORDER = ["Equal", "MS", "MS+DS", MS_AS_METHOD, "MS+DS+AS"]
+# Retain Equal's historical identity; it is not a label alias for RU.
+ALL_METHOD_ORDER = ["RU", *METHOD_ORDER]
 DEFAULT_BASELINE_INPUT = (
-    Path(__file__).resolve().parents[1]
-    / "result_nsdi27_0901"
+    (Path(__file__).resolve().parents[2] / "result")
     / "overall_performance"
 )
 
@@ -115,7 +127,7 @@ BREAKDOWN_PLOT_METRICS = ["avg_bitrate", "rebuffering_time", "switch_pen"]
 
 METHOD_STYLES = {
     method: bar_style(method)
-    for method in (BASELINE_LABEL, "MS", "MS+DS", MS_AS_METHOD, "MS+DS+AS")
+    for method in (BASELINE_LABEL, *ALL_METHOD_ORDER)
 }
 
 EPS = 1e-12
@@ -242,7 +254,7 @@ def load_results(inputs: Sequence[str]) -> pd.DataFrame:
         frames.append(frame)
     if not frames:
         joined = ", ".join(inputs)
-        raise ValueError(f"no result tables found under: {joined}")
+        raise NoMatchingResults(f"no result tables found under: {joined}")
     return pd.concat(frames, ignore_index=True, sort=False)
 
 
@@ -258,17 +270,36 @@ def filter_max_group(
     return frame[groups <= max_group].copy()
 
 
-def filter_repeat(frame: pd.DataFrame, repeat: int | None) -> pd.DataFrame:
+def parse_repeat(value: str) -> int | Tuple[int, ...]:
+    try:
+        repeats = tuple(sorted({int(item.strip()) for item in value.split(",")}))
+    except ValueError as exc:
+        raise argparse.ArgumentTypeError(
+            "--repeat must contain positive integers, e.g. 1 or 1,2"
+        ) from exc
+    if not repeats or any(item < 1 for item in repeats):
+        raise argparse.ArgumentTypeError("--repeat must contain positive integers")
+    return repeats[0] if len(repeats) == 1 else repeats
+
+
+def repeat_label(repeat: int | Sequence[int] | None) -> str:
+    if repeat is None:
+        return "all"
+    return str(repeat) if isinstance(repeat, int) else ",".join(map(str, repeat))
+
+
+def filter_repeat(frame: pd.DataFrame, repeat: int | Sequence[int] | None) -> pd.DataFrame:
     if repeat is None:
         return frame
-    if repeat < 1:
-        raise ValueError("--repeat must be a positive integer")
+    requested = [repeat] if isinstance(repeat, int) else list(repeat)
+    if not requested or any(item < 1 for item in requested):
+        raise ValueError("--repeat must contain positive integers")
     if "repeat" not in frame.columns:
         raise KeyError("input data must contain repeat for --repeat")
     repeats = pd.to_numeric(frame["repeat"], errors="coerce")
-    selected = frame[repeats == repeat].copy()
+    selected = frame[repeats.isin(requested)].copy()
     if selected.empty:
-        raise ValueError(f"input data contains no rows for repeat {repeat}")
+        raise NoMatchingResults(f"input data contains no rows for repeat {repeat_label(repeat)}")
     return selected
 
 
@@ -314,12 +345,12 @@ def load_selected_results(
     inputs: Sequence[str],
     ms_as_inputs: Sequence[str] | None,
     max_group: int | None,
-    repeat: int | None = None,
+    repeat: int | Sequence[int] | None = None,
 ) -> pd.DataFrame:
     main = normalize_method_names(load_results(inputs))
     main = filter_repeat(main, repeat)
     main = filter_max_group(main, max_group)
-    main = main[main["test_name"].isin(METHOD_ORDER)].copy()
+    main = main[main["test_name"].isin(ALL_METHOD_ORDER)].copy()
 
     if ms_as_inputs:
         ms_as = normalize_method_names(load_results(ms_as_inputs))
@@ -335,7 +366,7 @@ def load_selected_results(
 
     if main.empty:
         raise ValueError(
-            "no MS, MS+DS, MS+AS, or MS+DS+AS rows were found"
+            "no RU, Equal, MS, MS+DS, MS+AS, or MS+DS+AS rows were found"
         )
     return main
 
@@ -399,7 +430,7 @@ def is_baseline_candidate(method: str, scheduler: str = "XLINK") -> bool:
         "MinRTT": {"minrtt", "m"},
     }
     return (
-        method not in METHOD_ORDER
+        method not in ALL_METHOD_ORDER
         and lowered != BASELINE_LABEL.lower()
         and not lowered.startswith("amphi")
         and (scheduler == "all" or lowered.rsplit("-", 1)[-1] in suffixes[scheduler])
@@ -411,9 +442,11 @@ def select_baseline_metrics(
     max_group: int | None,
     video_range: Tuple[int, int | None] | None,
     scheduler: str = "XLINK",
-    repeat: int | None = None,
+    repeat: int | Sequence[int] | None = None,
 ) -> Dict[str, SelectedBaseline]:
     baseline_df = normalize_method_names(load_results(inputs))
+    if repeat is not None and "repeat" not in baseline_df.columns:
+        raise NoMatchingResults("baseline input has no repeat column for --repeat")
     baseline_df = filter_repeat(baseline_df, repeat)
     baseline_df = filter_max_group(baseline_df, max_group)
     baseline_df = apply_video_range(
@@ -425,7 +458,7 @@ def select_baseline_metrics(
         baseline_df["test_name"].map(lambda method: is_baseline_candidate(method, scheduler))
     ].copy()
     if baseline_df.empty:
-        raise ValueError(f"baseline input contains no baseline methods for scheduler {scheduler}")
+        raise NoMatchingResults(f"baseline input contains no baseline methods for scheduler {scheduler}")
 
     qoe_candidates: List[SelectedBaseline] = []
     for method in sorted(baseline_df["test_name"].unique()):
@@ -438,7 +471,7 @@ def select_baseline_metrics(
         if item.n > 0 and np.isfinite(item.mean):
             qoe_candidates.append(SelectedBaseline(method, item, values))
     if not qoe_candidates:
-        raise ValueError("baseline input contains no finite values for qoe")
+        raise NoMatchingResults("baseline input contains no finite values for qoe")
 
     qoe_candidates.sort(key=lambda item: (-item.stats.mean, item.method))
     best_method = qoe_candidates[0].method
@@ -453,7 +486,7 @@ def select_baseline_metrics(
         if item.n <= 0 or not np.isfinite(item.mean):
             if column not in DEFAULT_PLOT_METRICS:
                 continue
-            raise ValueError(
+            raise NoMatchingResults(
                 f"best-QoE baseline {best_method!r} has no finite {column} values"
             )
         selected[column] = SelectedBaseline(best_method, item, values)
@@ -523,7 +556,7 @@ def print_raw_summary(
     headers = [
         "test_name",
         "n",
-        *[f"{display}(mean)" for _column, display, _clamp, _lower in metrics],
+        *[f"{display}(mean ± 95%CI)" for _column, display, _clamp, _lower in metrics],
     ]
     rows: List[List[str]] = []
     missing = MetricStats(math.nan, math.nan, math.nan, 0)
@@ -593,7 +626,10 @@ def print_ablation_comparisons(
 ) -> None:
     available = set(methods)
     pairs = [
-        ("MS", BASELINE_LABEL),
+        ("RU", BASELINE_LABEL),
+        ("MS", "RU"),
+        ("Equal", BASELINE_LABEL),
+        ("MS", "Equal"),
         ("MS+DS", "MS"),
         (MS_AS_METHOD, "MS"),
         ("MS+DS+AS", "MS+DS"),
@@ -658,7 +694,7 @@ def normalized_stats(item: MetricStats, factor: float) -> MetricStats:
     )
 
 
-def make_legend_item(method: str) -> HPacker:
+def make_legend_item(method: str, fontsize: float = LEGEND_FONTSIZE) -> HPacker:
     color, hatch = METHOD_STYLES[method]
     handle = DrawingArea(
         LEGEND_HANDLE_WIDTH,
@@ -693,7 +729,7 @@ def make_legend_item(method: str) -> HPacker:
             edgecolor="black",
             linewidth=1.2,
         ))
-    label = TextArea(method, textprops={"fontsize": LEGEND_FONTSIZE})
+    label = TextArea(method, textprops={"fontsize": fontsize})
     return HPacker(
         children=[handle, label],
         align="center",
@@ -702,20 +738,52 @@ def make_legend_item(method: str) -> HPacker:
     )
 
 
+class EqualWidthLegendRows(VPacker):
+    """Distribute each row across the widest row, measured at render time."""
+
+    def _get_bbox_and_child_offsets(self, renderer):
+        rows = self.get_visible_children()
+        # Re-measure natural widths for each renderer: PNG and PDF use
+        # different DPI, so a width cached when creating the legend is wrong.
+        for row in rows:
+            row.set_width(None)
+            row.mode = "fixed"
+        self.set_width(max((row.get_bbox(renderer).width for row in rows), default=0))
+        for row in rows:
+            row.mode = "expand"
+        return super()._get_bbox_and_child_offsets(renderer)
+
+
 def add_compact_legend(ax: plt.Axes, methods: Sequence[str]) -> None:
+    # Six entries retain the two-row legend on the existing 5-inch canvas.
+    fontsize = LEGEND_FONTSIZE - 2 if len(methods) > 5 else LEGEND_FONTSIZE
+    item_gap = 3 if len(methods) > 5 else 6
     first_row_count = 3 if len(methods) >= 5 else min(2, len(methods))
     method_rows = [methods[:first_row_count], methods[first_row_count:]]
+    variant = "RU" if "RU" in methods else "Equal"
+    if set(methods) == {BASELINE_LABEL, variant, "MS", "MS+DS", MS_AS_METHOD, "MS+DS+AS"}:
+        # Balance long/short labels without changing the bar ordering.
+        method_rows = [
+            [BASELINE_LABEL, variant, "MS+DS"],
+            ["MS", MS_AS_METHOD, "MS+DS+AS"],
+        ]
+    elif set(methods) == {BASELINE_LABEL, *ALL_METHOD_ORDER}:
+        # Mixed archives can contain both historical Equal and new RU runs.
+        method_rows = [
+            [BASELINE_LABEL, "RU", "Equal", "MS"],
+            ["MS+DS", MS_AS_METHOD, "MS+DS+AS"],
+        ]
     rows = [
         HPacker(
-            children=[make_legend_item(method) for method in row],
+            children=[make_legend_item(method, fontsize) for method in row],
             align="center",
             pad=0,
-            sep=6,
+            sep=item_gap,
         )
         for row in method_rows
         if row
     ]
-    contents = VPacker(children=rows, align="center", pad=0, sep=3)
+    contents = EqualWidthLegendRows(children=rows, align="left", pad=0, sep=3)
     legend = AnchoredOffsetbox(
         loc="upper center",
         child=contents,
@@ -744,8 +812,8 @@ def plot_ablation(
     if not metrics:
         raise ValueError("none of the requested metrics were found")
 
-    figure_width = FIGURE_WIDTH if len(metrics) <= 2 else 7.0
-    fig, ax = plt.subplots(figsize=(figure_width, FIGURE_HEIGHT))
+    figure_type = "narrow_bar" if len(metrics) <= 2 else "ablation_breakdown"
+    fig, ax = plt.subplots(figsize=FIGURE_SIZES[figure_type])
     group_step = 0.95 if len(metrics) <= 2 else 1.35
     centers = np.arange(len(metrics), dtype=float) * group_step
     cluster_width = 0.90 if len(metrics) <= 2 else 1.20
@@ -833,7 +901,7 @@ def plot_ablation(
     if show_legend:
         add_compact_legend(ax, methods)
 
-    apply_fixed_layout(fig, "narrow_bar")
+    apply_fixed_layout(fig, figure_type)
     png_path, pdf_path = output_paths(output)
     fig.savefig(
         png_path,
@@ -852,7 +920,7 @@ def plot_ablation(
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
-        description="Plot the MS/DS/AS Amphi ablation from current results."
+        description="Plot the RU/Equal/MS/DS/AS Amphi ablation from current results."
     )
     parser.add_argument(
         "inputs",
@@ -866,6 +934,11 @@ def parse_args() -> argparse.Namespace:
         nargs="+",
         default=None,
         help="Result input containing MS+AS; replaces any MS+AS rows in inputs.",
+    )
+    parser.add_argument(
+        "--show-ms-as",
+        action="store_true",
+        help="Include MS+AS in plots, legends, and terminal summaries (default: hidden).",
     )
     parser.add_argument(
         "--baseline-input",
@@ -897,9 +970,10 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--max-group", type=int, default=None)
     parser.add_argument(
         "--repeat",
-        type=int,
+        type=parse_repeat,
         default=None,
-        help="use only this repeat for all ablation and baseline inputs (default: all repeats)",
+        metavar="N[,N...]",
+        help="pool selected repeats for all ablation and baseline inputs, e.g. 1,2 (default: all repeats)",
     )
     parser.add_argument(
         "--video-range",
@@ -914,10 +988,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--no-ci", action="store_true", help="Do not draw error bars.")
     parser.add_argument("--no-legend", action="store_true")
     parser.add_argument("--quiet", action="store_true", help="Suppress terminal tables.")
-    args = parser.parse_args()
-    if args.repeat is not None and args.repeat < 1:
-        parser.error("--repeat must be a positive integer")
-    return args
+    return parser.parse_args()
 
 
 def main() -> None:
@@ -935,28 +1006,37 @@ def main() -> None:
         require_waste_details=not args.qoe_breakdown,
     )
     methods = [
-        method for method in METHOD_ORDER
+        method for method in ALL_METHOD_ORDER
         if bool((df["test_name"] == method).any())
     ]
     stats, normalizers = collect_statistics(df, methods)
     plot_methods = methods
     selected_baselines: Dict[str, SelectedBaseline] | None = None
     if not args.qoe_breakdown:
-        selected_baselines = select_baseline_metrics(
-            args.baseline_input,
-            args.max_group,
-            args.video_range,
-            args.baseline_scheduler,
-            args.repeat,
-        )
-        add_selected_baseline(df, stats, normalizers, selected_baselines)
-        plot_methods = [BASELINE_LABEL, *methods]
+        try:
+            selected_baselines = select_baseline_metrics(
+                args.baseline_input,
+                args.max_group,
+                args.video_range,
+                args.baseline_scheduler,
+                args.repeat,
+            )
+        except NoMatchingResults as exc:
+            if not args.quiet:
+                print(f"[deep_dive_ablation] skipping baseline: {exc}")
+        else:
+            add_selected_baseline(df, stats, normalizers, selected_baselines)
+            plot_methods = [BASELINE_LABEL, *methods]
 
+    plot_methods = [
+        method for method in plot_methods
+        if method != "Equal" and (args.show_ms_as or method != MS_AS_METHOD)
+    ]
     if not args.quiet:
-        print(f"[deep_dive_ablation] repeat: {args.repeat if args.repeat is not None else 'all'}")
+        print(f"[deep_dive_ablation] repeat: {repeat_label(args.repeat)}")
         if selected_baselines is not None:
             print_baseline_selection(selected_baselines)
-        print_raw_summary(df, plot_methods, stats)
+        print_raw_summary(df[df["test_name"].isin(plot_methods)], plot_methods, stats)
         print_ablation_comparisons(plot_methods, stats)
 
     metric_columns = (

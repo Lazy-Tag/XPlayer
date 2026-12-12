@@ -60,10 +60,10 @@ try:
         apply_fixed_layout,
         LEGEND_FONTSIZE,
         OVERALL_AMPHI_MARKER_SIZE,
-        SCATTER_CAPSIZE,
-        SCATTER_ERRORBAR_WIDTH,
-        SCATTER_MARKER_EDGE_WIDTH,
-        SCATTER_MARKER_SIZE,
+        OVERALL_SCATTER_CAPSIZE as SCATTER_CAPSIZE,
+        OVERALL_SCATTER_ERRORBAR_WIDTH as SCATTER_ERRORBAR_WIDTH,
+        OVERALL_SCATTER_MARKER_EDGE_WIDTH as SCATTER_MARKER_EDGE_WIDTH,
+        OVERALL_SCATTER_MARKER_SIZE as SCATTER_MARKER_SIZE,
         XTICK_FONTSIZE,
         WIDE_BAR_LEGEND_FONTSIZE,
         YTICK_FONTSIZE,
@@ -83,10 +83,10 @@ except ImportError:
         apply_fixed_layout,
         LEGEND_FONTSIZE,
         OVERALL_AMPHI_MARKER_SIZE,
-        SCATTER_CAPSIZE,
-        SCATTER_ERRORBAR_WIDTH,
-        SCATTER_MARKER_EDGE_WIDTH,
-        SCATTER_MARKER_SIZE,
+        OVERALL_SCATTER_CAPSIZE as SCATTER_CAPSIZE,
+        OVERALL_SCATTER_ERRORBAR_WIDTH as SCATTER_ERRORBAR_WIDTH,
+        OVERALL_SCATTER_MARKER_EDGE_WIDTH as SCATTER_MARKER_EDGE_WIDTH,
+        OVERALL_SCATTER_MARKER_SIZE as SCATTER_MARKER_SIZE,
         XTICK_FONTSIZE,
         WIDE_BAR_LEGEND_FONTSIZE,
         YTICK_FONTSIZE,
@@ -323,6 +323,42 @@ def print_aligned_table(headers: List[str], rows: List[List[str]]) -> None:
     print(format_row(["-" * width for width in widths]))
     for row in rows:
         print(format_row(row))
+
+
+def print_scheduler_improvement_ranges(points: List[Pt], ci_level: float) -> None:
+    amphi = next((point for point in points if point.name == "Amphi"), None)
+    if amphi is None:
+        return
+    rows: List[List[str]] = []
+    for scheme in ("Dashlet", "Gamora", "DeLoad"):
+        baselines = [point for point in points if point.name.startswith(f"{scheme}-")]
+        if not baselines:
+            continue
+        metrics = (
+            ("QoE increase", amphi.y, amphi.yerr, 3,
+             [(qoe_improvement_percent(amphi.y, p.y), p.name) for p in baselines]),
+            ("Waste reduction", amphi.x, amphi.xerr, 4,
+             [(waste_reduction_percent(amphi.x, p.x), p.name) for p in baselines]),
+        )
+        for metric, mean, error, digits, values in metrics:
+            finite = [(value, name) for value, name in values if np.isfinite(value)]
+            if finite:
+                low, low_name = min(finite)
+                high, high_name = max(finite)
+                interval = f"[{low:+.2f}%, {high:+.2f}%]"
+            else:
+                interval, low_name, high_name = "-", "-", "-"
+            rows.append([
+                scheme, metric, f"{mean:.{digits}f} ± {error:.{digits}f}",
+                interval, low_name, high_name,
+            ])
+    if rows:
+        print("\n=== Amphi improvement by scheme across all available path schedulers ===")
+        print("Ranges compare scheduler-specific means; positive means Amphi is better.")
+        print_aligned_table(
+            ["Scheme", "Metric", f"Amphi mean ± {100.0 * ci_level:g}%CI",
+             "Improvement range", "Min vs", "Max vs"], rows,
+        )
 
 
 def pareto_frontier(points: Iterable[Pt]) -> List[Pt]:
@@ -649,12 +685,15 @@ def plot_bar_metrics(
     plt.close(fig)
 
 def _print_mean_ci(title: str, stats_dict: Dict[str, Tuple[float, float, float]], order: List[str]) -> None:
-    print(f"\n=== {title} (mean) ===")
+    print(f"\n=== {title} ===")
+    width = max([len("test_name"), *(len(lb) for lb in order)])
+    print(f"{'test_name':<{width}}  {'mean ± 95%CI':>25}")
     for lb in order:
         if lb not in stats_dict:
             continue
         m, lo, hi = stats_dict[lb]
-        print(f"  {lb}: mean={_fmt(m,6)}  ci=[{_fmt(lo,6)}, {_fmt(hi,6)}]")
+        cell = f"{_fmt(m, 6)} ± {_fmt((hi - lo) / 2.0, 6)}"
+        print(f"{lb:<{width}}  {cell:>25}")
 
 
 # =========================
@@ -1070,11 +1109,11 @@ def main():
     if not pts:
         raise SystemExit("No points produced. Try lowering --min-n.")
 
-    AMPHI_MS = OVERALL_AMPHI_MARKER_SIZE
-    AMPHI_ELINE = SCATTER_ERRORBAR_WIDTH
-    AMPHI_CAPTHICK = SCATTER_ERRORBAR_WIDTH
-    AMPHI_CAPSIZE = SCATTER_CAPSIZE
-    AMPHI_MEW = SCATTER_MARKER_EDGE_WIDTH
+    AMPHI_MS = args.ms * OVERALL_AMPHI_MARKER_SIZE / SCATTER_MARKER_SIZE
+    AMPHI_ELINE = args.eline * 1.25
+    AMPHI_CAPTHICK = args.capthick * 1.25
+    AMPHI_CAPSIZE = args.capsize * 1.25
+    AMPHI_MEW = SCATTER_MARKER_EDGE_WIDTH * 1.25
     OTHER_MEW = SCATTER_MARKER_EDGE_WIDTH
 
     # relabel points
@@ -1162,6 +1201,8 @@ def main():
                 f"min={waste_min_name}, max={waste_max_name}"
             )
 
+        print_scheduler_improvement_ranges(summary_points, args.ci_level)
+
         baseline_points = [
             summary_by_name[name]
             for name in ordered_names
@@ -1242,7 +1283,7 @@ def main():
                 eline = args.eline
                 capthick = args.capthick
                 capsize = args.capsize
-                mew = SCATTER_MARKER_EDGE_WIDTH
+                mew = OTHER_MEW
                 alpha = 0.9
 
             ax.errorbar(
@@ -1287,13 +1328,14 @@ def main():
     # legend
     handles: List[Line2D] = []
     labels: List[str] = []
-    for name in ordered_names:
+    # Alphabetize only the legend; preserve point and summary order.
+    for name in sorted(ordered_names, key=str.casefold):
         st = style_scatter.get(name, dict(marker="o", color="C0"))
         if name == "Amphi":
-            ms = SCATTER_MARKER_SIZE
+            ms = AMPHI_MS
             mew = AMPHI_MEW
         else:
-            ms = 18
+            ms = args.ms
             mew = OTHER_MEW
 
         h = Line2D(

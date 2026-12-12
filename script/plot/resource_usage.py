@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Plot client (including policy) and server CPU usage and peak RSS."""
+"""Plot client (including policy) and server CPU and memory in separate figures."""
 
 from __future__ import annotations
 
@@ -25,8 +25,6 @@ try:
         apply_fixed_layout,
         HATCHES,
         HATCH_LINEWIDTH,
-        INSET_TICK_FONTSIZE,
-        INSET_TITLE_FONTSIZE,
         LEGEND_FONTSIZE,
         XTICK_FONTSIZE,
         YTICK_FONTSIZE,
@@ -41,8 +39,6 @@ except ImportError:
         apply_fixed_layout,
         HATCHES,
         HATCH_LINEWIDTH,
-        INSET_TICK_FONTSIZE,
-        INSET_TITLE_FONTSIZE,
         LEGEND_FONTSIZE,
         XTICK_FONTSIZE,
         YTICK_FONTSIZE,
@@ -51,13 +47,10 @@ except ImportError:
     )
 
 
-EXP_ROOT = Path(__file__).resolve().parents[1]
-CPU_RESULTS_ROOT = EXP_ROOT / "result_nsdi27" / "sensitivity_analyze"
-CPU_RESULTS_DIR = CPU_RESULTS_ROOT / "cpu_usage"
-LEGACY_CPU_RESULTS_DIR = CPU_RESULTS_ROOT / "cpu_useage"
-DEFAULT_STATS_DIR = (
-    CPU_RESULTS_DIR if CPU_RESULTS_DIR.exists() else LEGACY_CPU_RESULTS_DIR
-)
+EXP_ROOT = Path(__file__).resolve().parents[2] / "result"
+RESOURCE_RESULTS_ROOT = EXP_ROOT / "sensitivity_analyze"
+RESULT_DIR_NAMES = ("resource_usage", "cpu_usage", "cpu_useage")
+DEFAULT_STATS_DIR = RESOURCE_RESULTS_ROOT / "resource_usage"
 METHOD_ORDER = ("Dashlet", "DeLoad", "Gamora", "Amphi")
 METHOD_ALIASES = {
     "Dashlet": "Dashlet",
@@ -97,11 +90,17 @@ METRIC_LABELS = {
 
 Y_BREAK_LOW = 15.0
 Y_BREAK_HIGH = 45.0
-Y_BREAK_DISPLAY_SPAN = 8.0
 Y_BROKEN_AXIS_MAX = 55.0
 MEMORY_BREAK_LOW = 100.0
 MEMORY_BREAK_HIGH = 260.0
 MEMORY_BREAK_DISPLAY_SPAN = 20.0
+MEMORY_BROKEN_AXIS_MIN = 320.0
+# Match the memory gap's fraction of the axes height for the CPU-only plot.
+Y_BREAK_DISPLAY_SPAN = (
+    (Y_BREAK_LOW + Y_BROKEN_AXIS_MAX - Y_BREAK_HIGH)
+    * MEMORY_BREAK_DISPLAY_SPAN
+    / (MEMORY_BREAK_LOW + MEMORY_BROKEN_AXIS_MIN - MEMORY_BREAK_HIGH)
+)
 
 
 @dataclass(frozen=True)
@@ -142,6 +141,19 @@ def mean_ci95(values: Iterable[float]) -> Tuple[float, float, int]:
     sem = float(data.std(ddof=1)) / math.sqrt(n)
     ci95 = float(scipy_stats.t.ppf(0.975, n - 1)) * sem
     return mean, ci95, n
+
+
+def resolve_stats_dir(path: Path) -> Path:
+    """Prefer the requested directory, with read-only legacy-name fallback."""
+    candidates = [path]
+    if path.name in RESULT_DIR_NAMES:
+        candidates.extend(path.parent / name for name in RESULT_DIR_NAMES)
+    for parent in (path, path / "sensitivity_analyze", path / "sensitivity"):
+        candidates.extend(parent / name for name in RESULT_DIR_NAMES)
+    for candidate in candidates:
+        if (candidate / "others.csv").is_file():
+            return candidate
+    raise FileNotFoundError(f"cannot find resource-usage others.csv under {path}")
 
 
 def load_results(stats_dir: Path) -> pd.DataFrame:
@@ -205,7 +217,7 @@ def resolve_metric(frame: pd.DataFrame, metric: str) -> str:
         if metric == "resources":
             raise KeyError(f"memory results missing columns: {sorted(missing)}")
         print(
-            "[cpu_usage] memory columns unavailable; plotting CPU only "
+            "[resource_usage] memory columns unavailable; plotting CPU only "
             f"(missing: {', '.join(sorted(missing))})"
         )
         return "breakdown"
@@ -243,7 +255,7 @@ def summarize_memory(frame: pd.DataFrame) -> List[MemorySummary]:
 
 
 def print_memory_summaries(summaries: Sequence[MemorySummary]) -> None:
-    print("[cpu_usage] peak RSS mean ± 95%CI across runs")
+    print("[resource_usage] peak RSS mean ± 95%CI across runs")
     print_aligned_table(
         ["Method", "n client", "Client incl. policy (MiB)", "n server", "Server (MiB)"],
         [[item.method, str(item.client_n),
@@ -251,7 +263,7 @@ def print_memory_summaries(summaries: Sequence[MemorySummary]) -> None:
           f"{item.server.mean:.2f} ± {item.server.ci95:.2f}"] for item in summaries],
     )
     print(
-        "[cpu_usage] client RSS = per-run player peak + policy peak; "
+        "[resource_usage] client RSS = per-run player peak + policy peak; "
         "not a simultaneous combined peak or time-average RSS"
     )
 
@@ -290,7 +302,7 @@ def print_summaries(summaries: Sequence[Summary]) -> None:
         cell(item.server),
         cell(item.total),
     ] for item in summaries]
-    print("[cpu_usage] mean ± 95%CI; aggregate single-core equivalent")
+    print("[resource_usage] mean ± 95%CI; aggregate single-core equivalent")
     print_aligned_table(
         ["Method", "n", "Client incl. policy (%)", "Server (%)", "Total (%)"],
         rows,
@@ -306,7 +318,7 @@ def print_summaries(summaries: Sequence[Summary]) -> None:
         reduction = 100.0 * (item.total.mean - amphi.total.mean) / item.total.mean
         reductions.append([item.method, f"{reduction:+.2f}%"])
     if reductions:
-        print("[cpu_usage] Amphi total CPU reduction vs baseline")
+        print("[resource_usage] Amphi total CPU reduction vs baseline")
         print_aligned_table(["Baseline", "Reduction"], reductions)
 
 
@@ -396,8 +408,11 @@ def plot_resources(
     show_ci: bool,
     dpi: int,
     broken_y_axis: bool,
-) -> Tuple[Path, Path]:
-    """Two aligned panels inside the original 5 x 4 inch CPU canvas."""
+    *,
+    cpu_output: str | None = None,
+    memory_output: str | None = None,
+) -> Tuple[Path, ...]:
+    """Separate 5 x 4 inch CPU and memory figures with identical grouping."""
     cpu_by_method = {item.method: item for item in summaries}
     memory_by_method = {item.method: item for item in memory}
     methods = [method for method in METHOD_ORDER if method in cpu_by_method]
@@ -407,12 +422,23 @@ def plot_resources(
         raise ValueError(f"missing memory summaries for: {sorted(missing)}")
 
     apply_plot_style()
-    fig, axes = plt.subplots(2, 1, sharex=True, figsize=FIGURE_SIZES["narrow_bar"])
+    output_base = output_paths(output)[0].with_suffix("")
+    memory_max = max(
+        estimate.mean + (estimate.ci95 if show_ci else 0.0)
+        for method in methods
+        for estimate in (memory_by_method[method].client, memory_by_method[method].server)
+    )
+    memory_top = max(
+        MEMORY_BROKEN_AXIS_MIN, math.ceil(memory_max * 1.08 / 20.0) * 20.0,
+    )
+    paths: List[Path] = []
     centers = np.array([0.0, 1.1])
     bar_width = 0.96 / len(methods)
-    for ax, data, label in zip(
-        axes, (cpu_by_method, memory_by_method), ("CPU (%)", "Memory (MiB)")
+    for component_name, data, label, component_output in (
+        ("cpu", cpu_by_method, "CPU (%)", cpu_output),
+        ("memory", memory_by_method, "Memory (MiB)", memory_output),
     ):
+        fig, ax = plt.subplots(figsize=FIGURE_SIZES["narrow_bar"])
         y_max = 0.0
         for center, component in zip(centers, ("client", "server")):
             for index, method in enumerate(methods):
@@ -423,47 +449,51 @@ def plot_resources(
                 )
                 y_max = max(y_max, estimate.mean + (estimate.ci95 if show_ci else 0.0))
         ax.set_xlim(centers[0] - 0.6, centers[-1] + 0.6)
-        ax.set_ylabel(label, fontsize=INSET_TITLE_FONTSIZE)
-        ax.tick_params(axis="y", labelsize=INSET_TICK_FONTSIZE, pad=3)
+        ax.set_ylabel(label, fontsize=AXIS_LABEL_FONTSIZE)
+        ax.tick_params(axis="y", labelsize=YTICK_FONTSIZE, pad=3)
         ax.grid(axis="y", linestyle="-", alpha=0.3, linewidth=0.8)
         ax.set_axisbelow(True)
         ax.set_ylim(0.0, max(1.0, y_max * 1.2))
         ax.locator_params(axis="y", nbins=3)
-        if broken_y_axis and ax is axes[0] and y_max > Y_BREAK_HIGH:
+        if broken_y_axis and component_name == "cpu" and y_max > Y_BREAK_HIGH:
             top = max(Y_BROKEN_AXIS_MAX, math.ceil(y_max * 1.05 / 5.0) * 5.0)
+            # Equal axes fractions give equal physical gaps on both canvases.
+            span = (
+                (Y_BREAK_LOW + top - Y_BREAK_HIGH) * MEMORY_BREAK_DISPLAY_SPAN
+                / (MEMORY_BREAK_LOW + memory_top - MEMORY_BREAK_HIGH)
+            )
             set_compressed_axis(
-                ax, Y_BREAK_LOW, Y_BREAK_HIGH, Y_BREAK_DISPLAY_SPAN,
+                ax, Y_BREAK_LOW, Y_BREAK_HIGH, span,
                 top, [0.0, Y_BREAK_LOW, top - 5.0],
             )
-        elif broken_y_axis and ax is axes[1] and y_max > MEMORY_BREAK_HIGH:
-            top = max(320.0, math.ceil(y_max * 1.08 / 20.0) * 20.0)
+        elif broken_y_axis and component_name == "memory" and y_max > MEMORY_BREAK_HIGH:
+            top = memory_top
             set_compressed_axis(
                 ax, MEMORY_BREAK_LOW, MEMORY_BREAK_HIGH, MEMORY_BREAK_DISPLAY_SPAN,
                 top, [0.0, 50.0, MEMORY_BREAK_LOW, top - 20.0],
             )
 
-    axes[0].tick_params(axis="x", bottom=False, labelbottom=False)
-    axes[1].set_xticks(centers)
-    axes[1].set_xticklabels(["Client", "Server"], fontsize=XTICK_FONTSIZE)
-    fig.align_ylabels(axes)
-    axes[0].legend(
-        handles=method_legend_handles(methods), loc="upper right",
-        bbox_to_anchor=(1.0, 1.03),
-        ncol=1, frameon=False,
-        fontsize=INSET_TICK_FONTSIZE, handlelength=1.3,
-        handletextpad=0.5, columnspacing=1.0, labelspacing=0.25,
-    )
-    apply_fixed_layout(fig, "narrow_bar")
-    # Keep both panels and their legend inside the original fixed canvas.
-    fig.subplots_adjust(bottom=0.14, hspace=0.25)
-    png_path, pdf_path = output_paths(output)
-    png_path.parent.mkdir(parents=True, exist_ok=True)
-    try:
-        fig.savefig(png_path, dpi=dpi, facecolor="white", edgecolor="none")
-        fig.savefig(pdf_path, facecolor="white", edgecolor="none")
-    finally:
-        plt.close(fig)
-    return png_path, pdf_path
+        ax.set_xticks(centers)
+        ax.set_xticklabels(["Client", "Server"], fontsize=XTICK_FONTSIZE)
+        if component_name == "cpu":
+            ax.legend(
+                handles=method_legend_handles(methods), loc="upper right",
+                ncol=1, frameon=False,
+                fontsize=LEGEND_FONTSIZE, handlelength=1.3,
+                handletextpad=0.5, columnspacing=1.0, labelspacing=0.25,
+            )
+        apply_fixed_layout(fig, "narrow_bar")
+        png_path, pdf_path = output_paths(
+            component_output or f"{output_base}_{component_name}"
+        )
+        png_path.parent.mkdir(parents=True, exist_ok=True)
+        try:
+            fig.savefig(png_path, dpi=dpi, facecolor="white", edgecolor="none")
+            fig.savefig(pdf_path, facecolor="white", edgecolor="none")
+        finally:
+            plt.close(fig)
+        paths.extend((png_path, pdf_path))
+    return tuple(paths)
 
 
 def plot(
@@ -604,10 +634,15 @@ def parse_args() -> argparse.Namespace:
         "--metric",
         choices=("auto", "resources", "breakdown", "client", "server", "player", "policy", "total"),
         default="auto",
-        help=("default: CPU + peak RSS in one fixed-size figure when memory is recorded; "
+        help=("default: separate CPU and memory figures when memory is recorded; "
               "resources requires memory, breakdown keeps the CPU-only client/server plot"),
     )
-    parser.add_argument("--output", default=None)
+    parser.add_argument(
+        "--output", default=None,
+        help="output prefix; CPU + memory mode adds _cpu and _memory (PNG and PDF)",
+    )
+    parser.add_argument("--cpu-output", default=None, help="CPU figure output prefix")
+    parser.add_argument("--memory-output", default=None, help="memory figure output prefix")
     parser.add_argument("--no-ci", action="store_true")
     y_axis_group = parser.add_mutually_exclusive_group()
     y_axis_group.add_argument(
@@ -632,7 +667,7 @@ def parse_args() -> argparse.Namespace:
 def main() -> None:
     args = parse_args()
     enable_quiet_mode(args.quiet)
-    stats_dir = Path(args.stats_dir).resolve()
+    stats_dir = resolve_stats_dir(Path(args.stats_dir).resolve())
     output = args.output or str(EXP_ROOT / "cpu_usage")
     frame = load_results(stats_dir)
     metric = resolve_metric(frame, args.metric)
@@ -641,15 +676,22 @@ def main() -> None:
     if metric == "resources":
         memory = summarize_memory(frame)
         print_memory_summaries(memory)
-        png_path, pdf_path = plot_resources(
+        paths = plot_resources(
             summaries, memory, output, not args.no_ci, args.dpi, args.broken_y_axis,
+            cpu_output=args.cpu_output or (
+                str(EXP_ROOT / "cpu_usage") if args.output is None else None
+            ),
+            memory_output=args.memory_output or (
+                str(EXP_ROOT / "memory_usage") if args.output is None else None
+            ),
         )
     else:
-        png_path, pdf_path = plot(
-            summaries, metric, output, not args.no_ci, args.dpi, args.broken_y_axis,
+        paths = plot(
+            summaries, metric, args.cpu_output or output,
+            not args.no_ci, args.dpi, args.broken_y_axis,
         )
-    print(f"[cpu_usage] wrote {png_path}")
-    print(f"[cpu_usage] wrote {pdf_path}")
+    for path in paths:
+        print(f"[resource_usage] wrote {path}")
 
 
 if __name__ == "__main__":

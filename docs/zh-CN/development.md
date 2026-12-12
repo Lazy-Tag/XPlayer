@@ -22,7 +22,13 @@
 
 修改 XQUIC 时遵循该仓库的 `third_party/xquic/AGENTS.md`。先发布依赖分支，再更新父仓库的 gitlink，确保递归检出能获取锁定的提交。更新数据集时同样需要显式更改锁定版本，并逐字节比较实验输入。常规安装不运行 `git submodule update --remote`。
 
-`.gitmodules` 中的匿名地址提供可浏览的快照。通过项目首页下载后，将内容解压到相应的 `third_party/` 子目录。gitlink 保留版本记录，快照本身不含可用于核验提交的 Git 历史。递归检出和现有 CI 检出步骤需要支持 Git 的远程地址，无法直接使用这些浏览链接。
+子模块使用公开的 GitHub HTTPS 地址。已有仓库在根目录执行以下命令，同步地址、获取固定版本并检查子模块状态。
+
+```bash
+git submodule sync --recursive
+git submodule update --init --recursive
+git submodule status --recursive
+```
 
 ## 实验环境
 
@@ -37,7 +43,7 @@ source .venv/bin/activate
 python -m pip install numpy torch tqdm pandas matplotlib scipy
 ```
 
-准备项目首页列出的三个匿名快照。按 XQUIC 的构建说明将 BoringSSL 源码放到 `third_party/xquic/third_party/boringssl/`。安装 `third_party/mpshell/` 所需依赖，将修改版仿真器编译为 `build/mpshell/mpshell`。启动器需要可用的 `sudo -n`。
+递归检出后，BoringSSL 源码位于 `third_party/xquic/third_party/boringssl/`。安装 `third_party/mpshell/` 所需依赖，将修改版仿真器编译为 `build/mpshell/mpshell`。启动器需要可用的 `sudo -n`。
 
 ```bash
 cmake -S third_party/xquic/third_party/boringssl -B build/boringssl \

@@ -5,7 +5,7 @@
 
 The visual style follows ``amphi_plot/sensitivity_analyze/cubic_bbr_BDP.py``.
 The original Link Buffer/BDP categories are replaced with CCA names. Split
-qoe_test.py result tables are loaded directly, and PNG/PDF are always written.
+run_test.py result tables are loaded directly, and PNG/PDF are always written.
 """
 
 from __future__ import annotations
@@ -50,8 +50,8 @@ except ImportError:
     )
 
 
-EXP_ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_STATS_DIR = EXP_ROOT / "result_nsdi27" / "sensitivity_analyze" / "ccas"
+EXP_ROOT = Path(__file__).resolve().parents[2] / "result"
+DEFAULT_STATS_DIR = EXP_ROOT / "sensitivity_analyze" / "ccas"
 
 CCA_ORDER = ("BBR", "BBRv2", "CUBIC", "Reno", "Copa")
 METHOD_ORDER = (

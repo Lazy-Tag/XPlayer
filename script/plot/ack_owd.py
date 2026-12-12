@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Plot ACK OWD for the available baseline/AS method pair.
+"""Plot ACK one-way delay for MS+DS and MS+DS+AS.
 
-Use --repeat N to select one repeat for both run averages and raw samples.
+Both the boxplot and CDF pool individual ack_owd samples in milliseconds.
+Use --repeat N to select one repeat for both plots.
 Without this option, all repeats are included.
 """
 
@@ -61,12 +62,10 @@ except ImportError:
     )
 
 
-SUMMARY_METHODS = ("MS", "MS+DS", "MS+AS", "MS+DS+AS")
-TARGET_METHODS = ("MS", "MS+AS")
-FALLBACK_METHODS = ("MS+DS", "MS+DS+AS")
-ACK_OWD_COLUMN = "avg_ack_owd"
-ACK_OWD_SAMPLES_COLUMN = "ack_owd"
+SUMMARY_METHODS = ("MS+DS", "MS+DS+AS")
+TARGET_METHODS = SUMMARY_METHODS
 ALLOCATION_DELAY_COLUMN = "avg_allocation_ack_delay"
+ACK_OWD_COLUMN = "ack_owd"
 METHOD_ALIASES = {
     "SS": "MS",
     "SS+DS": "MS+DS",
@@ -78,15 +77,14 @@ METHOD_STYLES = {
     for method in SUMMARY_METHODS
 }
 DEFAULT_INPUT = (
-    Path(__file__).resolve().parents[1]
-    / "result_nsdi27"
+    (Path(__file__).resolve().parents[2] / "result")
     / "ablation_study"
 )
 
 YLABEL_FONTSIZE = AXIS_LABEL_FONTSIZE
 TICK_FONTSIZE = XTICK_FONTSIZE
 MEDIAN_LINEWIDTH = 3.0
-MEDIAN_COLOR = "#A43337"
+MEDIAN_COLOR = "black"
 EPS = 1e-12
 
 apply_plot_style()
@@ -95,7 +93,8 @@ apply_plot_style()
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description=(
-            f"Plot {ACK_OWD_COLUMN} boxplots for the available methods. "
+            f"Plot {ACK_OWD_COLUMN} sample boxplots and CDFs "
+            "for MS+DS and MS+DS+AS. "
             "Both PNG and PDF are written."
         )
     )
@@ -242,6 +241,19 @@ def load_avg_metric(
             .astype(str)
             .map(lambda name: METHOD_ALIASES.get(name, name))
         )
+        if column == ACK_OWD_COLUMN:
+            for label, raw in zip(labels, frame[column].fillna("")):
+                if label not in SUMMARY_METHODS:
+                    continue
+                for token in str(raw).split():
+                    try:
+                        value = float(token)
+                    except ValueError:
+                        continue
+                    if np.isfinite(value) and value >= 0:
+                        values[label].append(value)
+            continue
+
         metric_values = pd.to_numeric(frame[column], errors="coerce")
         for label, value in zip(labels, metric_values):
             if label not in SUMMARY_METHODS or not np.isfinite(value):
@@ -255,68 +267,14 @@ def load_avg_metric(
     }
 
 
-def load_ack_owd_samples(
-    paths: Sequence[str],
-    group: str | None,
-    max_group: int | None,
-    repeat: int | None = None,
-) -> Dict[str, List[float]]:
-    values: Dict[str, List[float]] = defaultdict(list)
-    for path in paths:
-        try:
-            frame = pd.read_csv(
-                path,
-                usecols=lambda column: column in {
-                    "test_name", "group", "repeat", ACK_OWD_SAMPLES_COLUMN,
-                },
-            )
-        except Exception as exc:
-            print(f"[WARN] failed to read {path}: {exc}", file=sys.stderr)
-            continue
-
-        required = {"test_name", "group", ACK_OWD_SAMPLES_COLUMN}
-        missing = required.difference(frame.columns)
-        if missing:
-            print(f"[WARN] {path} missing columns: {sorted(missing)}", file=sys.stderr)
-            continue
-        frame = filter_group_rows(frame, group, max_group, path, repeat)
-        labels = (
-            frame["test_name"]
-            .astype(str)
-            .map(lambda name: METHOD_ALIASES.get(name, name))
-        )
-        for label, samples in zip(labels, frame[ACK_OWD_SAMPLES_COLUMN]):
-            if label not in SUMMARY_METHODS or pd.isna(samples):
-                continue
-            for sample in str(samples).split():
-                try:
-                    value = float(sample)
-                except ValueError:
-                    continue
-                if np.isfinite(value) and value > 0:
-                    values[label].append(value)
-
-    return {
-        method: values[method]
-        for method in SUMMARY_METHODS
-        if values.get(method)
-    }
-
-
 def select_plot_methods(
-    avg_values: Dict[str, List[float]],
-    sample_values: Dict[str, List[float]],
+    values: Dict[str, List[float]],
 ) -> Tuple[str, ...]:
-    available = {
+    return tuple(
         method
-        for method in SUMMARY_METHODS
-        if finite_values(avg_values.get(method, [])).size
-        and finite_values(sample_values.get(method, [])).size
-    }
-    for pair in (TARGET_METHODS, FALLBACK_METHODS):
-        if all(method in available for method in pair):
-            return pair
-    return tuple(method for method in SUMMARY_METHODS if method in available)
+        for method in TARGET_METHODS
+        if finite_values(values.get(method, [])).size
+    )
 
 
 def finite_values(values: Sequence[float]) -> np.ndarray:
@@ -357,12 +315,10 @@ def print_table(headers: Sequence[str], rows: Sequence[Sequence[str]]) -> None:
 
 def print_summary(
     ack_owd_values: Dict[str, List[float]],
-    allocation_delay_values: Dict[str, List[float]],
     comparison_methods: Sequence[str] = TARGET_METHODS,
 ) -> None:
     metrics = (
         ("ACK OWD", ack_owd_values),
-        ("Allocation delay", allocation_delay_values),
     )
     display_methods = [
         method
@@ -391,7 +347,7 @@ def print_summary(
     for method in display_methods:
         headers.extend([f"{method} n", f"{method} mean ± 95%CI"])
 
-    print("\nACK OWD and allocation delay summary (ms):")
+    print(f"\nACK OWD summary (ms; individual {ACK_OWD_COLUMN} samples):")
     print_table(headers, summary_rows)
 
     if len(comparison_methods) != 2:
@@ -551,14 +507,14 @@ def plot_ack_owd_cdf(
         legend = ax.legend(
             loc="lower right",
             fontsize=CDF_LEGEND_FONTSIZE,
-            handlelength=CDF_LEGEND_HANDLE_LENGTH,
+            handlelength=CDF_LEGEND_HANDLE_LENGTH * 0.6,
             frameon=True,
-            framealpha=1.0,
+            framealpha=0.65,
             facecolor="white",
             borderaxespad=0.25,
         )
         legend.set_zorder(10)
-    ax.set_xlabel("ACK OWD (ms)", fontsize=AXIS_LABEL_FONTSIZE)
+    ax.set_xlabel("Feedback Delay (ms)", fontsize=AXIS_LABEL_FONTSIZE)
     ax.set_ylabel("CDF", fontsize=AXIS_LABEL_FONTSIZE)
 
     apply_fixed_layout(fig, "cdf")
@@ -583,7 +539,7 @@ def plot_ack_owd(
         if finite_values(values.get(method, [])).size
     ]
     if not labels:
-        raise ValueError(f"no valid {ACK_OWD_COLUMN} data")
+        raise ValueError(f"no valid {ALLOCATION_DELAY_COLUMN} data")
 
     data = [finite_values(values[label]) for label in labels]
     positions = [1.0 + 0.8 * index for index in range(len(labels))]
@@ -648,7 +604,7 @@ def plot_ack_owd(
         )
         legend_handles.append((hatch_patch, border_patch))
 
-    ax.set_ylabel("Feedback Delay (ms)", fontsize=YLABEL_FONTSIZE)
+    ax.set_ylabel("Delay (ms)", fontsize=YLABEL_FONTSIZE)
     ax.yaxis.label.set_y(0.385)
     ax.set_xticks([])
     ax.tick_params(axis="both", which="major", labelsize=TICK_FONTSIZE)
@@ -713,32 +669,14 @@ def main() -> None:
         repeat=args.repeat,
     )
     if not values:
-        raise SystemExit(f"no valid {ACK_OWD_COLUMN} values found")
-    allocation_delay_values = load_avg_metric(
-        paths,
-        group=args.group,
-        max_group=args.max_group,
-        column=ALLOCATION_DELAY_COLUMN,
-        repeat=args.repeat,
-    )
-    sample_values = load_ack_owd_samples(
-        paths,
-        group=args.group,
-        max_group=args.max_group,
-        repeat=args.repeat,
-    )
-    if not sample_values:
-        print_summary(values, allocation_delay_values)
-        raise SystemExit(f"no valid {ACK_OWD_SAMPLES_COLUMN} values found")
-
-    plot_methods = select_plot_methods(values, sample_values)
-    if not plot_methods:
-        print_summary(values, allocation_delay_values)
-        raise SystemExit("no methods contain both average and sample ACK OWD data")
+        raise SystemExit(f"no valid {ACK_OWD_COLUMN} values found for {', '.join(TARGET_METHODS)}")
+    plot_methods = select_plot_methods(values)
+    missing = [method for method in TARGET_METHODS if method not in plot_methods]
+    if missing:
+        raise SystemExit(f"missing {ACK_OWD_COLUMN} values for: {', '.join(missing)}")
 
     print_summary(
         values,
-        allocation_delay_values,
         comparison_methods=plot_methods,
     )
     png_path, pdf_path = plot_ack_owd(
@@ -747,10 +685,10 @@ def main() -> None:
         output=args.out,
         show_legend=not args.no_legend,
     )
-    print(f"\nSaved allocation delay PNG: {png_path}")
-    print(f"Saved allocation delay PDF: {pdf_path}")
+    print(f"\nSaved ACK OWD PNG: {png_path}")
+    print(f"Saved ACK OWD PDF: {pdf_path}")
     cdf_png_path, cdf_pdf_path = plot_ack_owd_cdf(
-        sample_values,
+        values,
         methods=plot_methods,
         percentile=args.percentile,
         output=args.cdf_out or derived_cdf_output(args.out),

@@ -70,8 +70,8 @@ except ImportError:
     )
 
 
-EXP_ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_RESULT_ROOT = EXP_ROOT / "result_nsdi27"
+EXP_ROOT = Path(__file__).resolve().parents[2] / "result"
+DEFAULT_RESULT_ROOT = EXP_ROOT
 DEFAULT_PRELOADS = ("Dashlet", "DeLoad", "Gamora", "Amphi")
 
 SCATTER_AXIS_LABEL_FONTSIZE = AXIS_LABEL_FONTSIZE

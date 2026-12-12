@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # run_mpshell.sh  ——  BDP multiplier support with configurable Wi-Fi/LTE loss rates
 # Usage:
-#   ./network/run_mpshell.sh <cell_ul> <cell_dl> <wifi_ul> <wifi_dl> [bdp_factor] <mode> <group> <wifi_delay_or_rtt_trace> <cell_delay_or_rtt_trace> <wifi_loss> <cell_loss> [client_args...]
+#   ./tests/run_mpshell.sh <cell_ul> <cell_dl> <wifi_ul> <wifi_dl> [bdp_factor] <mode> <group> <wifi_delay_or_rtt_trace> <cell_delay_or_rtt_trace> <wifi_loss> <cell_loss> [client_args...]
 #
 # Example:
-#   ./network/run_mpshell.sh cell.up trace cell.down trace wifi.up trace wifi.down trace 5 qos 001 20 40 0.01 0.02 -M -X
+#   ./tests/run_mpshell.sh cell.up trace cell.down trace wifi.up trace wifi.down trace 5 qos 001 20 40 0.01 0.02 -M -X
 #
 # Arguments:
 #   <cell_ul>      Cell uplink trace
@@ -27,7 +27,7 @@ ulimit -c unlimited
 usage() {
   cat <<'EOF'
 Usage:
-  ./network/run_mpshell.sh <cell_ul> <cell_dl> <wifi_ul> <wifi_dl> [bdp_factor] <mode> <group> <wifi_delay_or_rtt_trace> <cell_delay_or_rtt_trace> <wifi_loss> <cell_loss> [client_args...]
+  ./tests/run_mpshell.sh <cell_ul> <cell_dl> <wifi_ul> <wifi_dl> [bdp_factor] <mode> <group> <wifi_delay_or_rtt_trace> <cell_delay_or_rtt_trace> <wifi_loss> <cell_loss> [client_args...]
 
 Notes:
   - bdp_factor defaults to 3
@@ -38,6 +38,7 @@ EOF
 
 mpshell_pid=""
 namespace_claim=""
+RUN_DIR=${XQC_RUN_DIR:?launch via script/run_test.py}
 PARALLEL_RUN=${XQC_PARALLEL_RUN:-0}
 cleanup() {
   if [[ "$PARALLEL_RUN" != "1" ]]; then
@@ -93,9 +94,10 @@ MTU=1500
 MIN_LINK_QUEUE_BYTES=1504
 SCRIPT_DIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 EXP_DIR=$(dirname "$SCRIPT_DIR")
-RUN_TMP_DIR=${XQC_MPSHELL_TMP_DIR:-$EXP_DIR/tmp}
-RUN_LOG_DIR=${XQC_MPSHELL_LOG_DIR:-$EXP_DIR/log}
-MPSHELL_LOCK=${XQC_MPSHELL_LOCK:-$EXP_DIR/tmp/mpshell_start.lock}
+cd "$RUN_DIR" || exit 1
+RUN_TMP_DIR=${XQC_MPSHELL_TMP_DIR:-$RUN_DIR/tmp}
+RUN_LOG_DIR=${XQC_MPSHELL_LOG_DIR:-$RUN_DIR/log}
+MPSHELL_LOCK=${XQC_MPSHELL_LOCK:-$RUN_TMP_DIR/mpshell_start.lock}
 MPSHELL_STARTUP_TIMEOUT_SEC=${XQC_MPSHELL_STARTUP_TIMEOUT_SEC:-15}
 MPSHELL_STATUS_FILE=${XQC_MPSHELL_STATUS_FILE:-$RUN_TMP_DIR/mpshell_status_$index}
 MPSHELL_READY_FILE=${XQC_MPSHELL_READY_FILE:-$RUN_TMP_DIR/mpshell_ready_$index}
@@ -224,9 +226,9 @@ if [[ "$PARALLEL_RUN" != "1" ]]; then
 
   mpshell \
     "$CELL_DELAY" "$CELL_UL" "$CELL_DL" "$CELL_LOSS_RATE" "$CELL_LOSS_RATE" "$CELL_UP_BDP" "$CELL_DN_BDP" \
-    "$(pwd)/log/$index+cell_up.log" "$(pwd)/log/$index+cell_down.log" \
+    "$RUN_LOG_DIR/$index+cell_up.log" "$RUN_LOG_DIR/$index+cell_down.log" \
     "$WIFI_DELAY" "$WIFI_UL" "$WIFI_DL" "$WIFI_LOSS_RATE" "$WIFI_LOSS_RATE" "$WIFI_UP_BDP" "$WIFI_DN_BDP" \
-    "$(pwd)/log/$index+wifi_up.log" "$(pwd)/log/$index+wifi_down.log" \
+    "$RUN_LOG_DIR/$index+wifi_up.log" "$RUN_LOG_DIR/$index+wifi_down.log" \
     1 "$TEST_SCRIPT" "${CLIENT_ARGS[@]}"
   exit $?
 fi

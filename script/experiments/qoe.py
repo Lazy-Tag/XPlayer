@@ -51,7 +51,6 @@ except ImportError:
 if __package__ in (None, ""):
     sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from paths import DEFAULT_GAMORA_MODEL_RELATIVE, resolve_legacy_model_path
 from experiments.config import (
     ACK_K_DEFAULT,
     ACK_K_PARAMS,
@@ -61,13 +60,14 @@ from experiments.config import (
     BBB_CHUNK_DURATIONS,
     CLIENT_ARGS,
     DEFAULT_BBB_DATASET_ROOT,
+    DEFAULT_GAMORA_MODEL,
     DEFAULT_VIDEO_RESOURCE_SWEEP,
     FAST_SWIPE_DEFAULT,
+    GAMORA_TRAINING_DIR,
     HORIZON_DEFAULT,
     HORIZONS,
     LINK_BUFFER_SIZE_DEFAULT,
     LINK_BUFFER_SIZES,
-    LOG_DIR,
     LOSS_RATES,
     MAX_RECV_WINDOW_DEFAULT,
     MAX_RECV_WINDOWS,
@@ -75,12 +75,15 @@ from experiments.config import (
     MODE_GROUPS,
     MODES,
     PLAY_VIDEO_COUNT,
-    SCRIPT_DIR,
+    PROJECT_ROOT,
     SERVER_ARGS,
     SERVER_MODE_OVERRIDES,
     SMDP_K_DEFAULT,
     SMDP_KS,
+    SMDP_RUN_INTERVALS_MS,
+    SMDP_RUN_INTERVAL_DEFAULT_MS,
     VIDEO_FIXED_BBB_DIR,
+    build_dir,
 )
 from experiments.dataset import (
     build_global_switch_trace,
@@ -92,7 +95,10 @@ from experiments.dataset import (
     resolve_network_trace_dir,
     resolve_video_distribution_dir,
 )
-from experiments.cpu_usage import CpuUsageRecorder, GNU_TIME_BIN
+from experiments.resource_usage import (
+    ResourceUsageRecorder, GNU_TIME_BIN, partition_resource_cpus, resource_cpu_affinity,
+    host_partition_cpus, host_worker_cpuset,
+)
 from experiments.report import (
     TABLE_NAMES,
     build_result_rows,
@@ -149,7 +155,7 @@ MEASUREMENT_LOG_MARKERS = (
 )
 ABR_LOCK_REFERENCE_MODE = "ABR-Lock-Reference"
 ABR_LOCK_REFERENCE_REMOVE_OPTIONS = frozenset({
-    "-Y", "-P", "-X", "-u", "-A", "-z",
+    "-z",
 })
 CCA_NAMES = {
     "b": "BBR",
@@ -230,11 +236,7 @@ def cancel_parallel_work(
 
 
 def mode_uses_amphi(extra: Dict[str, str]) -> bool:
-    return extra.get("-Q") == "amphi"
-
-
-def default_gamora_model() -> str:
-    return str(DEFAULT_GAMORA_MODEL_RELATIVE)
+    return extra.get("-Q") in ("amphi", "equal", "ru")
 
 
 def _select_single_video(video_id: str,
@@ -329,8 +331,8 @@ def parse_args() -> argparse.Namespace:
         default=None,
         help=("BBB dataset root; videos must be under <root>/video_set; "
               "network inputs use the fixed third_party/short-video_streaming_trace_set/trace_set; "
-              "default: script/video_resources/bbb/default; with --chunk-duration, "
-              "the default is script/video_resources/bbb/chunks"),
+              "default: video_resources/bbb/default; with --chunk-duration, "
+              "the default is video_resources/bbb/chunks"),
     )
     ap.add_argument(
         "--player",
@@ -387,7 +389,7 @@ def parse_args() -> argparse.Namespace:
         metavar="N_OR_SEED",
         default=None,
         help=(
-            "with one value, repeat N times using the same qoe_test --seed; "
+            "with one value, repeat N times using the same run_test --seed; "
             "with multiple values, use them as the explicit seed list. "
             "Comma-separated seed lists are also accepted; each repeat is "
             "written as an independent sample group"
@@ -421,6 +423,13 @@ def parse_args() -> argparse.Namespace:
     )
     ap.add_argument("--smdp-k", dest="smdp_k_sweep", action="store_true",
                     help="sweep SMDP active concurrent slots; pass -J with values 3,4,5")
+    ap.add_argument(
+        "--smdp-run-interval", "--smdp-run-interval-ms",
+        dest="smdp_run_intervals_ms", nargs="*", type=int,
+        metavar="MS", default=None,
+        help=("sweep allocation worker intervals via player -T; with no MS, "
+              f"use {SMDP_RUN_INTERVALS_MS}; omitted uses {SMDP_RUN_INTERVAL_DEFAULT_MS} ms"),
+    )
     ap.add_argument("--amphi-prob", dest="amphi_prob_sweep", action="store_true",
                     help="sweep Amphi minimum play probability for admitting new chunk requests")
     ap.add_argument("--fast-swipe", dest="fast_swipe", type=float, nargs="?",
@@ -430,8 +439,8 @@ def parse_args() -> argparse.Namespace:
                     help="enable deterministic per-video pause/back/seek/speed operations; the shared -E seed keeps each group identical across modes")
     ap.add_argument("--cold-start", dest="cold_start", action="store_true",
                     help="run both all_video (global prior) and per_video (per-video prior), with identical original switch-time and demand samples")
-    ap.add_argument("--preload", choices=["dashlet", "deload", "oracle", "amphi", "gamora"],
-                    help="filter preload baseline; default runs dashlet, deload, oracle, gamora, and amphi")
+    ap.add_argument("--preload", choices=["dashlet", "deload", "oracle", "amphi", "equal", "ru", "gamora"],
+                    help="filter the selected group by preload algorithm; equal explicitly selects the ungrouped Equal variant")
     ap.add_argument(
         "--gamora-policy",
         help="override the default BBB-ladder Gamora checkpoint",
@@ -464,9 +473,9 @@ def parse_args() -> argparse.Namespace:
                     action="store_true",
                     help=f"run every selected mode with {'/'.join(CCA_SWEEP_CHOICES)} on both client and server")
     ap.add_argument("--jobs", type=int, default=1,
-                    help="number of parallel cases; multi-mode runs mix cases "
-                         "across groups, while single-mode runs retain the "
-                         "group-aware layout; default 1")
+                    help="number of parallel cases; submit parameters/modes then "
+                         "network groups within each repeat, finishing the "
+                         "repeat before starting the next; default 1")
     ap.add_argument("--port-base", type=int, default=8443,
                     help="first UDP server port used by parallel workers; default 8443")
     ap.add_argument("--timeout", type=float, default=180.0,
@@ -474,15 +483,23 @@ def parse_args() -> argparse.Namespace:
     ap.add_argument("--retries", type=int, default=1,
                     help="parallel mode retries after a failed run or Gamora startup; default 1")
     ap.add_argument(
-        "--cpu-usage",
+        "--resource-usage", "--cpu-usage",
+        dest="resource_usage",
         action="store_true",
         help=(
             "measure per-run player, server, and Gamora-policy CPU usage "
             "and peak RSS memory (MiB); "
-            "requires serial execution (--jobs 1)"
+            "parallel runs receive disjoint physical CPU cores (at least 2 per worker)"
         ),
     )
     args = ap.parse_args()
+    if args.smdp_run_intervals_ms is not None:
+        if not args.smdp_run_intervals_ms:
+            args.smdp_run_intervals_ms = list(SMDP_RUN_INTERVALS_MS)
+        if any(value <= 0 or value > 2147483647 for value in args.smdp_run_intervals_ms):
+            ap.error("--smdp-run-interval values must be integers in 1..2147483647 ms")
+        if len(set(args.smdp_run_intervals_ms)) != len(args.smdp_run_intervals_ms):
+            ap.error("--smdp-run-interval contains duplicate values")
     if args.chunk_durations is not None:
         if not args.chunk_durations:
             args.chunk_durations = list(BBB_CHUNK_DURATIONS)
@@ -517,8 +534,6 @@ def parse_args() -> argparse.Namespace:
         ap.error("--gamora-startup-timeout must be a finite positive number")
     if args.port_base <= 0 or args.port_base > 65535:
         ap.error("--port-base must be in 1..65535")
-    if args.cpu_usage and args.jobs != 1:
-        ap.error("--cpu-usage requires --jobs 1 to avoid CPU contention")
     if (args.resource is not None
             and str(args.video).strip().lower() != "bbb"):
         ap.error("--resource cannot be combined with --video")
@@ -597,8 +612,11 @@ def abr_lock_decision_key(
     pair_group_idx: int,
     log_tag: str,
     cca: Optional[str],
+    seed: Optional[int] = None,
 ) -> str:
     decision_tag = log_tag if cca is None else f"{log_tag}-cc{cca}"
+    if seed is not None:
+        decision_tag += f"-seed{seed}"
     return abr_decision_key(pair_group_idx, decision_tag)
 
 
@@ -610,19 +628,21 @@ def build_abr_lock_reference_cli_args(
         for option, value in source.items()
         if option not in ABR_LOCK_REFERENCE_REMOVE_OPTIONS
     }
-    reference["-Q"] = "oracle"
+    reference.update(dict(MODES)["Amphi"])
+    reference.setdefault("-u", f"{AMPHI_MIN_PLAY_PROB_DEFAULT:g}")
     return reference
 
 
 def build_parallel_abr_lock_waves(
-    group_specs: List[Dict[str, Any]],
+    specs: List[Dict[str, Any]],
     lock_enabled: bool,
+    recorded_keys: Optional[Set[str]] = None,
 ) -> List[List[Dict[str, Any]]]:
     if not lock_enabled:
-        return [group_specs]
+        return [specs]
 
     references: List[Dict[str, Any]] = []
-    seen_keys: Set[str] = set()
+    seen_keys: Set[str] = set(recorded_keys or ())
     trace_fields = {
         "cell_up": "abr_lock_cell_up",
         "cell_down": "abr_lock_cell_down",
@@ -633,7 +653,7 @@ def build_parallel_abr_lock_waves(
         "wifi_loss": "abr_lock_wifi_loss",
         "lte_loss": "abr_lock_lte_loss",
     }
-    for spec in group_specs:
+    for spec in specs:
         decision_key = str(spec["abr_lock_key"])
         if decision_key in seen_keys:
             continue
@@ -645,7 +665,7 @@ def build_parallel_abr_lock_waves(
             for target, source in trace_fields.items()
         })
         reference.update({
-            "mode_name": ABR_LOCK_REFERENCE_MODE,
+            "mode_name": "Amphi",
             "result_mode_name": ABR_LOCK_REFERENCE_MODE,
             "log_tag": spec["abr_lock_tag"],
             "cli_args": build_abr_lock_reference_cli_args(
@@ -655,7 +675,7 @@ def build_parallel_abr_lock_waves(
         })
         references.append(reference)
 
-    return [references, group_specs]
+    return [references, specs]
 
 
 def url_with_port(url: str, port: int) -> str:
@@ -698,62 +718,14 @@ def select_modes(args: argparse.Namespace) -> List[Tuple[str, Dict[str, str]]]:
     ]
     if args.preload:
         modes = [m for m in modes if m[1].get("-Q") == args.preload]
+        if args.preload == "equal" and not modes:
+            # Equal remains opt-in without appearing in any automatic group.
+            modes = [("Equal", modes_by_name["Equal"])]
     return modes
 
 
 def needs_gamora_policy(modes: List[Tuple[str, Dict[str, str]]]) -> bool:
     return any(extra.get("-Q") == "gamora" for _name, extra in modes)
-
-
-def choose_parallel_layout(
-    requested_jobs: int,
-    mode_count: int,
-    group_case_counts: List[int],
-) -> Tuple[str, int]:
-    if requested_jobs < 1:
-        raise ValueError("requested_jobs must be >= 1")
-    if mode_count < 1:
-        raise ValueError("mode_count must be >= 1")
-    if not group_case_counts or any(count < 1 for count in group_case_counts):
-        raise ValueError("every selected group must contain at least one case")
-
-    max_group_cases = max(group_case_counts)
-    total_cases = sum(group_case_counts)
-    if mode_count > 1:
-        return "mixed-groups", min(requested_jobs, total_cases)
-    if max_group_cases > 1:
-        if (
-            len(group_case_counts) > 1
-            and requested_jobs > max_group_cases
-        ):
-            return "mixed-groups", min(requested_jobs, total_cases)
-        return "within-group", min(requested_jobs, max_group_cases)
-    return "across-groups", min(requested_jobs, len(group_case_counts))
-
-
-def order_parallel_group_specs(
-    group_specs: List[Dict[str, Any]],
-) -> List[Dict[str, Any]]:
-    """Start distinct cases before later repeats of those cases."""
-    return sorted(
-        group_specs,
-        key=lambda spec: (
-            int(spec.get("repeat_idx", 1)),
-            int(spec["run_idx"]),
-        ),
-    )
-
-
-def assign_parallel_run_indices(
-    specs_by_group: Dict[int, List[Dict[str, Any]]],
-) -> int:
-    """Match result indices to the sample-group scheduling order."""
-    next_run_idx = 0
-    for group_idx in sorted(specs_by_group):
-        for spec in order_parallel_group_specs(specs_by_group[group_idx]):
-            spec["run_idx"] = next_run_idx
-            next_run_idx += 1
-    return next_run_idx
 
 
 def resolve_repeat_seeds(
@@ -790,7 +762,7 @@ def resolve_repeat_seeds(
 
 
 def repeat_qoe_seed(repeat_seeds: Sequence[int], repeat_idx: int) -> int:
-    """Return an explicit qoe_test seed for a one-based repeat index."""
+    """Return an explicit run_test seed for a one-based repeat index."""
     if repeat_idx < 1:
         raise ValueError("repeat_idx must be >= 1")
     if repeat_idx > len(repeat_seeds):
@@ -835,14 +807,14 @@ def remove_stale_gamora_socket(sock_path: str) -> None:
 
 
 def start_gamora_policy_server(
-    result_dir: str,
+    work_dir: str,
     model_path: str,
     instance: Optional[str] = None,
     startup_timeout: float = 15.0,
 ):
     if not math.isfinite(startup_timeout) or startup_timeout <= 0:
         raise ValueError("Gamora startup timeout must be a finite positive number")
-    sock_dir = os.path.abspath(os.path.join("tmp", result_dir, "gamora"))
+    sock_dir = os.path.join(work_dir, "gamora")
     if instance:
         sock_dir = os.path.join(sock_dir, instance)
     os.makedirs(sock_dir, exist_ok=True)
@@ -853,11 +825,9 @@ def start_gamora_policy_server(
         if not instance
         else f"gamora_policy-{instance}.log"
     )
-    log_path = os.path.join(LOG_DIR, log_name)
-    script = os.path.join(SCRIPT_DIR, "rl", "gamora_policy_server.py")
-    model = (model_path if os.path.isabs(model_path)
-             else os.path.join(SCRIPT_DIR, model_path))
-    model = str(resolve_legacy_model_path(model))
+    log_path = os.path.join(work_dir, "xplayer_log", log_name)
+    script = str(GAMORA_TRAINING_DIR / "gamora_policy_server.py")
+    model = os.path.abspath(model_path)
     cmd = [sys.executable, script, "--socket", sock_path, "--model", model]
 
     log_fh = open(log_path, "a", encoding="utf-8", errors="ignore")
@@ -872,7 +842,7 @@ def start_gamora_policy_server(
             stdin=subprocess.DEVNULL,
             stdout=log_fh,
             stderr=subprocess.STDOUT,
-            cwd=SCRIPT_DIR,
+            cwd=work_dir,
         )
         while True:
             status = proc.poll()
@@ -1038,6 +1008,11 @@ def download_video_count(args: argparse.Namespace) -> int:
     return PLAY_VIDEO_COUNT + int(k) - 1
 
 
+def smdp_run_intervals(args: argparse.Namespace) -> Sequence[int]:
+    values = getattr(args, "smdp_run_intervals_ms", None)
+    return values if values is not None else (SMDP_RUN_INTERVAL_DEFAULT_MS,)
+
+
 def cold_start_modes(args: argparse.Namespace) -> Tuple[str, ...]:
     return ("all_video", "per_video") if args.cold_start else ("",)
 
@@ -1051,7 +1026,8 @@ def build_sweep_log_tag(args: argparse.Namespace,
                         loss_val,
                         smdp_k_val,
                         amphi_prob_val,
-                        cold_start_mode: str = "") -> str:
+                        cold_start_mode: str = "",
+                        smdp_run_interval_ms: Optional[int] = None) -> str:
     parts: List[str] = []
     if args.link_buf:
         parts.append(f"lb{int(lb_val)}")
@@ -1067,6 +1043,9 @@ def build_sweep_log_tag(args: argparse.Namespace,
         parts.append(f"loss{float(loss_val):g}")
     if args.amphi_prob_sweep and amphi_prob_val is not None:
         parts.append(f"u{float(amphi_prob_val):g}")
+    if (getattr(args, "smdp_run_intervals_ms", None) is not None
+            and smdp_run_interval_ms is not None):
+        parts.append(f"smdp{int(smdp_run_interval_ms)}ms")
     if cold_start_mode:
         parts.append(f"cold-{cold_start_mode}")
     return "" if not parts else "-" + "-".join(parts)
@@ -1077,19 +1056,6 @@ def build_resource_log_tag(args: argparse.Namespace, resource: str) -> str:
         return ""
     safe = re.sub(r"[^A-Za-z0-9_.\-]+", "-", resource).strip("-")
     return f"-res-{safe}"
-
-
-def clear_runtime_log_files() -> None:
-    root = os.path.dirname(LOG_DIR)
-    for directory in (LOG_DIR, os.path.join(root, "log")):
-        os.makedirs(directory, exist_ok=True)
-        for name in os.listdir(directory):
-            path = os.path.join(directory, name)
-            try:
-                if os.path.isfile(path) or os.path.islink(path):
-                    os.unlink(path)
-            except FileNotFoundError:
-                pass
 
 
 def detect_runtime_error(*texts: str) -> str:
@@ -1156,10 +1122,9 @@ def detect_abnormal_log_gap(threshold_s: float, **texts: str) -> str:
     return ""
 
 
-def preserve_runtime_logs(result_dir: str, reason: str,
+def preserve_runtime_logs(result_dir: str, reason: str, root: str,
                           prefix: str = "failure_logs",
                           reason_file: str = "failure_reason.txt") -> str:
-    root = os.path.dirname(LOG_DIR)
     stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
     dst = os.path.join(result_dir, f"{prefix}_{stamp}")
     os.makedirs(dst, exist_ok=True)
@@ -1180,10 +1145,11 @@ def preserve_runtime_logs(result_dir: str, reason: str,
     return dst
 
 
-def preserve_abnormal_logs(result_dir: str, reason: str) -> str:
+def preserve_abnormal_logs(result_dir: str, reason: str, root: str) -> str:
     return preserve_runtime_logs(
         result_dir,
         reason,
+        root,
         prefix="abnormal_logs",
         reason_file="abnormal_reason.txt",
     )
@@ -1207,6 +1173,8 @@ def preserve_parallel_runtime_logs(
         shutil.copytree(
             runtime_dir,
             os.path.join(dst, "runtime"),
+            ignore=shutil.ignore_patterns("www", "server.key", "server.crt",
+                                          "token", "session_ticket", "transport_params"),
             dirs_exist_ok=True,
         )
     if log_path and os.path.isfile(log_path):
@@ -1231,9 +1199,8 @@ def archive_run_log(result_dir: str, log_path: str, log_name: str) -> None:
 def archive_transport_logs(
     result_dir: str,
     log_name: str,
-    runtime_dir: Optional[str] = None,
+    root: str,
 ) -> None:
-    root = runtime_dir or os.path.dirname(LOG_DIR)
     stem, _ext = os.path.splitext(log_name)
     dst_dir = os.path.join(result_dir, "transport_logs")
     os.makedirs(dst_dir, exist_ok=True)
@@ -1249,8 +1216,7 @@ def archive_transport_logs(
             print(f"[WARN] Failed to archive transport logs {name}: {e}")
 
 
-def prepare_measurement_logs(runtime_dir: Optional[str] = None) -> None:
-    root = runtime_dir or os.path.dirname(LOG_DIR)
+def prepare_measurement_logs(root: str) -> None:
     for name in ("slog.log", "clog.log"):
         path = os.path.join(root, name)
         try:
@@ -1260,9 +1226,8 @@ def prepare_measurement_logs(runtime_dir: Optional[str] = None) -> None:
 
 
 def read_transport_logs(
-    runtime_dir: Optional[str] = None,
+    root: str,
 ) -> Tuple[str, str]:
-    root = runtime_dir or os.path.dirname(LOG_DIR)
 
     def read_one(name: str) -> str:
         path = os.path.join(root, name)
@@ -1277,9 +1242,8 @@ def read_transport_logs(
 
 def append_measurement_logs(
     log_path: str,
-    runtime_dir: Optional[str] = None,
+    root: str,
 ) -> int:
-    root = runtime_dir or os.path.dirname(LOG_DIR)
     matched_lines: List[str] = []
     for name in ("slog.log", "clog.log"):
         path = os.path.join(root, name)
@@ -1319,7 +1283,7 @@ def compute_total_runs(args: argparse.Namespace,
         mode_mult += path_mult * prob_mult
     base_mult = (
         mode_mult * loss_mult * linkbuf_mult * recvwin_mult
-        * k_mult * h_mult * sk_mult * cca_mult
+        * k_mult * h_mult * sk_mult * cca_mult * len(smdp_run_intervals(args))
     )
     resource_mult = max(1, int(getattr(args, "resource_count", 1)))
     only_groups = getattr(args, "only_groups", None)
@@ -1332,17 +1296,22 @@ def compute_total_runs(args: argparse.Namespace,
 
 def main() -> None:
     args = parse_args()
+    with tempfile.TemporaryDirectory(prefix="qoe-", dir=build_dir()) as work_dir:
+        os.mkdir(os.path.join(work_dir, "xplayer_log"))
+        run_experiment(args, work_dir)
+
+
+def run_experiment(args: argparse.Namespace, work_dir: str) -> None:
     try:
         repeat_seeds = resolve_repeat_seeds(args.repeat_values, args.seed)
     except ValueError as exc:
         raise RuntimeError(str(exc)) from exc
     args.repeat_seeds = repeat_seeds
     args.repeat = len(repeat_seeds)
-    if args.cpu_usage and not os.access(GNU_TIME_BIN, os.X_OK):
-        raise RuntimeError(f"--cpu-usage requires executable {GNU_TIME_BIN}")
+    if args.resource_usage and not os.access(GNU_TIME_BIN, os.X_OK):
+        raise RuntimeError(f"--resource-usage requires executable {GNU_TIME_BIN}")
 
     random.seed(args.seed)
-    clear_runtime_log_files()
 
     modes = select_modes(args)
     if args.client_cc:
@@ -1360,7 +1329,7 @@ def main() -> None:
 
     base_dir = resolve_network_trace_dir(args.network_trace_dir)
     selected_resources = select_video_resources(args, dataset_root)
-    gamora_model_default = default_gamora_model()
+    gamora_model_default = str(DEFAULT_GAMORA_MODEL)
     resource_cases: List[Dict[str, Any]] = []
     for resource in selected_resources:
         require_fixed_video_ladder(resource.mpd_path)
@@ -1385,7 +1354,7 @@ def main() -> None:
 
     global_switch_model_dir = None
     if args.cold_start:
-        global_switch_model_dir = build_global_switch_trace(switch_model_dir)
+        global_switch_model_dir = build_global_switch_trace(switch_model_dir, work_dir)
     elif not os.path.isdir(switch_model_dir):
         print(f"[WARN] switch_model directory does not exist: {switch_model_dir} (the path will still be passed through -G)")
 
@@ -1428,17 +1397,18 @@ def main() -> None:
     if hide_scene is None:
         raise RuntimeError("no trace pairs generated")
     if args.repeat > 1:
-        print(">>> repeat qoe_test seeds: " + ", ".join(map(str, repeat_seeds)))
+        print(">>> repeat run_test seeds: " + ", ".join(map(str, repeat_seeds)))
     client_download_videos = download_video_count(args)
 
     total_pairs = len(pairs)
     args.only_groups = parse_group_selection(args.only_group, total_pairs)
 
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-    result_dir = args.out_dir or f"stats_{timestamp}"
+    result_dir = args.out_dir or str(PROJECT_ROOT / "result" / f"stats_{timestamp}")
     os.makedirs(result_dir, exist_ok=True)
     abr_decision_traces: Dict[str, str] = {}
-    abr_decision_dir = os.path.join(result_dir, "abr_decisions")
+    # Parallel players chdir to private runtime directories before opening -z.
+    abr_decision_dir = os.path.abspath(os.path.join(result_dir, "abr_decisions"))
     if args.lock_abr_decisions:
         os.makedirs(abr_decision_dir, exist_ok=True)
 
@@ -1456,6 +1426,7 @@ def main() -> None:
 
         it_lb, it_rw, it_k, it_h, it_sk, it_ap = choose_iterables(args)
         it_cold_start = cold_start_modes(args)
+        it_interval = smdp_run_intervals(args)
         loss_values = LOSS_RATES if args.loss else [0.0]
 
         def write_result_rows(rows: Dict[str, List]) -> None:
@@ -1476,84 +1447,81 @@ def main() -> None:
                 ))
                 for index, model in enumerate(models):
                     gamora_handles[model] = start_gamora_policy_server(
-                        result_dir, model, instance=f"serial_{index}",
+                        work_dir, model, instance=f"serial_{index}",
                         startup_timeout=args.gamora_startup_timeout)
 
             if args.jobs > 1:
-                specs_by_group: Dict[int, List[Dict[str, Any]]] = defaultdict(list)
+                specs_by_repeat: Dict[int, List[Dict[str, Any]]] = defaultdict(list)
                 run_idx = 0
 
-                for (pair_group_idx, scene, wifi_up, wifi_down,
-                     cell_up, cell_down, wifi_rtt, lte_rtt, seed_e) in pairs:
-                    if (
-                        args.only_groups is not None
-                        and pair_group_idx not in args.only_groups
-                    ):
-                        continue
-
-                    for (resource_case, lb_val, rw_val, k_val, h_val,
-                         smdp_k_val, loss_val, cold_start_mode) in product(
-                            resource_cases, it_lb, it_rw, it_k, it_h, it_sk,
-                            loss_values, it_cold_start,
-                    ):
-                        for mode_name, extra in modes:
-                            for cca in cca_values:
-                                result_mode_name = (
-                                    mode_name if cca is None
-                                    else f"{mode_name}-{CCA_NAMES[cca]}"
-                                )
-                                amphi_mode = mode_uses_amphi(extra)
-                                prob_values = it_ap if (
-                                    args.amphi_prob_sweep and amphi_mode
-                                ) else [AMPHI_MIN_PLAY_PROB_DEFAULT]
-
-                                for amphi_prob_val in prob_values:
-                                    cli_common = dict(CLIENT_ARGS, **{
-                                        "-O": str(int(rw_val) * 1024 * 1024),
-                                        "-K": str(k_val),
-                                        "-B": str(client_download_videos),
-                                    })
-                                    if args.h_sweep:
-                                        cli_common["-H"] = str(int(h_val))
-                                    cli_common["-J"] = str(int(smdp_k_val))
-                                    if args.fast_swipe is not None:
-                                        cli_common["-k"] = (
-                                            f"{float(args.fast_swipe):g}"
-                                        )
-                                    if args.user_ops:
-                                        cli_common["-e"] = ""
-                                    if args.abr:
-                                        cli_common["-A"] = ""
-
-                                    cli_common.update(extra)
-                                    if cca is not None:
-                                        cli_common["-c"] = cca
-                                    if amphi_mode:
-                                        cli_common["-u"] = (
-                                            f"{float(amphi_prob_val):g}"
-                                        )
-                                        result_amphi_prob_val = amphi_prob_val
-                                    else:
-                                        result_amphi_prob_val = None
-
-                                    sweep_tag = (
-                                        build_resource_log_tag(
-                                            args,
-                                            str(resource_case["label"]),
-                                        )
-                                        + build_sweep_log_tag(
-                                            args, mode_name, lb_val, rw_val,
-                                            k_val, h_val, loss_val,
-                                            smdp_k_val,
-                                            result_amphi_prob_val,
-                                            cold_start_mode,
-                                        )
+                for repeat_idx in range(1, args.repeat + 1):
+                    for pair_group_idx in pairs_by_repeat[repeat_idx]:
+                        if (args.only_groups is not None
+                                and pair_group_idx not in args.only_groups):
+                            continue
+                        for (resource_case, lb_val, rw_val, k_val, h_val,
+                             smdp_k_val, loss_val, cold_start_mode, interval_ms) in product(
+                                resource_cases, it_lb, it_rw, it_k, it_h, it_sk,
+                                loss_values, it_cold_start, it_interval,
+                        ):
+                            for mode_name, extra in modes:
+                                for cca in cca_values:
+                                    result_mode_name = (
+                                        mode_name if cca is None
+                                        else f"{mode_name}-{CCA_NAMES[cca]}"
                                     )
-                                    is_single_path = "-M" not in cli_common
+                                    amphi_mode = mode_uses_amphi(extra)
+                                    prob_values = it_ap if (
+                                        args.amphi_prob_sweep and amphi_mode
+                                    ) else [AMPHI_MIN_PLAY_PROB_DEFAULT]
 
-                                    for repeat_idx in range(
-                                        1, args.repeat + 1
-                                    ):
+                                    for amphi_prob_val in prob_values:
+                                        cli_common = dict(CLIENT_ARGS, **{
+                                            "-O": str(int(rw_val) * 1024 * 1024),
+                                            "-K": str(k_val),
+                                            "-B": str(client_download_videos),
+                                        })
+                                        if args.h_sweep:
+                                            cli_common["-H"] = str(int(h_val))
+                                        cli_common["-J"] = str(int(smdp_k_val))
+                                        if interval_ms is not None:
+                                            cli_common["-T"] = str(interval_ms)
+                                        if args.fast_swipe is not None:
+                                            cli_common["-k"] = (
+                                                f"{float(args.fast_swipe):g}"
+                                            )
+                                        if args.user_ops:
+                                            cli_common["-e"] = ""
+                                        if args.abr:
+                                            cli_common["-A"] = ""
+
+                                        cli_common.update(extra)
+                                        if cca is not None:
+                                            cli_common["-c"] = cca
+                                        if amphi_mode:
+                                            cli_common["-u"] = (
+                                                f"{float(amphi_prob_val):g}"
+                                            )
+                                            result_amphi_prob_val = amphi_prob_val
+                                        else:
+                                            result_amphi_prob_val = None
+
+                                        sweep_tag = (
+                                            build_resource_log_tag(
+                                                args,
+                                                str(resource_case["label"]),
+                                            )
+                                            + build_sweep_log_tag(
+                                                args, mode_name, lb_val, rw_val,
+                                                k_val, h_val, loss_val,
+                                                smdp_k_val,
+                                                result_amphi_prob_val,
+                                                cold_start_mode,
+                                                interval_ms,
+                                            )
+                                        )
+                                        is_single_path = "-M" not in cli_common
+
                                         (
                                             _source_group_idx,
                                             scene,
@@ -1589,7 +1557,8 @@ def main() -> None:
                                             cell_down,
                                         )
                                         abr_lock_key = abr_lock_decision_key(
-                                            sample_group_idx, sweep_tag, cca)
+                                            pair_group_idx, sweep_tag, cca,
+                                            repeat_qoe_seed(repeat_seeds, repeat_idx))
                                         if is_single_path:
                                             use_cell_trace = scene.startswith(
                                                 "cellular_")
@@ -1636,8 +1605,8 @@ def main() -> None:
                                             lte_loss_run = lte_loss
                                             log_tag = sweep_tag
 
-                                        specs_by_group[
-                                            sample_group_idx
+                                        specs_by_repeat[
+                                            repeat_idx
                                         ].append({
                                             "run_idx": run_idx,
                                             "pair_group_idx": sample_group_idx,
@@ -1664,6 +1633,7 @@ def main() -> None:
                                             "h_val": h_val,
                                             "loss_val": loss_val,
                                             "smdp_k_val": smdp_k_val,
+                                            "smdp_run_interval_ms": interval_ms,
                                             "amphi_prob_val":
                                                 result_amphi_prob_val,
                                             "repeat_idx": repeat_idx,
@@ -1691,22 +1661,11 @@ def main() -> None:
                         "parallel run expansion mismatch: "
                         f"built={run_idx}, expected={total_runs}"
                     )
-                if not specs_by_group:
+                if not specs_by_repeat:
                     raise RuntimeError("no experiment groups selected")
-                indexed_runs = assign_parallel_run_indices(specs_by_group)
-                if indexed_runs != total_runs:
-                    raise RuntimeError(
-                        "parallel run indexing mismatch: "
-                        f"indexed={indexed_runs}, expected={total_runs}"
-                    )
-
-                parallel_scope, worker_count = choose_parallel_layout(
+                worker_count = min(
                     args.jobs,
-                    len(modes),
-                    [
-                        len(group_specs)
-                        for group_specs in specs_by_group.values()
-                    ],
+                    max(len(specs) for specs in specs_by_repeat.values()),
                 )
                 if args.port_base + worker_count - 1 > 65535:
                     raise RuntimeError(
@@ -1715,12 +1674,17 @@ def main() -> None:
                         f"{args.port_base + worker_count - 1}"
                     )
 
-                runtime_parent = os.path.join(SCRIPT_DIR, "tmp")
-                os.makedirs(runtime_parent, exist_ok=True)
-                runtime_root = tempfile.mkdtemp(
-                    prefix=f"qoe_{timestamp}_",
-                    dir=runtime_parent,
-                )
+                resource_cpu_sets = None
+                if args.resource_usage:
+                    resource_cpu_sets = host_partition_cpus(worker_count)
+                    if resource_cpu_sets is None:
+                        resource_cpu_sets = partition_resource_cpus(worker_count)
+                if resource_cpu_sets is not None:
+                    for slot, cpus in enumerate(resource_cpu_sets):
+                        print(f">>> resource worker {slot}: CPUs {','.join(map(str, cpus))}")
+
+                runtime_root = os.path.join(work_dir, "parallel")
+                os.mkdir(runtime_root)
                 port_pool: queue.Queue[int] = queue.Queue()
                 for offset in range(worker_count):
                     port_pool.put(args.port_base + offset)
@@ -1728,11 +1692,15 @@ def main() -> None:
                 decision_lock = threading.Lock()
                 process_registry = ActiveProcessRegistry()
 
+                group_ids = {
+                    spec["pair_group_idx"]
+                    for specs in specs_by_repeat.values()
+                    for spec in specs
+                }
                 progress.message(
                     ">>> QoE parallel start: "
                     f"runs={total_runs} workers={worker_count} "
-                    f"layout={parallel_scope} "
-                    f"groups={format_group_ids(specs_by_group)} "
+                    f"groups={format_group_ids(group_ids)} "
                     f"modes={','.join(name for name, _extra in modes)}"
                 )
 
@@ -1753,6 +1721,7 @@ def main() -> None:
                     port: int,
                     attempt: int,
                     gamora_socket: Optional[str],
+                    policy_pid: Optional[int] = None,
                 ) -> Optional[Dict[str, List]]:
                     lock_reference = bool(spec.get("lock_reference"))
                     repeat_tag = (
@@ -1813,6 +1782,8 @@ def main() -> None:
                     delta_out = ""
                     run_error: Optional[Exception] = None
                     cli_text = ""
+                    resource_recorder = None
+                    resource_metrics = None
                     try:
                         srv, drainer = start_demo_server(
                             run_server_args,
@@ -1821,6 +1792,13 @@ def main() -> None:
                             extra_env=run_env or None,
                         )
                         try:
+                            if args.resource_usage:
+                                resource_dir = os.path.join(result_dir, "resource_raw")
+                                os.makedirs(resource_dir, exist_ok=True)
+                                resource_time_path = os.path.abspath(os.path.join(
+                                    resource_dir, f"{os.path.splitext(log_name)[0]}.time"))
+                                resource_recorder = ResourceUsageRecorder(int(srv.pid), policy_pid)
+                                run_env["XQC_RESOURCE_METRICS_FILE"] = resource_time_path
                             (client_metrics, delay_str, bandwidth_val,
                              cli_text, buffer_levels) = run_shell(
                                 str(spec["cell_up"]),
@@ -1837,6 +1815,7 @@ def main() -> None:
                                 first_path=first_path,
                                 log_path=log_path,
                                 run_dir=runtime_dir,
+                                parallel=True,
                                 stream_output=False,
                                 quiet=True,
                                 timeout_sec=float(args.timeout),
@@ -1845,6 +1824,11 @@ def main() -> None:
                                 process_registry=process_registry,
                                 extra_env=run_env or None,
                             )
+                            if resource_recorder is not None:
+                                resource_metrics = resource_recorder.finish(resource_time_path)
+                                resource_metrics["resource_jobs"] = worker_count
+                                resource_metrics["resource_cpu_affinity"] = ",".join(
+                                    map(str, resource_cpu_sets[port - args.port_base]))
                         except Exception as exc:
                             run_error = exc
                         if run_error is None:
@@ -1853,6 +1837,8 @@ def main() -> None:
                     except Exception as exc:
                         run_error = exc
                     finally:
+                        if resource_recorder is not None:
+                            resource_recorder.close()
                         if drainer is not None:
                             delta_out += read_server_delta(drainer)
                         stop_demo_server(srv, isolated=True)
@@ -1999,6 +1985,8 @@ def main() -> None:
                         client_transport_log=client_transport_log,
                         server_transport_log=server_transport_log,
                         cold_start_mode=str(spec["cold_start_mode"]),
+                        smdp_run_interval_ms=spec["smdp_run_interval_ms"],
+                        resource_metrics=resource_metrics,
                     )
                     shutil.rmtree(runtime_dir, ignore_errors=True)
                     return rows
@@ -2026,14 +2014,17 @@ def main() -> None:
                             gamora_socket = None
                             if spec["cli_args"].get("-Q") == "gamora":
                                 gamora_handle = start_gamora_policy_server(
-                                    result_dir,
+                                    work_dir,
                                     str(spec["gamora_model"]),
                                     instance=f"run_{int(spec['run_idx']):06d}",
                                     startup_timeout=args.gamora_startup_timeout,
                                 )
                                 gamora_socket = gamora_handle[2]
                             rows = execute_parallel_spec(
-                                spec, port, attempt, gamora_socket)
+                                spec, port, attempt, gamora_socket,
+                                int(gamora_handle[0].pid)
+                                if args.resource_usage and gamora_handle else None,
+                            )
                             elapsed = time.monotonic() - started_at
                             progress.message(
                                 f"[DONE] {case_label} elapsed={elapsed:.1f}s"
@@ -2066,50 +2057,19 @@ def main() -> None:
                 ) -> Tuple[Optional[int], Optional[Dict[str, List]]]:
                     port = port_pool.get()
                     try:
-                        rows = execute_parallel_with_retry(spec, port)
+                        cpus = (resource_cpu_sets[port - args.port_base]
+                                if resource_cpu_sets is not None else None)
+                        if args.resource_usage:
+                            with host_worker_cpuset(port - args.port_base):
+                                with resource_cpu_affinity(cpus):
+                                    rows = execute_parallel_with_retry(spec, port)
+                        else:
+                            rows = execute_parallel_with_retry(spec, port)
                         if rows is None:
                             return None, None
                         return int(spec["run_idx"]), rows
                     finally:
                         port_pool.put(port)
-
-                def parallel_group_waves(
-                    group_specs: List[Dict[str, Any]],
-                ) -> List[List[Dict[str, Any]]]:
-                    ordered_specs = order_parallel_group_specs(group_specs)
-                    return build_parallel_abr_lock_waves(
-                        ordered_specs, args.lock_abr_decisions)
-
-                def execute_parallel_group(
-                    group_specs: List[Dict[str, Any]],
-                ) -> List[Tuple[int, Dict[str, List]]]:
-                    completed: List[Tuple[int, Dict[str, List]]] = []
-                    for wave in parallel_group_waves(group_specs):
-                        for spec in wave:
-                            completed_idx, rows = execute_parallel_case(spec)
-                            if completed_idx is not None and rows is not None:
-                                completed.append((completed_idx, rows))
-                    return completed
-
-                def mixed_group_waves() -> List[List[Dict[str, Any]]]:
-                    waves_by_group = {
-                        group_idx: parallel_group_waves(
-                            specs_by_group[group_idx])
-                        for group_idx in sorted(specs_by_group)
-                    }
-                    wave_count = max(
-                        len(waves)
-                        for waves in waves_by_group.values()
-                    )
-                    return [
-                        [
-                            spec
-                            for group_idx in sorted(waves_by_group)
-                            if wave_idx < len(waves_by_group[group_idx])
-                            for spec in waves_by_group[group_idx][wave_idx]
-                        ]
-                        for wave_idx in range(wave_count)
-                    ]
 
                 cleanup_runtime_processes()
                 executor = ThreadPoolExecutor(max_workers=worker_count)
@@ -2132,48 +2092,22 @@ def main() -> None:
 
                 interrupted = False
                 try:
-                    if parallel_scope == "across-groups":
-                        group_futures = [
-                            executor.submit(
-                                execute_parallel_group,
-                                specs_by_group[group_idx],
-                            )
-                            for group_idx in sorted(specs_by_group)
-                        ]
-                        active_futures = group_futures
-                        for future in as_completed(group_futures):
-                            for completed_idx, rows in future.result():
-                                store_parallel_result(completed_idx, rows)
-                        active_futures = []
-
-                    elif parallel_scope == "mixed-groups":
-                        for wave in mixed_group_waves():
-                            wave_futures = [
+                    # Keep construction order: repeat -> parameters/modes ->
+                    # network groups. Each repeat is a completion barrier;
+                    # ABR references must finish before its measured cases.
+                    for repeat_specs in specs_by_repeat.values():
+                        for wave in build_parallel_abr_lock_waves(
+                            repeat_specs, args.lock_abr_decisions,
+                            set(abr_decision_traces),
+                        ):
+                            active_futures = [
                                 executor.submit(execute_parallel_case, spec)
                                 for spec in wave
                             ]
-                            active_futures = wave_futures
-                            for future in as_completed(wave_futures):
+                            for future in as_completed(active_futures):
                                 completed_idx, rows = future.result()
                                 store_parallel_result(completed_idx, rows)
                             active_futures = []
-
-                    else:
-                        for group_idx in sorted(specs_by_group):
-                            for wave in parallel_group_waves(
-                                specs_by_group[group_idx]
-                            ):
-                                wave_futures = [
-                                    executor.submit(
-                                        execute_parallel_case, spec)
-                                    for spec in wave
-                                ]
-                                active_futures = wave_futures
-                                for future in as_completed(wave_futures):
-                                    completed_idx, rows = future.result()
-                                    store_parallel_result(
-                                        completed_idx, rows)
-                                active_futures = []
 
                     if next_run_idx != total_runs:
                         raise RuntimeError(
@@ -2244,7 +2178,9 @@ def main() -> None:
                         smdp_k_val,
                         amphi_prob_val,
                         repeat_idx: int,
-                        cold_start_mode: str) -> Tuple[Dict[str, List], float]:
+                        cold_start_mode: str,
+                        smdp_run_interval_ms: Optional[int],
+                        abr_source_group_idx: int) -> Tuple[Dict[str, List], float]:
                 nonlocal test_idx
 
                 first_path = "wifi"
@@ -2254,9 +2190,10 @@ def main() -> None:
                     f"{pair_group_idx}-{result_mode_name}{log_tag}{repeat_tag}.log"
                 )
                 log_name = re.sub(r'[^A-Za-z0-9_.\-]+', '-', log_name_raw)
-                log_path = os.path.join(LOG_DIR, log_name)
-                decision_tag = log_tag if cca is None else f"{log_tag}-cc{cca}"
-                decision_key = abr_decision_key(pair_group_idx, decision_tag)
+                log_path = os.path.join(work_dir, "xplayer_log", log_name)
+                decision_key = abr_lock_decision_key(
+                    abr_source_group_idx, log_tag, cca,
+                    repeat_qoe_seed(repeat_seeds, repeat_idx))
                 run_cli_args = dict(cli_args)
                 run_server_args = dict(SERVER_ARGS)
                 for key, value in SERVER_MODE_OVERRIDES.get(
@@ -2273,7 +2210,7 @@ def main() -> None:
                     run_cli_args["-z"] = replay_trace
                 selected_gamora_handle = None
                 run_env: Dict[str, str] = {}
-                prepare_measurement_logs()
+                prepare_measurement_logs(work_dir)
                 if args.owd_measurement:
                     run_env["XQC_OWD_MEASUREMENT"] = "1"
                     run_server_args["-l"] = "s"
@@ -2290,30 +2227,31 @@ def main() -> None:
                 master_fd = None
                 delta_out = ""
                 run_error = None
-                cpu_metrics = None
-                cpu_recorder = None
-                cpu_time_path = None
+                resource_metrics = None
+                resource_recorder = None
+                resource_time_path = None
                 try:
                     cleanup_runtime_processes()
                     srv, master_fd = start_demo_server(
                         run_server_args,
+                        run_dir=work_dir,
                         extra_env=run_env or None,
                     )
                     try:
-                        if args.cpu_usage:
-                            cpu_dir = os.path.join(result_dir, "cpu_raw")
-                            os.makedirs(cpu_dir, exist_ok=True)
-                            cpu_time_path = os.path.abspath(os.path.join(
-                                cpu_dir,
+                        if args.resource_usage:
+                            resource_dir = os.path.join(result_dir, "resource_raw")
+                            os.makedirs(resource_dir, exist_ok=True)
+                            resource_time_path = os.path.abspath(os.path.join(
+                                resource_dir,
                                 f"{os.path.splitext(log_name)[0]}.time",
                             ))
                             policy_pid = None
                             if run_cli_args.get("-Q") == "gamora":
                                 policy_pid = int(
                                     selected_gamora_handle[0].pid)
-                            cpu_recorder = CpuUsageRecorder(
+                            resource_recorder = ResourceUsageRecorder(
                                 int(srv.pid), policy_pid)
-                            run_env["XQC_CPU_METRICS_FILE"] = cpu_time_path
+                            run_env["XQC_RESOURCE_METRICS_FILE"] = resource_time_path
                         (client_metrics, delay_str, bandwidth_val,
                          cli_text, buffer_levels) = run_shell(
                             cell_up_run, cell_down_run, wifi_up_run, wifi_down_run,
@@ -2322,20 +2260,21 @@ def main() -> None:
                             bdp_factor=int(lb_val),
                             first_path=first_path,
                             log_path=log_path,
+                            run_dir=work_dir,
                             player_variant=args.player,
                             extra_env=run_env or None,
                         )
-                        if cpu_recorder is not None:
-                            assert cpu_time_path is not None
-                            cpu_metrics = cpu_recorder.finish(cpu_time_path)
+                        if resource_recorder is not None:
+                            assert resource_time_path is not None
+                            resource_metrics = resource_recorder.finish(resource_time_path)
                     except Exception as e:
                         run_error = e
                     if run_error is None:
                         wait_for_server_summary(master_fd)
                     delta_out += read_server_delta(master_fd)
                 finally:
-                    if cpu_recorder is not None:
-                        cpu_recorder.close()
+                    if resource_recorder is not None:
+                        resource_recorder.close()
                     if master_fd is not None:
                         delta_out += read_server_delta(master_fd)
                     stop_demo_server(srv)
@@ -2351,17 +2290,17 @@ def main() -> None:
                         print(f"[WARN] Failed to write server log: {e}")
 
                 if args.owd_measurement:
-                    append_measurement_logs(log_path)
+                    append_measurement_logs(log_path, work_dir)
 
                 client_transport_log, server_transport_log = (
-                    read_transport_logs()
+                    read_transport_logs(work_dir)
                 )
 
                 test_idx += 1
 
                 if run_error is not None:
                     reason = (f"{log_name}: {run_error}")
-                    fail_dir = preserve_runtime_logs(result_dir, reason)
+                    fail_dir = preserve_runtime_logs(result_dir, reason, work_dir)
                     raise RuntimeError(
                         f"{reason}\n"
                         f"[FailFast] Stopped subsequent tests and preserved logs: {fail_dir}"
@@ -2370,7 +2309,7 @@ def main() -> None:
                 runtime_error = detect_runtime_error(cli_text, delta_out)
                 if runtime_error:
                     reason = f"{log_name}: {runtime_error}"
-                    fail_dir = preserve_runtime_logs(result_dir, reason)
+                    fail_dir = preserve_runtime_logs(result_dir, reason, work_dir)
                     raise RuntimeError(
                         f"{reason}\n"
                         f"[FailFast] Stopped subsequent tests and preserved logs: {fail_dir}"
@@ -2380,7 +2319,7 @@ def main() -> None:
                     decisions = extract_abr_decisions(cli_text)
                     if not decisions:
                         reason = f"{log_name}: no ABR decisions captured for lock key {decision_key}"
-                        fail_dir = preserve_runtime_logs(result_dir, reason)
+                        fail_dir = preserve_runtime_logs(result_dir, reason, work_dir)
                         raise RuntimeError(
                             f"{reason}\n"
                             f"[FailFast] Stopped subsequent tests and preserved logs: {fail_dir}"
@@ -2401,13 +2340,13 @@ def main() -> None:
                 )
                 if abnormal_gap:
                     reason = f"{log_name}: {abnormal_gap}"
-                    abnormal_dir = preserve_abnormal_logs(result_dir, reason)
+                    abnormal_dir = preserve_abnormal_logs(result_dir, reason, work_dir)
                     print(f"[Abnormal] {reason}")
                     print(f"[Abnormal] Preserved logs for the current group: {abnormal_dir}")
 
                 archive_run_log(result_dir, log_path, log_name)
                 if args.archive_transport_logs:
-                    archive_transport_logs(result_dir, log_name)
+                    archive_transport_logs(result_dir, log_name, work_dir)
 
                 rows = build_result_rows(
                     args, mode_name, pair_group_idx, scene, hide_scene,
@@ -2417,78 +2356,81 @@ def main() -> None:
                     h_val, loss_val, smdp_k_val, amphi_prob_val,
                     repeat_idx,
                     CCA_NAMES[cca] if cca is not None else "",
-                    cpu_metrics=cpu_metrics,
+                    resource_metrics=resource_metrics,
                     resource_val=resource_label,
                     client_transport_log=client_transport_log,
                     server_transport_log=server_transport_log,
                     cold_start_mode=cold_start_mode,
+                    smdp_run_interval_ms=smdp_run_interval_ms,
                 )
                 return rows, float(client_metrics.get("qoe", 0.0))
 
-            for (pair_group_idx, scene, wifi_up, wifi_down,
-                 cell_up, cell_down, wifi_rtt, lte_rtt, seed_e) in pairs:
-                if args.only_groups is not None and pair_group_idx not in args.only_groups:
-                    continue
-
-                for (resource_case, lb_val, rw_val, k_val, h_val,
-                     smdp_k_val, loss_val, cold_start_mode) in product(
-                        resource_cases, it_lb, it_rw, it_k, it_h, it_sk,
-                        loss_values, it_cold_start,
-                ):
-                    expanded_modes = (
-                        (
-                            mode_name,
-                            extra,
-                            cca,
-                            mode_name if cca is None
-                            else f"{mode_name}-{CCA_NAMES[cca]}",
-                        )
-                        for mode_name, extra in modes
-                        for cca in cca_values
-                    )
-                    for mode_name, extra, cca, result_mode_name in expanded_modes:
-                        amphi_mode = mode_uses_amphi(extra)
-                        prob_values = it_ap if (
-                            args.amphi_prob_sweep and amphi_mode
-                        ) else [AMPHI_MIN_PLAY_PROB_DEFAULT]
-                        for amphi_prob_val in prob_values:
-                            cli_common = dict(CLIENT_ARGS, **{
-                                "-O": str(int(rw_val) * 1024 * 1024),
-                                "-K": str(k_val),
-                                "-B": str(client_download_videos),
-                            })
-
-                            if args.h_sweep:
-                                cli_common["-H"] = str(int(h_val))
-                            cli_common["-J"] = str(int(smdp_k_val))
-                            if args.fast_swipe is not None:
-                                cli_common["-k"] = f"{float(args.fast_swipe):g}"
-                            if args.user_ops:
-                                cli_common["-e"] = ""
-                            if args.abr:
-                                cli_common["-A"] = ""
-
-                            cli_common.update(extra)
-                            if cca is not None:
-                                cli_common["-c"] = cca
-                            if amphi_mode:
-                                cli_common["-u"] = f"{float(amphi_prob_val):g}"
-                                result_amphi_prob_val = amphi_prob_val
-                            else:
-                                result_amphi_prob_val = None
-                            is_single_path = ("-M" not in cli_common)
-                            sweep_tag = (
-                                build_resource_log_tag(
-                                    args, str(resource_case["label"])
-                                )
-                                + build_sweep_log_tag(
-                                    args, mode_name, lb_val, rw_val, k_val,
-                                    h_val, loss_val, smdp_k_val,
-                                    result_amphi_prob_val,
-                                    cold_start_mode,
-                                )
+            for repeat_idx in range(1, args.repeat + 1):
+                for pair_group_idx in pairs_by_repeat[repeat_idx]:
+                    if (args.only_groups is not None
+                            and pair_group_idx not in args.only_groups):
+                        continue
+                    for (resource_case, lb_val, rw_val, k_val, h_val,
+                         smdp_k_val, loss_val, cold_start_mode, interval_ms) in product(
+                            resource_cases, it_lb, it_rw, it_k, it_h, it_sk,
+                            loss_values, it_cold_start, it_interval,
+                    ):
+                        expanded_modes = (
+                            (
+                                mode_name,
+                                extra,
+                                cca,
+                                mode_name if cca is None
+                                else f"{mode_name}-{CCA_NAMES[cca]}",
                             )
-                            for repeat_idx in range(1, args.repeat + 1):
+                            for mode_name, extra in modes
+                            for cca in cca_values
+                        )
+                        for mode_name, extra, cca, result_mode_name in expanded_modes:
+                            amphi_mode = mode_uses_amphi(extra)
+                            prob_values = it_ap if (
+                                args.amphi_prob_sweep and amphi_mode
+                            ) else [AMPHI_MIN_PLAY_PROB_DEFAULT]
+                            for amphi_prob_val in prob_values:
+                                cli_common = dict(CLIENT_ARGS, **{
+                                    "-O": str(int(rw_val) * 1024 * 1024),
+                                    "-K": str(k_val),
+                                    "-B": str(client_download_videos),
+                                })
+
+                                if args.h_sweep:
+                                    cli_common["-H"] = str(int(h_val))
+                                cli_common["-J"] = str(int(smdp_k_val))
+                                if interval_ms is not None:
+                                    cli_common["-T"] = str(interval_ms)
+                                if args.fast_swipe is not None:
+                                    cli_common["-k"] = f"{float(args.fast_swipe):g}"
+                                if args.user_ops:
+                                    cli_common["-e"] = ""
+                                if args.abr:
+                                    cli_common["-A"] = ""
+
+                                cli_common.update(extra)
+                                if cca is not None:
+                                    cli_common["-c"] = cca
+                                if amphi_mode:
+                                    cli_common["-u"] = f"{float(amphi_prob_val):g}"
+                                    result_amphi_prob_val = amphi_prob_val
+                                else:
+                                    result_amphi_prob_val = None
+                                is_single_path = ("-M" not in cli_common)
+                                sweep_tag = (
+                                    build_resource_log_tag(
+                                        args, str(resource_case["label"])
+                                    )
+                                    + build_sweep_log_tag(
+                                        args, mode_name, lb_val, rw_val, k_val,
+                                        h_val, loss_val, smdp_k_val,
+                                        result_amphi_prob_val,
+                                        cold_start_mode,
+                                        interval_ms,
+                                    )
+                                )
                                 (
                                     _source_group_idx,
                                     scene,
@@ -2542,6 +2484,8 @@ def main() -> None:
                                         h_val, loss_val, smdp_k_val,
                                         result_amphi_prob_val, repeat_idx,
                                         cold_start_mode,
+                                        interval_ms,
+                                        pair_group_idx,
                                     )
                                     write_result_rows(row)
                                     progress.update(1)
@@ -2562,6 +2506,8 @@ def main() -> None:
                                     h_val, loss_val, smdp_k_val,
                                     result_amphi_prob_val, repeat_idx,
                                     cold_start_mode,
+                                    interval_ms,
+                                    pair_group_idx,
                                 )
                                 write_result_rows(row)
                                 progress.update(1)
@@ -2575,7 +2521,7 @@ def main() -> None:
             fh.close()
 
     print(f">>> Completed; results written to: {result_dir}")
-    print(f">>> Per-run client output logs written to: {LOG_DIR}")
+    print(f">>> Per-run client output logs written to: {result_dir}/run_logs")
 
 
 def cli() -> None:

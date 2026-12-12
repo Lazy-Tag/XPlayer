@@ -44,8 +44,7 @@ except ImportError:
 
 
 DEFAULT_INPUT = (
-    Path(__file__).resolve().parents[1]
-    / "result_nsdi27"
+    (Path(__file__).resolve().parents[2] / "result")
     / "motivation"
     / "preload_switch_replay.csv"
 )
@@ -263,7 +262,7 @@ def plot_cdf(
     ax.set_xlim(0.0, 105.0)
     ax.set_ylim(0.0, 1.0)
     ax.xaxis.set_major_locator(ticker.FixedLocator([0, 20, 40, 60, 80, 100]))
-    ax.xaxis.set_major_formatter(ticker.PercentFormatter(xmax=100, decimals=0))
+    ax.xaxis.set_major_formatter(ticker.FormatStrFormatter("%.0f"))
     ax.yaxis.set_major_locator(
         ticker.FixedLocator([0.0, 0.2, 0.4, 0.6, 0.8, 1.0])
     )
@@ -279,7 +278,7 @@ def plot_cdf(
         alpha=1.0,
     )
     ax.set_axisbelow(True)
-    ax.set_xlabel("Preload Mismatch Rate", fontsize=AXIS_LABEL_FONTSIZE)
+    ax.set_xlabel("Preload Mismatch Rate (%)", fontsize=AXIS_LABEL_FONTSIZE, x=0.40)
     ax.set_ylabel("CDF", fontsize=AXIS_LABEL_FONTSIZE)
     if show_better_arrow:
         add_better_arrow(ax)

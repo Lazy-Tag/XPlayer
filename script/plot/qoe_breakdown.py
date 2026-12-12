@@ -1,20 +1,8 @@
-#!/usr/bin/env python3
-"""Plot QoE breakdown bars from current qoe_test.py split result tables.
-
-Input can be a stats directory produced by qoe_test.py, a merged CSV, or a glob.
-For split stats directories, qoe.csv and waste_rate.csv are enough for this plot;
-transport.csv and others.csv are merged when present so the loader also accepts
-complete result directories.
-
-Only canonical test names ending in ``-XLINK``, names in the ``Amphi``
-family, and the single-path baselines ``DA-S``, ``DE-S``, and ``GA-S`` are
-printed and plotted.
-"""
+"""Shared QoE statistics and plotting helpers for ablation and real-world figures."""
 
 from __future__ import annotations
 
 import argparse
-import glob
 import json
 import math
 from pathlib import Path
@@ -45,7 +33,6 @@ try:
         YTICK_FONTSIZE,
         apply_plot_style,
         bar_style,
-        enable_quiet_mode,
     )
 except ImportError:
     from .plot_config import (
@@ -59,44 +46,8 @@ except ImportError:
         YTICK_FONTSIZE,
         apply_plot_style,
         bar_style,
-        enable_quiet_mode,
     )
 
-
-SPLIT_RESULT_TABLES = ("qoe", "waste_rate", "transport", "others")
-INPUT_SOURCE_COLUMN = "_input_source"
-RESULT_KEY_COLUMNS = [
-    "test_name",
-    "group",
-    "scene",
-    "horizon",
-    "avg_smdp_cost_ms",
-    "loss_rate",
-    "link_buf",
-    "recv_win",
-    "I",
-    "lambda",
-    "K",
-    "smdp_k",
-    "amphi_min_play_prob",
-    "cold_start",
-    "repeat",
-]
-
-REPEAT_MEDIAN_KEY_COLUMNS = [
-    INPUT_SOURCE_COLUMN,
-    *[
-        col for col in RESULT_KEY_COLUMNS
-        if col not in {"avg_smdp_cost_ms", "repeat"}
-    ],
-]
-
-DEFAULT_GROUPS = [
-    "Dashlet-XLINK",
-    "DeLoad-XLINK",
-    "Gamora-XLINK",
-    "Amphi",
-]
 
 SINGLE_PATH_BASELINE_GROUPS = ("DA-S", "DE-S", "GA-S")
 
@@ -119,29 +70,6 @@ QOE_DETAIL_METRIC_KEYS = {
     "switch_pen": "switch",
     "rebuffering_time": "rebuffering",
     "ttff": "ttff",
-}
-
-LABEL_ALIASES = {
-    "AMPHI": "Amphi",
-    "amphi": "Amphi",
-    "Amphi": "Amphi",
-    "AMPHI-S": "Amphi-S",
-    "amphi-s": "Amphi-S",
-    "S-S": "DA-S",
-    "L-S": "DE-S",
-    "DA-M": "Dashlet-MinRTT",
-    "DA-X": "Dashlet-XLINK",
-    "DA-C": "Dashlet-XLINK",
-    "DE-M": "DeLoad-MinRTT",
-    "DE-X": "DeLoad-XLINK",
-    "DE-C": "DeLoad-XLINK",
-    "GA-M": "Gamora-MinRTT",
-    "GA-X": "Gamora-XLINK",
-    "GA-C": "Gamora-XLINK",
-    "S-M": "Dashlet-MinRTT",
-    "L-M": "DeLoad-MinRTT",
-    "S-X": "Dashlet-XLINK",
-    "L-X": "DeLoad-XLINK",
 }
 
 apply_plot_style()
@@ -175,116 +103,11 @@ GROUP_STYLES = {
 }
 
 
-def is_breakdown_group(group: str) -> bool:
-    return (
-        group.endswith("-XLINK")
-        or group.startswith("Amphi")
-        or group in SINGLE_PATH_BASELINE_GROUPS
-    )
-
-
 def is_baseline_group(group: str) -> bool:
     return (
         group.endswith("-XLINK")
         or group in SINGLE_PATH_BASELINE_GROUPS
     )
-
-
-def expand_input_paths(paths: Sequence[str]) -> List[Path]:
-    expanded: List[Path] = []
-    for item in paths:
-        matches = [Path(p) for p in glob.glob(item)]
-        if matches:
-            expanded.extend(matches)
-        else:
-            expanded.append(Path(item))
-
-    seen = set()
-    unique: List[Path] = []
-    for path in expanded:
-        resolved = path.resolve()
-        if resolved not in seen:
-            seen.add(resolved)
-            unique.append(path)
-    return unique
-
-
-def normalize_result_columns(df: pd.DataFrame) -> pd.DataFrame:
-    df = df.copy()
-    if "avg_qoe" in df.columns and "qoe" not in df.columns:
-        df["qoe"] = df["avg_qoe"]
-    if "avg_waste_rate" in df.columns and "waste_rate" not in df.columns:
-        df["waste_rate"] = df["avg_waste_rate"]
-    if "test_name" in df.columns:
-        df["test_name"] = df["test_name"].map(canonical_label)
-    return df
-
-
-def read_result_table(path: Path, table_name: str) -> pd.DataFrame | None:
-    file_path = path / f"{table_name}.csv"
-    if not file_path.exists():
-        return None
-
-    df = pd.read_csv(file_path)
-    if "details" in df.columns:
-        df = df.rename(columns={"details": f"{table_name}_details"})
-    return normalize_result_columns(df)
-
-
-def merge_result_tables(frames: Sequence[pd.DataFrame]) -> pd.DataFrame:
-    if not frames:
-        raise ValueError("no result tables found")
-
-    merged = frames[0]
-    for frame in frames[1:]:
-        keys = [col for col in RESULT_KEY_COLUMNS if col in merged.columns and col in frame.columns]
-        if not keys:
-            keys = ["test_name"]
-
-        overlap = [col for col in frame.columns if col in merged.columns and col not in keys]
-        frame = frame.drop(columns=overlap)
-        merged = pd.merge(merged, frame, on=keys, how="outer")
-    return normalize_result_columns(merged)
-
-
-def load_result_dataframe(input_path: Path) -> pd.DataFrame:
-    if input_path.is_dir():
-        frames = [
-            frame
-            for table in SPLIT_RESULT_TABLES
-            if (frame := read_result_table(input_path, table)) is not None
-        ]
-        return merge_result_tables(frames)
-
-    if input_path.suffix.lower() == ".csv":
-        return normalize_result_columns(pd.read_csv(input_path))
-
-    raise ValueError(f"unsupported input path: {input_path}")
-
-
-def load_results(paths: Sequence[str]) -> pd.DataFrame:
-    frames: List[pd.DataFrame] = []
-    for path in expand_input_paths(paths):
-        frame = load_result_dataframe(path).copy()
-        frame[INPUT_SOURCE_COLUMN] = str(path.resolve())
-        frames.append(frame)
-
-    if not frames:
-        raise ValueError("no input data loaded")
-    return normalize_result_columns(pd.concat(frames, ignore_index=True, sort=False))
-
-
-def filter_max_group(df: pd.DataFrame, max_group: int | None) -> pd.DataFrame:
-    if max_group is None:
-        return df
-    if "group" not in df.columns:
-        raise KeyError("--max-group requires a group column")
-
-    group_values = pd.to_numeric(df["group"], errors="coerce")
-    out = df[group_values <= max_group].copy()
-    if out.empty:
-        raise ValueError(f"no rows found with group <= {max_group}")
-    return out
 
 
 def parse_video_range(raw: str | None) -> Tuple[int, int | None] | None:
@@ -394,6 +217,15 @@ def apply_video_range(df: pd.DataFrame,
     for idx, cell in out[qoe_details_col].items():
         items = filtered_detail_items(cell, video_range)
         for column, detail_key in QOE_DETAIL_METRIC_KEYS.items():
+            if column in {"avg_bitrate", "avg_vmaf"} and items and all(
+                "played_time" in item and detail_key in item for item in items
+            ):
+                total_time = sum(float(item["played_time"]) for item in items)
+                out.at[idx, column] = (
+                    sum(float(item[detail_key]) * float(item["played_time"])
+                        for item in items) / total_time if total_time > 0 else 0.0
+                )
+                continue
             out.at[idx, column] = mean_or_nan(
                 finite_detail_values(items, detail_key)
             )
@@ -406,54 +238,6 @@ def apply_video_range(df: pd.DataFrame,
             )
 
     return out
-
-
-def collapse_repeat_median(df: pd.DataFrame) -> pd.DataFrame:
-    if "repeat" not in df.columns:
-        return df.copy()
-
-    keys = [col for col in REPEAT_MEDIAN_KEY_COLUMNS if col in df.columns]
-    if not keys:
-        raise ValueError("--repeat-median requires at least one grouping column")
-
-    rows: List[Dict[str, object]] = []
-    for _key, subset in df.groupby(keys, dropna=False, sort=False):
-        row: Dict[str, object] = {}
-        for col in df.columns:
-            if col == "repeat":
-                continue
-
-            if col in keys:
-                row[col] = subset[col].iloc[0]
-                continue
-
-            numeric = pd.to_numeric(subset[col], errors="coerce")
-            if numeric.notna().any():
-                row[col] = float(numeric.median())
-                continue
-
-            non_na = subset[col].dropna()
-            row[col] = non_na.iloc[0] if len(non_na) else np.nan
-
-        rows.append(row)
-
-    if not rows:
-        return df.drop(columns=["repeat"]).copy()
-    return normalize_result_columns(pd.DataFrame(rows))
-
-
-def canonical_label(label: object) -> object:
-    if not isinstance(label, str):
-        return label
-    normalized = label.strip()
-    if normalized in LABEL_ALIASES:
-        return LABEL_ALIASES[normalized]
-    lowered = normalized.casefold()
-    if lowered.startswith("deload"):
-        return f"DeLoad{normalized[6:]}"
-    if lowered.startswith("amphi"):
-        return f"Amphi{normalized[5:]}"
-    return normalized
 
 
 def numeric_values(df: pd.DataFrame, column: str, clamp01: bool = False) -> np.ndarray:
@@ -527,44 +311,6 @@ def collect_stats(
 
         stats[column] = metric_stats
     return stats, norm_factors
-
-
-def present_groups(df: pd.DataFrame, requested: Sequence[str]) -> List[str]:
-    available = set(df["test_name"].dropna().astype(str))
-    return [
-        canonical_label(group)
-        for group in requested
-        if is_breakdown_group(canonical_label(group))
-        and canonical_label(group) in available
-    ]
-
-
-def available_groups_in_order(df: pd.DataFrame) -> List[str]:
-    available = {
-        group
-        for group in df["test_name"].dropna().astype(str)
-        if is_breakdown_group(group)
-    }
-    known_XLINK = [
-        group for group in DEFAULT_GROUPS
-        if group.endswith("-XLINK") and group in available
-    ]
-    extra_XLINK = sorted(
-        group for group in available
-        if group.endswith("-XLINK") and group not in known_XLINK
-    )
-    ordered = known_XLINK + extra_XLINK
-    if "Amphi" in available:
-        ordered.append("Amphi")
-    ordered.extend(sorted(
-        group for group in available
-        if group.startswith("Amphi") and group != "Amphi"
-    ))
-    ordered.extend(
-        group for group in SINGLE_PATH_BASELINE_GROUPS
-        if group in available
-    )
-    return ordered
 
 
 def output_paths(output: str) -> Tuple[Path, Path]:
@@ -673,6 +419,9 @@ def plot_breakdown(
                 )
 
     y_top = y_headroom if y_max_seen <= 0.0 else y_max_seen + y_headroom
+    # Keep the legend clear of the tallest bar and its confidence interval.
+    legend_rows = math.ceil(len(groups) / 6)
+    y_top = max(y_top, y_max_seen / max(0.5, 1.0 - 0.14 * legend_rows))
     ax.set_ylim(0.0, y_top)
     ax.set_xlim(metric_centers[0] - 0.6, metric_centers[-1] + 0.6)
     ax.set_xticks(metric_centers)
@@ -777,7 +526,7 @@ def print_summary(
     headers = [
         "test_name",
         "n",
-        *[f"{display}(mean)" for _col, display, _clamp, _norm in metrics],
+        *[f"{display}(mean ± 95%CI)" for _col, display, _clamp, _norm in metrics],
     ]
     rows: List[List[str]] = []
     for group in groups:
@@ -833,9 +582,11 @@ def print_summary(
         improvements: List[Tuple[float, str]] = []
         for baseline_group, baseline_item in candidates:
             baseline_mean = baseline_item["raw_mean"]
-            if abs(baseline_mean) < 1e-12:
+            if column == "avg_vmaf":
+                improvement = amphi_mean - baseline_mean
+            elif abs(baseline_mean) < 1e-12:
                 continue
-            if higher_is_better:
+            elif higher_is_better:
                 improvement = (
                     100.0 * (amphi_mean - baseline_mean) / abs(baseline_mean)
                 )
@@ -856,7 +607,9 @@ def print_summary(
             display,
             "Higher" if higher_is_better else "Lower",
             metric_cell(amphi_item),
-            f"[{min_improvement:+.2f}%, {max_improvement:+.2f}%]",
+            (f"[{min_improvement:+.2f}, {max_improvement:+.2f}] points"
+             if column == "avg_vmaf" else
+             f"[{min_improvement:+.2f}%, {max_improvement:+.2f}%]"),
             min_group,
             max_group_name,
         ])
@@ -898,7 +651,8 @@ def print_summary(
             row = [baseline_group]
             for column, _display, _clamp, _norm in metrics:
                 value = improvement_matrix[baseline_group].get(column)
-                row.append("-" if value is None else f"{value:+.2f}%")
+                unit = " points" if column == "avg_vmaf" else "%"
+                row.append("-" if value is None else f"{value:+.2f}{unit}")
             matrix_rows.append(row)
 
         matrix_widths = [
@@ -920,106 +674,3 @@ def print_summary(
         print(fmt_matrix_row(["-" * width for width in matrix_widths]))
         for row in matrix_rows:
             print(fmt_matrix_row(row))
-
-
-def parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(
-        description="Plot Amphi-style QoE breakdown from current qoe_test.py results."
-    )
-    parser.add_argument(
-        "inputs",
-        nargs="+",
-        help="Stats directories, merged CSVs, or glob patterns.",
-    )
-    parser.add_argument(
-        "-o",
-        "--out",
-        default="performance_breakdown",
-        help="Output path prefix or .png/.pdf path. Both PNG and PDF are written.",
-    )
-    parser.add_argument(
-        "--groups",
-        default=None,
-        help=(
-            "Optional comma-separated test_name order; only names ending in "
-            "-XLINK, names in the Amphi family, and DA-S/DE-S/GA-S are retained. "
-            "By default all matching names in the input are plotted."
-        ),
-    )
-    parser.add_argument("--title", default=None, help="Optional plot title.")
-    parser.add_argument(
-        "--max-group",
-        type=int,
-        default=None,
-        help="Only include rows with group <= MAX_GROUP.",
-    )
-    parser.add_argument(
-        "--video-range",
-        type=parse_video_range,
-        default=None,
-        metavar="START-END",
-        help="Only aggregate per-video details in the zero-based inclusive video range, e.g. 0-9, 3-, or 5.",
-    )
-    parser.add_argument(
-        "--repeat-median",
-        "--median-repeat",
-        action="store_true",
-        help=(
-            "Collapse repeated runs by median within each input's "
-            "test/group/parameter key before plotting."
-        ),
-    )
-    parser.add_argument(
-        "--quiet",
-        action="store_true",
-        help="Do not print per-group metric summaries.",
-    )
-    return parser.parse_args()
-
-
-def main() -> None:
-    args = parse_args()
-    enable_quiet_mode(args.quiet)
-    df = load_results(args.inputs)
-    df = filter_max_group(df, args.max_group)
-    df = apply_video_range(df, args.video_range)
-    if args.repeat_median:
-        before_rows = len(df)
-        had_repeat = "repeat" in df.columns
-        df = collapse_repeat_median(df)
-        if not args.quiet:
-            if had_repeat:
-                print(
-                    f"[qoe_breakdown] repeat_median rows={before_rows}->{len(df)}"
-                )
-            else:
-                print("[qoe_breakdown] repeat_median requested but no repeat column found")
-
-    if "test_name" not in df.columns:
-        raise ValueError("input data must contain test_name")
-
-    if args.groups:
-        requested_groups = [g.strip() for g in args.groups.split(",") if g.strip()]
-        groups = present_groups(df, requested_groups)
-    else:
-        groups = available_groups_in_order(df)
-    if not groups:
-        raise ValueError(
-            "no supported -XLINK, Amphi-family, or DA-S/DE-S/GA-S test_name "
-            "was found in the input data"
-        )
-
-    stats, norm_factors = collect_stats(df, groups)
-    png_path, pdf_path = plot_breakdown(stats, groups, args.out, title=args.title)
-
-    if not args.quiet:
-        print_summary(
-            df, groups, stats, norm_factors, max_group=args.max_group,
-            video_range=args.video_range,
-        )
-    print(f"[qoe_breakdown] wrote {png_path}")
-    print(f"[qoe_breakdown] wrote {pdf_path}")
-
-
-if __name__ == "__main__":
-    main()

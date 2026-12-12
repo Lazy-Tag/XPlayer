@@ -26,13 +26,12 @@ from plot_config import (
 
 
 DEFAULT_INPUT = (
-    Path(__file__).resolve().parents[1]
-    / "result_nsdi27"
+    (Path(__file__).resolve().parents[2] / "result")
     / "real_world"
     / "result.csv"
 )
 DEFAULT_OUTPUT = (
-    Path(__file__).resolve().parents[1]
+    (Path(__file__).resolve().parents[2] / "result")
     / "real_world_bandwidth_distribution"
 )
 

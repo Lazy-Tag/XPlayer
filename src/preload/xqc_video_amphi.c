@@ -84,6 +84,11 @@ xqc_amphi_request_allowed(const xqc_player_ctx_t *player,
 {
     if (!player || !video) return 0;
 
+    double dur = xqc_amphi_chunk_duration_s(player);
+    double play_prob = xqc_amphi_chunk_play_prob(player, vid, chunk, dur);
+    /* Zero survival marks the model's end, even when -u 0 disables idling. */
+    if (play_prob <= XQC_EPS) return 0;
+
     int forced_video = atomic_load_explicit(
         &player->user_ops_forced_video, memory_order_acquire) - 1;
     int curr = atomic_load_explicit(&player->curr_index,
@@ -95,10 +100,8 @@ xqc_amphi_request_allowed(const xqc_player_ctx_t *player,
     }
 
 #if XQC_SMDP_ENABLE_IDLE_PERIOD
-    double dur = xqc_amphi_chunk_duration_s(player);
     double min_prob = player->config.amphi_min_play_prob;
     if (min_prob > 0.0 && isfinite(min_prob)) {
-        double play_prob = xqc_amphi_chunk_play_prob(player, vid, chunk, dur);
         if (play_prob + 1e-12 < min_prob) {
             return 0;
         }

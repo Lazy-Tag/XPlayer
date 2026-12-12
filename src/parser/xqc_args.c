@@ -10,6 +10,8 @@
 #include "xplayer_log.h"
 
 #include <math.h>
+#include <errno.h>
+#include <limits.h>
 #include <string.h>
 #include <strings.h>
 
@@ -17,6 +19,9 @@ static void
 xqc_player_set_preload_algo(xqc_player_video_cfg_t *cfg, const char *name)
 {
   if (!cfg || !name) return;
+
+  cfg->enable_equal_allocation = 0;
+  cfg->enable_ru_allocation = 0;
 
   if (strcasecmp(name, "deload") == 0) {
     cfg->preload_select = xqc_preload_select_deload;
@@ -27,9 +32,12 @@ xqc_player_set_preload_algo(xqc_player_video_cfg_t *cfg, const char *name)
     return;
   }
 
-  if (strcasecmp(name, "amphi") == 0) {
+  if (strcasecmp(name, "amphi") == 0 || strcasecmp(name, "equal") == 0
+      || strcasecmp(name, "ru") == 0) {
     cfg->preload_select = xqc_preload_select_amphi;
     cfg->enable_smdp_allocation = 1;
+    cfg->enable_equal_allocation = strcasecmp(name, "equal") == 0;
+    cfg->enable_ru_allocation = strcasecmp(name, "ru") == 0;
     if (!cfg->abr_cli_override) {
       cfg->abr_select = xqc_abr_select_amphi;
     }
@@ -96,6 +104,7 @@ void xqc_player_init_args(xqc_player_client_args_t *args) {
   args->video_cfg.enable_user_ops = 0;
   args->video_cfg.smdp_horizon = 3;
   args->video_cfg.smdp_k = XQC_SMDP_DEFAULT_K;
+  args->video_cfg.smdp_run_interval_ms = XQC_SMDP_RUN_INTERVAL_MS;
   args->video_cfg.download_video_count = VIDEO_SIZE;
   args->video_cfg.lambda = 0;
   args->video_cfg.uniform_sample = 0.0;
@@ -144,9 +153,12 @@ void xqc_player_usage(int argc, char *argv[]) {
        "   -I    redundantly send QoE update ACK_MP on both paths.\n"
        "   -K    ACK-scheduler parameter k (float).\n"
        "   -J    SMDP active concurrent video slots (1..5).\n"
+       "   -T    Allocation worker run interval in ms (positive integer).\n"
        "   -H    SMDP horizon (lookahead steps, integer).\n"
        "   -B    Number of videos available for downloading; playback stays 10 videos.\n"
-       "   -Q    Preload algorithm: dashlet|deload|oracle|amphi|gamora.\n"
+       "   -Q    Preload algorithm: dashlet|deload|oracle|amphi|equal|ru|gamora.\n"
+       "         equal: Amphi with equal video bandwidth and no ABR prefix normalization.\n"
+       "         ru: Amphi with reactive inverse-playback-slack bandwidth allocation.\n"
        "   -A    Use throughput-based ABR.\n"
        "   -u    Amphi minimum play probability for new chunk requests.\n"
        "   -z    Replay ABR decisions from trace file.\n",
@@ -157,7 +169,7 @@ void xqc_player_parse_args(int argc, char *argv[],
                            xqc_player_client_args_t *args) {
   int ch = 0;
   while ((ch = getopt(argc, argv,
-                      "a:p:c:Ct:m:D:l:k:U:Moi:PWXYIes:N:R:V:F:ZO:E:G:g:L:K:J:H:AB:Q:u:z:")) != -1) {
+                      "a:p:c:Ct:m:D:l:k:U:Moi:PWXYIes:N:R:V:F:ZO:E:G:g:L:K:J:T:H:AB:Q:u:z:")) != -1) {
     switch (ch) {
     case 'a':
       LOGD("Args", "server addr: %s", optarg);
@@ -338,6 +350,20 @@ void xqc_player_parse_args(int argc, char *argv[],
         }
       }
       break;
+
+    case 'T': {
+      char *end = NULL;
+      errno = 0;
+      long interval = strtol(optarg, &end, 10);
+      if (errno == ERANGE || end == optarg || *end != '\0'
+          || interval <= 0 || interval > INT_MAX) {
+        fprintf(stderr, "invalid allocation interval '%s': expected 1..%d ms\n",
+                optarg, INT_MAX);
+        exit(EXIT_FAILURE);
+      }
+      args->video_cfg.smdp_run_interval_ms = (int)interval;
+      break;
+    }
 
     case 'J':
       LOGD("Args", "SMDP active K: %s", optarg);

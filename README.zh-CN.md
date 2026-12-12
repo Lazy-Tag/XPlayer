@@ -43,13 +43,20 @@ XPlayer 实现了短视频传输系统 **Amphi**。它通过 Wi-Fi 和蜂窝网�
 
 ### 搭建 Linux 实验环境
 
-准备一台支持网络命名空间和 TUN 设备、可使用 sudo 的 Linux 主机。下载下列快照，将各自的内容直接解压到对应目录。
+准备一台支持网络命名空间和 TUN 设备、可使用 sudo 的 Linux 主机。递归克隆仓库，获取项目指定版本的子模块和嵌套依赖 BoringSSL。
 
-| 快照 | 用途 | 解压目录 |
+```bash
+git clone --recurse-submodules https://github.com/Lazy-Tag/XPlayer.git
+cd XPlayer
+```
+
+已有仓库请在根目录依次运行 `git submodule sync --recursive` 和 `git submodule update --init --recursive`。
+
+| 仓库 | 用途 | 本地路径 |
 | --- | --- | --- |
-| [XQUIC](https://anonymous.4open.science/r/xquic/README.md) | 传输协议栈和实验服务端 | `third_party/xquic/` |
-| [mpshell](https://anonymous.4open.science/r/mpshell/README.md) | 多路径 Mahimahi 仿真器 | `third_party/mpshell/` |
-| [轨迹集](https://anonymous.4open.science/r/short-video_streaming_trace_set/README.md) | Wi-Fi、蜂窝网络和用户滑动轨迹 | `third_party/short-video_streaming_trace_set/` |
+| [XQUIC](https://github.com/Lazy-Tag/xquic) | 传输协议栈和实验服务端 | `third_party/xquic/` |
+| [mpshell](https://github.com/Lazy-Tag/mpshell) | 多路径 Mahimahi 仿真器 | `third_party/mpshell/` |
+| [轨迹集](https://github.com/Lazy-Tag/short-video_streaming_trace_set) | Wi-Fi、蜂窝网络和用户滑动轨迹 | `third_party/short-video_streaming_trace_set/` |
 
 1. 按照[构建与测试指南](docs/zh-CN/development.md#实验环境)安装系统和 Python 依赖，准备 BoringSSL，安装 `mpshell`，再构建播放器和服务端。
 2. 将 [DASH 视频资源](docs/zh-CN/video-resources.md)放到 `video_resources/bbb/default/video_set/`。默认实验使用 `SegmentBase` 格式的 MPD 和六档码率的视频文件。下载地址见[媒体源清单](video_resources/source_catalog.json)，编码参数见[固定码率阶梯](docs/zh-CN/video-resources.md#固定码率阶梯)。

@@ -158,10 +158,17 @@ typedef struct xqc_player_video_cfg_s {
     double uniform_sample;
 
     int enable_smdp_allocation;
+    /* Equal reuses Amphi's allocation worker/preload/ABR, without SMDP search
+     * or ABR prefix bandwidth normalization. */
+    int enable_equal_allocation;
+    /* RU reuses Amphi's worker, preload and ABR, but replaces SMDP search
+     * with normalized inverse-playback-slack allocation. */
+    int enable_ru_allocation;
     char switch_models_path[FILE_PATH];
     char global_switch_models_path[FILE_PATH];
     int smdp_horizon;
     int smdp_k;
+    int smdp_run_interval_ms;
     int download_video_count;
     xqc_abr_select_pt abr_select;
     xqc_preload_select_pt preload_select;

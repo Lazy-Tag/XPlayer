@@ -52,14 +52,13 @@ except ImportError:
 
 
 DEFAULT_INPUT = (
-    Path(__file__).resolve().parents[1]
-    / "result_nsdi27"
+    (Path(__file__).resolve().parents[2] / "result")
     / "real_world"
     / "result.csv"
 )
-DEFAULT_OUTPUT = Path(__file__).resolve().parents[1] / "real_world_qoe_breakdown"
+DEFAULT_OUTPUT = (Path(__file__).resolve().parents[2] / "result") / "real_world_qoe_breakdown"
 DEFAULT_QOE_CDF_OUTPUT = (
-    Path(__file__).resolve().parents[1] / "real_world_qoe_cdf"
+    (Path(__file__).resolve().parents[2] / "result") / "real_world_qoe_cdf"
 )
 
 ALGORITHM_LABELS = {
@@ -103,7 +102,7 @@ def parse_args() -> argparse.Namespace:
         default=[str(DEFAULT_INPUT)],
         help=(
             "Real-world result CSV files. Defaults to "
-            "script/result_nsdi27/real_world/result.csv."
+            "result/real_world/result.csv."
         ),
     )
     parser.add_argument(

@@ -13,11 +13,11 @@ from typing import Optional
 
 if __package__ is None or __package__ == "":
     sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-    from rl.gamora_policy import decide, load_policy
+    from gamora_training.gamora_policy import decide, load_policy
 else:
     from .gamora_policy import decide, load_policy
 
-from paths import DEFAULT_GAMORA_MODEL, resolve_legacy_model_path
+from experiments.config import DEFAULT_GAMORA_MODEL
 
 def parse_args() -> argparse.Namespace:
     ap = argparse.ArgumentParser("Gamora policy server")
@@ -49,7 +49,7 @@ def main() -> None:
     except FileNotFoundError:
         pass
 
-    policy = load_policy(str(resolve_legacy_model_path(args.model)))
+    policy = load_policy(args.model)
     running = True
 
     def stop(_signum, _frame):

@@ -15,14 +15,9 @@ cmake-build-debug/
 /openspec/
 
 # Experiment runtime outputs, datasets, and generated artifacts.
-script/log/
-script/xplayer_log/
-script/tmp/
-script/stats_*/
-/stats_*/
-script/result*/
-script/video_resources/*
-!script/video_resources/source_catalog.json
+/video_resources/*
+!/video_resources/source_catalog.json
+/.venv
 script/Jellyfin/
 script/bbb/
 script/bbb_train/
@@ -30,7 +25,6 @@ script/player/
 script/link/
 script/demo/
 script/node_modules/
-script/.venv/
 script/**/__pycache__/
 script/**/*.pyc
 script/**/*.trace
@@ -56,3 +50,6 @@ __pycache__/
 *.pyc
 core
 core.*
+
+# Experiment outputs from the repository root.
+/result/

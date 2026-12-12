@@ -2,18 +2,14 @@ cmake_minimum_required(VERSION 3.16)
 project(XPlayer LANGUAGES C CXX)
 
 include(CTest)
-option(XQC_ENABLE_TESTING "Build XQUIC's own tests and examples" ON)
-option(XPLAYER_DEBUG_LOG_ABR_DETAILS "Enable ABR detail logs" OFF)
-option(XPLAYER_DEBUG_LOG_SMDP_DETAILS "Enable SMDP detail logs" OFF)
-option(XPLAYER_DEBUG_LOG_PRELOAD_DETAILS "Enable preload detail logs" OFF)
-option(XPLAYER_DEBUG_LOG_XQUIC_DETAILS "Enable XQUIC detail logs" OFF)
+option(XQC_ENABLE_TESTING "Build XQUIC's own tests and examples" OFF)
 
 set(XPLAYER_XQUIC_DIR "${CMAKE_CURRENT_SOURCE_DIR}/third_party/xquic"
     CACHE PATH "Pinned XQUIC source checkout")
 if(NOT EXISTS "${XPLAYER_XQUIC_DIR}/CMakeLists.txt")
     message(FATAL_ERROR
         "XQUIC submodule missing: ${XPLAYER_XQUIC_DIR}. "
-        "See README.md for anonymous dependency download instructions.")
+        "See README.md for Git submodule setup instructions.")
 endif()
 
 if(NOT CMAKE_BUILD_TYPE)

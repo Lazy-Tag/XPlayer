@@ -86,6 +86,7 @@ RESULT_KEY_COLUMNS = [
     "lambda",
     "K",
     "smdp_k",
+    "smdp_run_interval_ms",
     "amphi_min_play_prob",
     "cold_start",
     "repeat",
@@ -107,7 +108,7 @@ INPUT_SOURCE_COLUMN = "_input_source"
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description=(
-            "Plot score vs ACK-scheduler lambda from qoe_test.py results, "
+            "Plot score vs ACK-scheduler lambda from run_test.py results, "
             "compatible with param_setting_K_new.py semantics."
         )
     )

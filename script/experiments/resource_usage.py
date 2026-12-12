@@ -1,4 +1,4 @@
-"""Per-run CPU accounting and peak resident memory for QoE experiments.
+"""Per-run resource usage: CPU accounting and peak resident memory.
 
 Player peak RSS comes from GNU time. Server/policy RSS is sampled every
 100 ms (plus the run boundaries), so short-lived peaks may be missed.
@@ -11,7 +11,9 @@ import os
 import re
 import threading
 import time
+from contextlib import contextmanager
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Dict, Optional
 
 
@@ -26,6 +28,81 @@ _GNU_TIME_RE = re.compile(
     r"elapsed_s=(?P<elapsed>[0-9.]+)"
 )
 _GNU_TIME_RSS_RE = re.compile(r"\bmax_rss_kib=(\d+)")
+
+
+def partition_resource_cpus(jobs: int, *, allowed=None,
+                            topology_root="/sys/devices/system/cpu"):
+    """Equal physical-core budgets; SMT siblings always stay in one case."""
+    if jobs < 1:
+        raise ValueError("resource jobs must be positive")
+    allowed = sorted(os.sched_getaffinity(0) if allowed is None else allowed)
+    cores = {}
+    for cpu in allowed:
+        topology = Path(topology_root) / f"cpu{cpu}" / "topology"
+        try:
+            key = (int((topology / "physical_package_id").read_text()),
+                   int((topology / "core_id").read_text()))
+        except (OSError, ValueError) as exc:
+            raise ValueError(f"cannot determine physical CPU topology for CPU {cpu}") from exc
+        cores.setdefault(key, []).append(cpu)
+    groups = [cores[key] for key in sorted(cores)]
+    per_job = len(groups) // jobs
+    # The multithreaded player and its peer need room to execute concurrently.
+    if per_job < 2:
+        raise ValueError(f"--resource-usage --jobs {jobs} needs at least {2 * jobs} "
+                         f"available physical cores; found {len(groups)}")
+    return [tuple(cpu for group in groups[i * per_job:(i + 1) * per_job] for cpu in group)
+            for i in range(jobs)]
+
+
+HOST_CPUSET_ROOT = Path("/sys/fs/cgroup/cpuset/xquic_partition")
+
+
+def host_partition_cpus(jobs):
+    """Use administrator-installed fixed slots for resource measurements."""
+    if not HOST_CPUSET_ROOT.exists():
+        return None
+    if not 1 <= jobs <= 8:
+        raise ValueError("host CPU partition supports at most 8 jobs")
+    result = []
+    for i in range(jobs):
+        cpus = []
+        for part in (HOST_CPUSET_ROOT / f"slot{i}" / "cpuset.cpus").read_text().strip().split(","):
+            bounds = [int(value) for value in part.split("-")]
+            cpus.extend(range(bounds[0], bounds[-1] + 1))
+        result.append(tuple(cpus))
+    return result
+
+
+@contextmanager
+def host_worker_cpuset(slot):
+    if not HOST_CPUSET_ROOT.exists():
+        yield
+        return
+    tid = str(threading.get_native_id())
+    (HOST_CPUSET_ROOT / f"slot{slot}" / "tasks").write_text(tid)
+    try:
+        yield
+    finally:
+        (HOST_CPUSET_ROOT / "background" / "tasks").write_text(tid)
+
+
+@contextmanager
+def resource_cpu_affinity(cpus):
+    """Bind this worker thread; subprocesses and their new threads inherit it.
+
+    Linux pid=0 targets the calling thread, so concurrent Python workers and
+    the main thread keep their own affinity. Restore it when the slot is freed.
+    """
+    if cpus is None:
+        yield
+        return
+    previous = os.sched_getaffinity(0)
+    os.sched_setaffinity(0, cpus)
+    try:
+        yield
+    finally:
+        os.sched_setaffinity(0, previous)
 
 
 @dataclass(frozen=True)
@@ -109,7 +186,7 @@ def read_timed_command(path: str) -> TimedCommand:
     )
 
 
-def build_cpu_metrics(
+def build_resource_metrics(
     client: TimedCommand,
     server: CpuTimes,
     policy: Optional[CpuTimes] = None,
@@ -138,7 +215,7 @@ def build_cpu_metrics(
     }
 
 
-class CpuUsageRecorder:
+class ResourceUsageRecorder:
     """Bracket one client run while sampling long-lived peer processes."""
 
     def __init__(self, server_pid: int, policy_pid: Optional[int] = None):
@@ -191,7 +268,7 @@ class CpuUsageRecorder:
         if self.policy_pid is not None and self.policy_start is not None:
             policy = read_process_cpu_times(self.policy_pid).delta(
                 self.policy_start)
-        metrics = build_cpu_metrics(
+        metrics = build_resource_metrics(
             read_timed_command(client_time_path), server, policy)
         metrics["cpu_measurement_time_s"] = max(
             0.0, time.monotonic() - self.started_at)

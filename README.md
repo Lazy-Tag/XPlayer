@@ -63,14 +63,21 @@ the repository root with Python 3.
 ### Set up the Linux testbed
 
 Use a Linux host with network namespaces, a TUN device, and sudo access.
-Download each snapshot and extract its contents directly into the listed
-directory.
+Clone the repository and its pinned submodules, including BoringSSL.
 
-| Snapshot | What it provides | Extract into |
+```bash
+git clone --recurse-submodules https://github.com/Lazy-Tag/XPlayer.git
+cd XPlayer
+```
+
+For an existing checkout, run `git submodule sync --recursive` followed by
+`git submodule update --init --recursive` from the repository root.
+
+| Repository | What it provides | Local path |
 | --- | --- | --- |
-| [XQUIC](https://anonymous.4open.science/r/xquic/README.md) | Transport stack and experiment server | `third_party/xquic/` |
-| [mpshell](https://anonymous.4open.science/r/mpshell/README.md) | Multipath Mahimahi emulator | `third_party/mpshell/` |
-| [Trace set](https://anonymous.4open.science/r/short-video_streaming_trace_set/README.md) | Wi-Fi, cellular, and swipe traces | `third_party/short-video_streaming_trace_set/` |
+| [XQUIC](https://github.com/Lazy-Tag/xquic) | Transport stack and experiment server | `third_party/xquic/` |
+| [mpshell](https://github.com/Lazy-Tag/mpshell) | Multipath Mahimahi emulator | `third_party/mpshell/` |
+| [Trace set](https://github.com/Lazy-Tag/short-video_streaming_trace_set) | Wi-Fi, cellular, and swipe traces | `third_party/short-video_streaming_trace_set/` |
 
 1. Follow the [build and test instructions](docs/development.md#experiment-setup)
    to install system and Python dependencies, prepare BoringSSL, install

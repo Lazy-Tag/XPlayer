@@ -9,7 +9,7 @@ from .config import (
     DEFAULT_VIDEO_SET_DIR,
     FIXED_BBB_LADDER_BPS,
     PACKAGED_DATASET_DIR,
-    SCRIPT_DIR,
+    VIDEO_RESOURCE_DIR,
     VIDEO_SERVER_ORIGIN,
 )
 
@@ -29,7 +29,7 @@ def packaged_trace_set_dir() -> str:
     if not _has_trace_dataset(path):
         raise RuntimeError(
             f"packaged trace set is incomplete: {path}; "
-            "see README.md for anonymous dependency download instructions")
+            "see README.md for Git submodule setup instructions")
     switch_dir = os.path.join(path, "switch_trace")
     if not os.path.isdir(switch_dir):
         raise RuntimeError(f"packaged trace set has no switch_trace: {path}")
@@ -223,12 +223,12 @@ def mpd_min_video_bitrate_bps(mpd_path: str) -> int:
 
 def mpd_url_from_video_mpd(mpd_path: str) -> str:
     mpd_path = os.path.abspath(mpd_path)
-    rel = os.path.relpath(mpd_path, SCRIPT_DIR)
+    rel = os.path.relpath(mpd_path, VIDEO_RESOURCE_DIR)
     if rel.startswith("..") or os.path.isabs(rel):
         raise RuntimeError(
-            f"video dataset must be served from the exp directory: {mpd_path}"
+            f"video dataset must be under video_resources: {mpd_path}"
         )
-    return VIDEO_SERVER_ORIGIN + "/" + rel.replace(os.sep, "/")
+    return VIDEO_SERVER_ORIGIN + "/video_resources/" + rel.replace(os.sep, "/")
 
 
 def _decimal_to_text(v: Decimal) -> str:
@@ -238,7 +238,7 @@ def _decimal_to_text(v: Decimal) -> str:
     return s if s else "0"
 
 
-def build_global_switch_trace(switch_model_dir: str) -> str:
+def build_global_switch_trace(switch_model_dir: str, runtime_dir: str) -> str:
     if not os.path.isdir(switch_model_dir):
         raise RuntimeError(f"switch_model directory does not exist; cannot build a global distribution: {switch_model_dir}")
 
@@ -289,7 +289,6 @@ def build_global_switch_trace(switch_model_dir: str) -> str:
     if max_total <= 0:
         raise RuntimeError(f"switch_model directory has no valid total length: {switch_model_dir}")
 
-    runtime_dir = os.path.join(SCRIPT_DIR, "tmp")
     os.makedirs(runtime_dir, exist_ok=True)
     out_dir = tempfile.mkdtemp(prefix="switch_trace_global-", dir=runtime_dir)
     out_path = os.path.join(out_dir, "video_global.txt")

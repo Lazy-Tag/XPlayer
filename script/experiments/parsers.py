@@ -1,9 +1,20 @@
 import json
+import math
 import re
 from typing import List, Optional
 
 
 NUM = r'[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][-+]?\d+)?'
+
+ANSI_RE = re.compile(r"\x1b\[[0-9;]*m")
+CONSUMER_VIDEO_RE = re.compile(
+    r"\bINFO\s+Consumer\][^\n]*?\bVideo\s*=\s*(\d+)\b", re.IGNORECASE
+)
+TRANSPORT_DELAY_RE = re.compile(
+    r"\bINFO\s+Transport\][^\n]*?\bVideo\s*=\s*(-?\d+)\b"
+    r"[^\n]*?\bDelay\s*=\s*\[([^\]]*)\]", re.IGNORECASE
+)
+CURRENT_VIDEO_RE = re.compile(r"\bCurrentVideo\s*=\s*(-?\d+)\b", re.IGNORECASE)
 
 CONSUMER_RE = re.compile(
     r"\[(?:\d{2}:\d{2}:\d{3,6}\s+)?INFO\s+Consumer\].*?"
@@ -195,6 +206,41 @@ def clamp01(v: float) -> float:
     return max(0.0, min(1.0, v))
 
 
+def extract_reorder_blocked_bytes(text: str) -> List[int]:
+    """Connection-wide Consumer-time snapshots, in bytes; keep real zeros."""
+    return [int(value) for value in re.findall(
+        r"\bINFO\s+Transport\][^\n]*?\bReorderBlockedBytes=(\d+)\b",
+        ANSI_RE.sub("", text))]
+
+
+def extract_current_video_delays(text: str) -> List[int]:
+    """Select chunk delay lists for the video current at Transport log time.
+
+    CurrentVideo is authoritative. Older logs use the most recent Consumer
+    video as an approximation; unknown current-video state yields no samples.
+    Delay lists have no individual timestamps, so they cannot be split across
+    playback switches within a chunk download.
+    """
+    current_video = None
+    delays: List[int] = []
+    for raw in text.splitlines():
+        line = ANSI_RE.sub("", raw)
+        consumer = CONSUMER_VIDEO_RE.search(line)
+        if consumer:
+            current_video = int(consumer.group(1))
+        transport = TRANSPORT_DELAY_RE.search(line)
+        if not transport:
+            continue
+        explicit_current = CURRENT_VIDEO_RE.search(line)
+        if explicit_current:
+            current_video = int(explicit_current.group(1))
+        video = int(transport.group(1))
+        if video >= 0 and video == current_video:
+            delays.extend(int(value) for value in transport.group(2).split()
+                          if value.isdecimal())
+    return delays
+
+
 def parse_client_output(text: str):
     buffer_levels = extract_buffer_levels_seconds(text)
 
@@ -207,6 +253,7 @@ def parse_client_output(text: str):
     avg_vmaf = float(q.group("avg_vmaf")) if q.group("avg_vmaf") else 0.0
     switch_pen = float(q.group("switch"))
     rebuf_s = float(q.group("rebuffering"))
+    bandwidth_rebuf_s = rebuf_s
     ttff_s = float(q.group("ttff") or q.group("legacy_ttff")
                    or q.group("start_time"))
     bitrate_seq = q.group("bitrates") or ""
@@ -240,11 +287,39 @@ def parse_client_output(text: str):
     )
 
     if qoe_details:
-        qoe = sum(float(v.get("qoe", 0.0)) for v in qoe_details) / len(qoe_details)
-        avg_br = sum(float(v.get("bitrate", 0.0)) for v in qoe_details) / len(qoe_details)
-        switch_pen = sum(float(v.get("switch", 0.0)) for v in qoe_details) / len(qoe_details)
-        rebuf_s = sum(float(v.get("rebuffering", 0.0)) for v in qoe_details) / len(qoe_details)
-        ttff_s = sum(float(v.get("ttff", 0.0)) for v in qoe_details) / len(qoe_details)
+        # Reconstruct run-total QoE and additive components from video details,
+        # including old player logs whose summaries contain per-video means.
+        qoe = sum(float(v.get("qoe", 0.0)) for v in qoe_details)
+        # Weight quality by actual played media, including partial chunks.
+        # Legacy waste details can supply playback durations by video ID.
+        # Without weights/quality values retain the reported summary.
+        played_by_video = {
+            v["video"]: float(v["consume_time_ms"]) / 1000.0
+            for v in waste_details
+            if "video" in v and "consume_time_ms" in v
+        }
+        weights = [
+            float(v["played_time"]) if "played_time" in v
+            else played_by_video.get(v.get("video"))
+            for v in qoe_details
+        ]
+        if all(w is not None and math.isfinite(w) and w >= 0 for w in weights):
+            total_played = sum(weights)
+            for field, output in (("bitrate", "avg_bitrate"), ("vmaf", "avg_vmaf")):
+                if all(field in v for v in qoe_details):
+                    value = (sum(float(v[field]) * w
+                                 for v, w in zip(qoe_details, weights)) / total_played
+                             if total_played > 0 else 0.0)
+                    if output == "avg_bitrate":
+                        avg_br = value
+                    else:
+                        avg_vmaf = value
+        switch_pen = sum(float(v.get("switch", 0.0)) for v in qoe_details)
+        rebuf_s = sum(float(v.get("rebuffering", 0.0)) for v in qoe_details)
+        ttff_s = sum(float(v.get("ttff", 0.0)) for v in qoe_details)
+        # Preserve the transport bandwidth statistic's existing denominator;
+        # changing the reported QoE-component scale must not also change it.
+        bandwidth_rebuf_s = rebuf_s / len(qoe_details)
 
     if waste_details:
         consume_time_ms = sum(
@@ -270,12 +345,10 @@ def parse_client_output(text: str):
     avg_task_time_s = (
         float(q.group("avg_task_time")) if q.group("avg_task_time") else 0.0
     )
-    denom = max(0.0, played_s + rebuf_s - idle_time_s)
+    denom = max(0.0, played_s + bandwidth_rebuf_s - idle_time_s)
     bandwidth_val = (recv_data_bits / 1024 / 1024 / denom) if denom > 1e-9 else 0.0
 
-    delay_nums: List[int] = []
-    for m in re.finditer(r"Delay=\[([^\]]*)\]", text):
-        delay_nums.extend(int(x) for x in re.findall(r"\d+", m.group(1)))
+    delay_nums = extract_current_video_delays(text)
 
     metrics = {
         "qoe": qoe,

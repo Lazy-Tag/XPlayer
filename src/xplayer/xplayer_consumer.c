@@ -545,7 +545,7 @@ xqc_log_qoe(xqc_player_ctx_t *player)
     double rebuf_sum = 0.0;
     double switch_sum = 0.0;
     double ttff_sum = 0.0;
-    int detail_count = 0;
+    double quality_played_time = 0.0;
 
     double rebuf_penalty = xqc_abr_max_bitrate_mbps(
         abr ? abr->bitrates : NULL,
@@ -597,18 +597,20 @@ xqc_log_qoe(xqc_player_ctx_t *player)
         total_recv_video_data += stats->recv_size;
 
         qoe_sum += video_qoe;
-        bitrate_sum += video_bitrate;
-        vmaf_sum += video_vmaf;
+        bitrate_sum += stats->bitrate_sum;
+        vmaf_sum += stats->vmaf_sum;
+        quality_played_time += stats->played_time;
         rebuf_sum += video_rebuf;
         switch_sum += video_switch;
         ttff_sum += video_ttff;
-        detail_count++;
 
         xqc_appendf(qoe_details, sizeof(qoe_details), &qoe_off,
                     "%s{\"video\":%d,\"qoe\":%.6f,\"bitrate\":%.6f,"
-                    "\"rebuffering\":%.6f,\"switch\":%.6f,\"ttff\":%.6f}",
+                    "\"rebuffering\":%.6f,\"switch\":%.6f,\"ttff\":%.6f,"
+                    "\"vmaf\":%.6f,\"played_time\":%.6f}",
                     i == 0 ? "" : ",", i, video_qoe, video_bitrate,
-                    video_rebuf, video_switch, video_ttff);
+                    video_rebuf, video_switch, video_ttff,
+                    video_vmaf, stats->played_time);
         xqc_appendf(waste_details, sizeof(waste_details), &waste_off,
                     "%s{\"video\":%d,\"waste_rate\":%.6f,"
                     "\"consume_time_ms\":%.3f,\"recv_video_time_ms\":%.3f,"
@@ -649,14 +651,17 @@ xqc_log_qoe(xqc_player_ctx_t *player)
     xqc_appendf(qoe_details, sizeof(qoe_details), &qoe_off, "]");
     xqc_appendf(waste_details, sizeof(waste_details), &waste_off, "]");
 
-    double qoe = detail_count > 0 ? qoe_sum / (double)detail_count : 0.0;
-    double avg_R = detail_count > 0 ? bitrate_sum / (double)detail_count : 0.0;
-    double avg_vmaf = detail_count > 0 ? vmaf_sum / (double)detail_count : 0.0;
-    double total_rebuf_s = detail_count > 0
-        ? rebuf_sum / (double)detail_count : 0.0;
-    double smooth_sum = detail_count > 0
-        ? switch_sum / (double)detail_count : 0.0;
-    double ttff = detail_count > 0 ? ttff_sum / (double)detail_count : 0.0;
+    /* Additive metrics describe the complete playback run. */
+    double qoe = qoe_sum;
+    /* Each chunk contributes its played fraction. With a common chunk duration,
+     * this is the accumulated quality-time divided by actual media time. */
+    double avg_R = quality_played_time > 1e-9
+        ? bitrate_sum / quality_played_time : 0.0;
+    double avg_vmaf = quality_played_time > 1e-9
+        ? vmaf_sum / quality_played_time : 0.0;
+    double total_rebuf_s = rebuf_sum;
+    double smooth_sum = switch_sum;
+    double ttff = ttff_sum;
     double waste_rate = total_recv_video_data > 0
         ? 1.0 - (double)total_consume_data / (double)total_recv_video_data
         : 0.0;
@@ -912,6 +917,10 @@ RESTART_CHUNK:;
                          "Video=%d|Timestamp=%s|Buffered=%s|Switch=%s|Rebuf=%s",
                          video_index, t_play, t_buf, t_switch,
                          t_rebuf);
+                    LOG_RESULT("Transport",
+                         "CurrentVideo=%d | ReorderBlockedBytes=%" PRIu64,
+                         video_index, xqc_downloader_get_reorder_blocked_bytes(
+                             xplayer->downloader));
                 }
 
                 free(frame_buf);

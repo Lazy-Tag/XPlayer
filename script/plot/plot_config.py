@@ -46,6 +46,7 @@ FIGURE_SIZES: Dict[str, Tuple[float, float]] = {
     "scatter": (5.0, 4.0),
     "wide_scatter": (9.0, 4.4),
     "narrow_bar": (5.0, 4.0),
+    "ablation_breakdown": (7.0, 4.0),
     "wide_bar": (13.2, 4.6),
     "rw_wide_bar": (12.0, 4.6),
     "line": (5.0, 4.0),
@@ -63,6 +64,7 @@ FIXED_LAYOUT_MARGINS_INCHES: Dict[str, Tuple[float, float, float, float]] = {
     "scatter": STANDARD_MARGINS_INCHES,
     "wide_scatter": (1.05, 3.00, 0.85, 0.16),
     "narrow_bar": STANDARD_MARGINS_INCHES,
+    "ablation_breakdown": STANDARD_MARGINS_INCHES,
     "wide_bar": (1.05, 0.18, 0.55, 0.16),
     "rw_wide_bar": (1.05, 0.18, 0.55, 0.16),
     "line": STANDARD_MARGINS_INCHES,
@@ -78,6 +80,8 @@ COLORS = {
     "Gamora": "#7373B9",
     "Amphi": "#A43337",
     "Baseline": "#8064A2",
+    "Equal": "#5D9FC4",
+    "RU": "#9A8A45",
     "MS": "#305089",
     "MS+DS": "#99C09C",
     "MS+AS": "#F4B664",
@@ -110,6 +114,8 @@ HATCHES = {
     "Gamora": "oo",
     "Amphi": "",
     "Baseline": "///",
+    "Equal": "oo",
+    "RU": "..",
     "MS": "++",
     "MS+DS": "*",
     "MS+AS": "xx",
@@ -125,7 +131,12 @@ SCATTER_PADDING = 0.08
 PARAMETER_MARKER_SIZE = 12.0
 PARAMETER_STAR_SIZE = 500.0
 PARAMETER_LINEWIDTH = 2.6
-OVERALL_AMPHI_MARKER_SIZE = 24.0
+# The overall figure has many nearby methods; use lighter marks and CIs.
+OVERALL_SCATTER_MARKER_SIZE = 14.4
+OVERALL_SCATTER_MARKER_EDGE_WIDTH = 4.4
+OVERALL_SCATTER_ERRORBAR_WIDTH = 4.0
+OVERALL_SCATTER_CAPSIZE = 8.0
+OVERALL_AMPHI_MARKER_SIZE = 19.2
 
 BETTER_ARROW_STYLE = (
     "Simple, tail_width=2.1, head_width=3.4, head_length=1.7"
@@ -146,8 +157,11 @@ BETTER_REFERENCE_VECTOR_HEIGHT_FRACTION = (
 )
 
 BETTER_ARROW_SPECS = {
+    "param_setting_interval": (
+        "upper-left", "lower-right", FIGURE_SIZES["parameter"]
+    ),
     "assembling_delay": ("upper-left", "lower-right", FIGURE_SIZES["cdf"]),
-    "owd_measurement": ("upper-left", "middle-right", FIGURE_SIZES["cdf"]),
+    "owd_measurement": ("upper-left", "lower-right", FIGURE_SIZES["cdf"]),
     "ack_owd": ("upper-left", "middle-right", FIGURE_SIZES["cdf"]),
     "overall_performance": (
         "upper-left", "lower-right", FIGURE_SIZES["wide_scatter"]

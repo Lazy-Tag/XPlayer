@@ -1,1 +1,1 @@
-"""QoE batch test helpers."""
+"""Playback architecture checks."""

@@ -26,7 +26,7 @@ from dataclasses import dataclass
 from typing import Dict, List, Optional, Sequence, Tuple
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from paths import DEFAULT_GAMORA_MODEL, TRACE_SET_DIR
+from experiments.config import DEFAULT_GAMORA_MODEL, TRACE_SET_DIR, TRAINING_BBB_DATASET_ROOT
 
 try:
     from gamora_policy import (
@@ -64,7 +64,7 @@ def parse_args() -> argparse.Namespace:
     ap = argparse.ArgumentParser("Train Gamora PPO baseline")
     ap.add_argument(
         "--dataset",
-        default="video_resources/bbb/training",
+        default=TRAINING_BBB_DATASET_ROOT,
     )
     ap.add_argument(
         "--chunk-durations",
@@ -88,7 +88,7 @@ def parse_args() -> argparse.Namespace:
                     help="max decisions per rollout; 0 runs the full 10-video session")
     ap.add_argument("--window", "--download-videos", dest="window",
                     type=int, default=12,
-                    help="absolute number of downloadable videos; default matches qoe_test.py -B 12")
+                    help="absolute number of downloadable videos; default matches run_test.py -B 12")
     ap.add_argument("--seed", type=int, default=7)
     ap.add_argument("--lr", type=float, default=1e-4,
                     help="actor learning rate; Gamora paper uses 1e-4")

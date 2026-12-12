@@ -49,13 +49,14 @@ recursive checkout can fetch the pinned commit. Dataset updates likewise
 require an explicit pin change and comparison of experiment input bytes.
 Do not run `git submodule update --remote` as routine setup.
 
-The anonymous URLs in `.gitmodules` identify browsable snapshots rather than
-Git remotes. Download them through the links in the root README and extract
-their contents into the corresponding `third_party/` directories. The gitlink
-revisions are retained as version records; a downloaded snapshot has no Git
-history with which to verify those revisions. Recursive Git checkout,
-including the existing CI checkout step, requires Git-capable dependency
-URLs and cannot use these anonymous browsing URLs directly.
+The submodules use public GitHub HTTPS URLs. For an existing checkout,
+synchronize the configured URLs and fetch the revisions pinned by XPlayer.
+
+```bash
+git submodule sync --recursive
+git submodule update --init --recursive
+git submodule status --recursive
+```
 
 ## Experiment setup
 
@@ -72,9 +73,8 @@ source .venv/bin/activate
 python -m pip install numpy torch tqdm pandas matplotlib scipy
 ```
 
-Prepare the three anonymous dependency snapshots listed in the root README.
-Prepare XQUIC's nested BoringSSL source at
-`third_party/xquic/third_party/boringssl/` using XQUIC's build instructions.
+The recursive checkout puts BoringSSL in
+`third_party/xquic/third_party/boringssl/`.
 Build the patched emulator from `third_party/mpshell/` and place its executable
 at `build/mpshell/mpshell`. The launcher requires non-interactive `sudo -n`.
 

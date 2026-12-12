@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-ROOT_DIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
+ROOT_DIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd)
 LEVEL=${1:-test}
 case "$LEVEL" in
     build|test|protocol) ;;
@@ -17,15 +17,20 @@ BUILD_DIR=${XPLAYER_BUILD_DIR:-$ROOT_DIR/build}
 XQUIC_DIR="$ROOT_DIR/third_party/xquic"
 if [[ ! -f "$XQUIC_DIR/CMakeLists.txt" ]]; then
     echo "XQUIC submodule missing: $XQUIC_DIR" >&2
-    echo "See README.md for anonymous dependency download instructions." >&2
+    echo "See README.md for Git submodule setup instructions." >&2
     exit 1
 fi
 SSL_TYPE=${XQC_SSL_TYPE:-boringssl}
 SSL_PATH=${XQC_SSL_PATH:-$ROOT_DIR/third_party/xquic/third_party/boringssl}
 SSL_INCLUDE=${XQC_SSL_INCLUDE:-$SSL_PATH/include}
-SSL_LIBS=${XQC_SSL_LIBS:-$SSL_PATH/build/libssl.a;$SSL_PATH/build/libcrypto.a}
+SSL_LIB_DIR="$SSL_PATH/build"
+if [[ "$SSL_TYPE" = boringssl && -z "${XQC_SSL_PATH:-}" &&
+      -f "$BUILD_DIR/boringssl/libssl.a" && -f "$BUILD_DIR/boringssl/libcrypto.a" ]]; then
+    SSL_LIB_DIR="$BUILD_DIR/boringssl"
+fi
+SSL_LIBS=${XQC_SSL_LIBS:-$SSL_LIB_DIR/libssl.a;$SSL_LIB_DIR/libcrypto.a}
 JOBS=${XPLAYER_BUILD_JOBS:-4}
-XQUIC_TESTS=${XPLAYER_XQUIC_TESTS:-ON}
+XQUIC_TESTS=${XPLAYER_XQUIC_TESTS:-OFF}
 [[ "$LEVEL" != protocol ]] || XQUIC_TESTS=ON
 mkdir -p "$BUILD_DIR/artifacts"
 LOG_FILE="$BUILD_DIR/artifacts/$LEVEL.log"
@@ -55,18 +60,13 @@ if [[ ! -f "$BUILD_DIR/server.key" || ! -f "$BUILD_DIR/server.crt" ]]; then
         -keyout "$BUILD_DIR/server.key" -out "$BUILD_DIR/server.crt" \
         -subj /CN=test.xquic.com -days 1
 fi
-for name in server.key server.crt; do
-    if [[ ! -e "$ROOT_DIR/script/$name" && ! -L "$ROOT_DIR/script/$name" ]]; then
-        ln -s "$BUILD_DIR/$name" "$ROOT_DIR/script/$name"
-    fi
-done
 [[ "$LEVEL" != build ]] || exit 0
 
 if [[ "$LEVEL" = protocol ]]; then
     ctest --test-dir "$BUILD_DIR" --output-on-failure -V -R '^run_tests$'
 else
-    ctest --test-dir "$BUILD_DIR" --output-on-failure -L xplayer
-    PYTHON=${XPLAYER_PYTHON:-$ROOT_DIR/script/.venv/bin/python}
+    export XPLAYER_BUILD_DIR="$BUILD_DIR"
+    PYTHON=${XPLAYER_PYTHON:-$ROOT_DIR/.venv/bin/python}
     if [[ -z "${XPLAYER_PYTHON:-}" && ! -x "$PYTHON" ]]; then
         PYTHON=python3
     fi

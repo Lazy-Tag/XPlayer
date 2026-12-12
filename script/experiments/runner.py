@@ -9,9 +9,11 @@ import threading
 import time
 from typing import Dict, List, Optional, Tuple, Union
 
-from .config import SCRIPT_DIR, SERVER_ARGS, flatten_args
+from .config import (
+    SCRIPT_DIR, SERVER_ARGS, VIDEO_RESOURCE_DIR, build_dir, flatten_args,
+    player_binary, server_binary,
+)
 from .parsers import parse_client_output
-from paths import player_binary, server_binary
 
 
 RUNTIME_PROCESS_NAMES = (
@@ -184,26 +186,29 @@ class ServerOutputDrainer:
 def start_demo_server(
     server_args: Optional[Dict[str, str]] = None,
     quiet: bool = False,
-    run_dir: Optional[str] = None,
+    *,
+    run_dir: str,
     extra_env: Optional[Dict[str, str]] = None,
 ) -> Tuple[subprocess.Popen, ServerOutputDrainer]:
     stdbuf = shutil.which("stdbuf") or shutil.which("gstdbuf")
     effective_args = dict(SERVER_ARGS if server_args is None else server_args)
-    server_cwd = SCRIPT_DIR
-    if run_dir:
-        server_cwd = os.path.abspath(run_dir)
-        os.makedirs(server_cwd, exist_ok=True)
-        effective_args.setdefault("-D", SCRIPT_DIR)
-        for name in ("server.key", "server.crt"):
-            source = os.path.join(SCRIPT_DIR, name)
-            target = os.path.join(server_cwd, name)
-            if not os.path.lexists(target):
-                os.symlink(source, target)
+    server_cwd = os.path.abspath(run_dir)
+    # Keep /video_resources/... URLs stable without serving the entire checkout.
+    web_root = os.path.join(server_cwd, "www")
+    os.makedirs(web_root, exist_ok=True)
+    effective_args.setdefault("-D", web_root)
+    for source, target in (
+        (VIDEO_RESOURCE_DIR, os.path.join(web_root, "video_resources")),
+        (build_dir() / "server.key", os.path.join(server_cwd, "server.key")),
+        (build_dir() / "server.crt", os.path.join(server_cwd, "server.crt")),
+    ):
+        if not os.path.lexists(target):
+            os.symlink(source, target)
     server_bin = str(server_binary())
     if not os.access(server_bin, os.X_OK):
         raise RuntimeError(
             f"demo_server executable not found: {server_bin}; "
-            "run ./script/validate.sh build first")
+            "run ./script/tests/validate.sh build first")
     cmd = [server_bin]
     cmd += flatten_args(effective_args)
     if stdbuf:
@@ -249,16 +254,6 @@ def cleanup_runtime_processes() -> None:
     boundary explicit so a stuck process from the previous run cannot affect the
     next run.
     """
-    try:
-        subprocess.run(["bash", "./kill.sh"],
-                       stdin=subprocess.DEVNULL,
-                       stdout=subprocess.DEVNULL,
-                       stderr=subprocess.DEVNULL,
-                       check=False,
-                       cwd=SCRIPT_DIR)
-    except Exception as e:
-        print(f"[WARN] cleanup_runtime_processes: Failed to invoke kill.sh: {e}")
-
     for process_name in RUNTIME_PROCESS_NAMES:
         try:
             subprocess.run(
@@ -342,7 +337,9 @@ def run_shell(cell_up, cell_down, wifi_up, wifi_down,
               bdp_factor: int,
               first_path: Optional[str] = None,
               log_path: Optional[str] = None,
-              run_dir: Optional[str] = None,
+              *,
+              run_dir: str,
+              parallel: bool = False,
               stream_output: bool = False,
               quiet: bool = False,
               timeout_sec: float = 0.0,
@@ -355,7 +352,7 @@ def run_shell(cell_up, cell_down, wifi_up, wifi_down,
             return rtt
         return str(int(rtt) // 2)
 
-    runner_script = os.path.join(SCRIPT_DIR, "network", "run_mpshell.sh")
+    runner_script = os.path.join(SCRIPT_DIR, "tests", "run_mpshell.sh")
     cmd = [runner_script,
            cell_up, cell_down, wifi_up, wifi_down,
            str(bdp_factor), "qoe", str(test_idx),
@@ -370,7 +367,7 @@ def run_shell(cell_up, cell_down, wifi_up, wifi_down,
     if not os.path.isfile(player_bin) or not os.access(player_bin, os.X_OK):
         raise RuntimeError(
             f"player executable not found: {player_bin}; "
-            "run ./script/validate.sh build first"
+            "run ./script/tests/validate.sh build first"
         )
 
     master, slave = pty.openpty()
@@ -381,8 +378,12 @@ def run_shell(cell_up, cell_down, wifi_up, wifi_down,
         env.update(extra_env)
     env["XQC_PLAYER_BIN"] = player_bin
 
-    if not run_dir:
-        proc = start_client_process(cmd, slave, env, cwd=SCRIPT_DIR)
+    run_dir = os.path.abspath(run_dir)
+    os.makedirs(run_dir, exist_ok=True)
+    env["XQC_RUN_DIR"] = run_dir
+    env["XQC_PARALLEL_RUN"] = "1" if parallel else "0"
+    if not parallel:
+        proc = start_client_process(cmd, slave, env, cwd=run_dir)
         os.close(slave)
 
         buf = []
@@ -435,25 +436,20 @@ def run_shell(cell_up, cell_down, wifi_up, wifi_down,
             buffer_levels,
         )
 
-    if run_dir:
-        run_dir = os.path.abspath(run_dir)
-        os.makedirs(run_dir, exist_ok=True)
-        env["XQC_PARALLEL_RUN"] = "1"
-        env["XQC_RUN_DIR"] = run_dir
-        env["XQC_MPSHELL_TMP_DIR"] = os.path.join(run_dir, "mpshell_tmp")
-        env["XQC_MPSHELL_LOG_DIR"] = os.path.join(run_dir, "link_log")
-        env["XQC_MPSHELL_STATUS_FILE"] = os.path.join(
-            run_dir, "mpshell_status")
-        env["XQC_MPSHELL_READY_FILE"] = os.path.join(
-            run_dir, "mpshell_ready")
-        env["XQC_HOST_NETNS"] = os.readlink("/proc/self/ns/net")
-        env["XQC_MPSHELL_NAMESPACE_DIR"] = os.path.join(
-            os.path.dirname(run_dir), "active_netns")
-        env.setdefault(
-            "XQC_MPSHELL_LOCK",
-            os.path.join(os.path.dirname(run_dir), "mpshell_start.lock"),
-        )
-    proc = start_client_process(cmd, slave, env, cwd=SCRIPT_DIR)
+    env["XQC_MPSHELL_TMP_DIR"] = os.path.join(run_dir, "mpshell_tmp")
+    env["XQC_MPSHELL_LOG_DIR"] = os.path.join(run_dir, "link_log")
+    env["XQC_MPSHELL_STATUS_FILE"] = os.path.join(
+        run_dir, "mpshell_status")
+    env["XQC_MPSHELL_READY_FILE"] = os.path.join(
+        run_dir, "mpshell_ready")
+    env["XQC_HOST_NETNS"] = os.readlink("/proc/self/ns/net")
+    env["XQC_MPSHELL_NAMESPACE_DIR"] = os.path.join(
+        os.path.dirname(run_dir), "active_netns")
+    env.setdefault(
+        "XQC_MPSHELL_LOCK",
+        os.path.join(os.path.dirname(run_dir), "mpshell_start.lock"),
+    )
+    proc = start_client_process(cmd, slave, env, cwd=run_dir)
     if process_registry is not None:
         process_registry.register(proc)
     os.close(slave)

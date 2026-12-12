@@ -4,7 +4,7 @@
 """Plot QoE or score across video chunk durations.
 
 The visual style and command-line behavior follow ``cca_performance.py``.
-Current ``qoe_test.py`` results are read from one split result directory and
+Current ``run_test.py`` results are read from one split result directory and
 grouped by its ``resource`` column. Legacy layouts with child directories such
 as ``1s`` and ``3s`` remain supported.
 """
@@ -52,9 +52,9 @@ except ImportError:
     )
 
 
-EXP_ROOT = Path(__file__).resolve().parents[1]
+EXP_ROOT = Path(__file__).resolve().parents[2] / "result"
 DEFAULT_STATS_DIR = (
-    EXP_ROOT / "result_nsdi27" / "sensitivity_analyze" / "chunk_duration"
+    EXP_ROOT / "sensitivity_analyze" / "chunk_duration"
 )
 
 CHUNK_DURATION_ORDER = (1.0, 2.0, 3.0, 4.0, 5.0)
