@@ -1,5 +1,7 @@
 # Video Resources
 
+[简体中文](zh-CN/video-resources.md)
+
 `script/video_resources/` stores the local media used by XPlayer experiments.
 Large MP4 files are not committed to Git. The repository records
 [`source_catalog.json`](../script/video_resources/source_catalog.json),

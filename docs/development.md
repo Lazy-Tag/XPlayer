@@ -1,5 +1,7 @@
 # XPlayer development
 
+[简体中文](zh-CN/development.md)
+
 Read the root [AGENTS.md](../AGENTS.md) and [architecture](architecture.md)
 for project ownership. Player, experiment, root build and documentation
 changes follow XPlayer's own rules.
@@ -91,6 +93,6 @@ Prepare the media separately under `script/video_resources/bbb/default/video_set
 following the [video resource instructions](video-resources.md). The default
 media uses 2-second chunks and the fixed six-level bitrate ladder.
 
-Keep the Python environment active when running the two commands in the root
-README. Run both from `script/`; the experiment writes results to
-`script/stats_<timestamp>/`.
+Keep the Python environment active for the [README experiments](../README.md#experiments).
+Run the experiment and plotting commands from `script/`. The default result
+directory is `script/stats_<timestamp>/`.

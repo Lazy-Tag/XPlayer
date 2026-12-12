@@ -1,5 +1,7 @@
 # Contributing to XPlayer
 
+[简体中文](CONTRIBUTING.zh-CN.md)
+
 Read AGENTS.md and [development guidance](docs/development.md). Keep changes
 focused and use a descriptive working branch. Preserve the existing C style:
 4-space indentation, no tabs or `//` comments, and an 80-column target.

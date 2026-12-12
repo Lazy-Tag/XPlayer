@@ -1,5 +1,7 @@
 # XPlayer Agent Guide
 
+[简体中文](AGENTS.zh-CN.md)
+
 XPlayer owns this repository. Read README.md, CONTRIBUTING.md and
 [development guidance](docs/development.md) before changing its code or build.
 Read [architecture](docs/architecture.md) before moving module boundaries.

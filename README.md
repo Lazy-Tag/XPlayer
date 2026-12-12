@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/assets/amphi-crest.png" width="180" alt="Amphi crest">
+  <a href="docs/assets/Amphi-Crest-Vector.pdf"><img src="docs/assets/amphi-crest.png" width="200" alt="Amphi crest"></a>
 </p>
 
 <h1 align="center">XPlayer</h1>
@@ -11,7 +11,8 @@
   <a href="#quick-start">Quick start</a> ·
   <a href="#experiments">Experiments</a> ·
   <a href="#development">Development</a> ·
-  <a href="docs/README.md">Docs</a>
+  <a href="docs/README.md">Docs</a> ·
+  <a href="README.zh-CN.md">简体中文</a>
 </p>
 
 **XPlayer** is a multi-stream short-video player and Linux research testbed.
@@ -33,14 +34,7 @@ previous chunk to finish.
 
 ## How Amphi works
 
-```mermaid
-flowchart LR
-    A["Playback buffer"] -->|State and swipes| B["Multi-Stream Scheduler"]
-    B -->|Stream shares| C["ACK Scheduler"]
-    C -->|Allocation feedback| D["Server · Multi-Path Scheduler"]
-    D -->|Wi-Fi| A
-    D -->|Cellular| A
-```
+[![Amphi architecture. The client sends stream allocations in ACKs, and the server schedules video data over Wi-Fi and cellular paths.](docs/assets/amphi-architecture.png)](docs/assets/amphi-architecture.pdf)
 
 - **Allocate bandwidth on the client.** The [Multi-Stream Scheduler](src/allocation/)
   uses a semi-Markov decision process to weigh expected playback quality
@@ -50,7 +44,7 @@ flowchart LR
 - **Send feedback.** The ACK Scheduler carries the new shares in QUIC
   acknowledgments. It balances low feedback delay with the need to return
   ACKs on the paths that delivered the data.
-- **Schedule packets on the server.** The Multi-Path Scheduler splits each
+- **Schedule packets on the server.** The Multi-Path Data Scheduler splits each
   stream across paths to meet its allocation while minimizing the expected
   number of packets waiting for earlier packets to arrive.
 

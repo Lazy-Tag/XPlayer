@@ -1,5 +1,7 @@
 # XPlayer architecture
 
+[简体中文](zh-CN/architecture.md)
+
 The root CMake project builds the player and its experiment server. The
 player links the customized XQUIC protocol dependency; XQUIC does not include
 or build player sources itself.

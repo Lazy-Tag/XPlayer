@@ -1,5 +1,7 @@
 # Experiment scripts
 
+[简体中文](zh-CN/experiments.md)
+
 Run commands below from script/ unless a command explicitly starts at the
 repository root. qoe_test.py and test_overall.py are compatible launchers;
 their implementations live in experiments/. They also preserve existing
