@@ -6,10 +6,15 @@
 
 <p align="center">
   <a href="docs/zh-CN/review.md"><img src="https://img.shields.io/badge/NSDI%20%2727-Artifact-0f766e" alt="NSDI ’27 实验复现"></a>
+  <a href="docs/assets/amphi.pdf"><img src="https://img.shields.io/badge/Paper-PDF-B31B1B" alt="论文 PDF"></a>
+  <a href="https://github.com/litonglab/short-video_streaming_trace_set/blob/main/README.zh-CN.md"><img src="https://img.shields.io/badge/Dataset-Traces-2E8B57" alt="短视频轨迹集"></a>
+  <a href="https://github.com/Lazy-Tag/XPlayer_Android/blob/main/README.zh-CN.md"><img src="https://img.shields.io/badge/Android-Demo-3DDC84?logo=android&amp;logoColor=white" alt="Android 体验版"></a>
+  <br>
   <a href="https://github.com/litonglab/XPlayer/actions/workflows/build.yml"><img src="https://github.com/litonglab/XPlayer/actions/workflows/build.yml/badge.svg?branch=main" alt="主分支构建状态"></a>
   <a href="https://github.com/litonglab/XPlayer/actions/workflows/codeql.yml"><img src="https://github.com/litonglab/XPlayer/actions/workflows/codeql.yml/badge.svg?branch=main" alt="主分支 CodeQL 扫描状态"></a>
   <a href="LICENSE"><img src="https://img.shields.io/github/license/litonglab/XPlayer" alt="Apache 2.0 许可证"></a>
   <a href="#安装"><img src="https://img.shields.io/badge/platform-Linux-blue" alt="运行平台 Linux"></a>
+  <a href="docs/zh-CN/docker.md"><img src="https://img.shields.io/badge/Docker-Supported-2496ED?logo=docker&amp;logoColor=white" alt="Docker 使用指南"></a>
 </p>
 
 <p align="center">

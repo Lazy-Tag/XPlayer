@@ -6,10 +6,15 @@
 
 <p align="center">
   <a href="docs/review.md"><img src="https://img.shields.io/badge/NSDI%20%2727-Artifact-0f766e" alt="NSDI ’27 artifact"></a>
+  <a href="docs/assets/amphi.pdf"><img src="https://img.shields.io/badge/Paper-PDF-B31B1B" alt="Paper PDF"></a>
+  <a href="https://github.com/litonglab/short-video_streaming_trace_set"><img src="https://img.shields.io/badge/Dataset-Traces-2E8B57" alt="Short-video streaming traces"></a>
+  <a href="https://github.com/Lazy-Tag/XPlayer_Android"><img src="https://img.shields.io/badge/Android-Demo-3DDC84?logo=android&amp;logoColor=white" alt="Android demo"></a>
+  <br>
   <a href="https://github.com/litonglab/XPlayer/actions/workflows/build.yml"><img src="https://github.com/litonglab/XPlayer/actions/workflows/build.yml/badge.svg?branch=main" alt="Build status on main"></a>
   <a href="https://github.com/litonglab/XPlayer/actions/workflows/codeql.yml"><img src="https://github.com/litonglab/XPlayer/actions/workflows/codeql.yml/badge.svg?branch=main" alt="CodeQL status on main"></a>
   <a href="LICENSE"><img src="https://img.shields.io/github/license/litonglab/XPlayer" alt="Apache 2.0 license"></a>
   <a href="#setup"><img src="https://img.shields.io/badge/platform-Linux-blue" alt="Platform Linux"></a>
+  <a href="docs/docker.md"><img src="https://img.shields.io/badge/Docker-Supported-2496ED?logo=docker&amp;logoColor=white" alt="Docker guide"></a>
 </p>
 
 <p align="center">
