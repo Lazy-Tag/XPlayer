@@ -5,10 +5,10 @@
 <h1 align="center">XPlayer — Turning concurrency into resilience.</h1>
 
 <p align="center">
-  <a href="docs/zh-CN/reproduction.md"><img src="https://img.shields.io/badge/NSDI%20%2727-Artifact-0f766e" alt="NSDI ’27 实验复现"></a>
-  <a href="https://github.com/Lazy-Tag/XPlayer/actions/workflows/build.yml"><img src="https://github.com/Lazy-Tag/XPlayer/actions/workflows/build.yml/badge.svg?branch=main" alt="主分支构建状态"></a>
-  <a href="https://github.com/Lazy-Tag/XPlayer/actions/workflows/codeql.yml"><img src="https://github.com/Lazy-Tag/XPlayer/actions/workflows/codeql.yml/badge.svg?branch=main" alt="主分支 CodeQL 扫描状态"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/github/license/Lazy-Tag/XPlayer" alt="Apache 2.0 许可证"></a>
+  <a href="docs/zh-CN/review.md"><img src="https://img.shields.io/badge/NSDI%20%2727-Artifact-0f766e" alt="NSDI ’27 实验复现"></a>
+  <a href="https://github.com/litonglab/XPlayer/actions/workflows/build.yml"><img src="https://github.com/litonglab/XPlayer/actions/workflows/build.yml/badge.svg?branch=main" alt="主分支构建状态"></a>
+  <a href="https://github.com/litonglab/XPlayer/actions/workflows/codeql.yml"><img src="https://github.com/litonglab/XPlayer/actions/workflows/codeql.yml/badge.svg?branch=main" alt="主分支 CodeQL 扫描状态"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/litonglab/XPlayer" alt="Apache 2.0 许可证"></a>
   <a href="#安装"><img src="https://img.shields.io/badge/platform-Linux-blue" alt="运行平台 Linux"></a>
 </p>
 
@@ -21,7 +21,9 @@
   <a href="README.md">English</a>
 </p>
 
-**XPlayer** 是我们用于实现和评估 **Amphi** 的多流视频播放器。Amphi 是一套具有韧性的短视频传输系统，旨在应对用户滑动切换视频和网络波动带来的不确定性。
+**XPlayer** 是我们用于实现和评估 **Amphi** 的多流视频播放器。Amphi 面向短视频场景，旨在应对用户滑动切换和网络波动带来的不确定性。
+
+这里是 [NSDI ’27 论文实验的主仓库](docs/zh-CN/review.md)。我们还开发了 [XPlayer Android 版](https://github.com/Lazy-Tag/XPlayer_Android/blob/main/README.zh-CN.md)，用于在真实 Wi-Fi 和蜂窝网络下研究播放体验。
 
 ## Amphi 工作原理
 
@@ -39,7 +41,7 @@ Amphi 将应用层的多流调度与传输层的多路径调度结合起来。�
 
 ```bash
 # 克隆 XPlayer
-git clone https://github.com/Lazy-Tag/XPlayer.git
+git clone https://github.com/litonglab/XPlayer.git
 cd XPlayer
 
 # 安装依赖、编译 XPlayer 并下载默认视频
@@ -77,6 +79,8 @@ cd XPlayer
 ```
 
 图表保存在 `result/fig_evaluation/`。单独绘制某张图时，请按图号查阅[逐图复现指南](docs/zh-CN/figures.md)。
+
+[评审指南](docs/zh-CN/review.md) · [在 Android 上体验 Amphi（可选）](docs/zh-CN/review.md#6-在-android-上体验-amphi可选)
 
 ## 开发
 

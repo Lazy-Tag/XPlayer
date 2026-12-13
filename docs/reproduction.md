@@ -73,3 +73,7 @@ After the congestion control experiment, run this command to draw Figure 18.
 
 For other plots, use the task names in the [figure guide](figures.md).
 Figures 6 and 22 use the archived replay and field measurements in `archive/`.
+
+## Android testbed (optional)
+
+[Try Amphi on a phone](review.md#6-try-the-android-app-optional) to see how playback responds to your swipes. To plot Figure 22, use the [archived measurements](../archive/real_world/result.csv) and [figure commands](figures.md#figure-22a--bandwidth-distribution).

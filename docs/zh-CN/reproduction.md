@@ -70,3 +70,7 @@ s="$run/sensitivity_analyze"
 ```
 
 其他图的任务名见[逐图复现指南](figures.md)。图 6 和图 22 分别使用 `archive/` 中的回放数据和真实网络测量数据。
+
+## Android 测试平台（可选）
+
+[在手机上体验 Amphi](review.md#6-在-android-上体验-amphi可选)，观察滑动切换时的播放行为。绘制图 22 使用[归档测量数据](../../archive/real_world/result.csv)和[绘图命令](figures.md#图-22a--带宽分布)。

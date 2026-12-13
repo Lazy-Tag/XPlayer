@@ -5,10 +5,10 @@
 <h1 align="center">XPlayer — Turning concurrency into resilience.</h1>
 
 <p align="center">
-  <a href="docs/reproduction.md"><img src="https://img.shields.io/badge/NSDI%20%2727-Artifact-0f766e" alt="NSDI ’27 artifact"></a>
-  <a href="https://github.com/Lazy-Tag/XPlayer/actions/workflows/build.yml"><img src="https://github.com/Lazy-Tag/XPlayer/actions/workflows/build.yml/badge.svg?branch=main" alt="Build status on main"></a>
-  <a href="https://github.com/Lazy-Tag/XPlayer/actions/workflows/codeql.yml"><img src="https://github.com/Lazy-Tag/XPlayer/actions/workflows/codeql.yml/badge.svg?branch=main" alt="CodeQL status on main"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/github/license/Lazy-Tag/XPlayer" alt="Apache 2.0 license"></a>
+  <a href="docs/review.md"><img src="https://img.shields.io/badge/NSDI%20%2727-Artifact-0f766e" alt="NSDI ’27 artifact"></a>
+  <a href="https://github.com/litonglab/XPlayer/actions/workflows/build.yml"><img src="https://github.com/litonglab/XPlayer/actions/workflows/build.yml/badge.svg?branch=main" alt="Build status on main"></a>
+  <a href="https://github.com/litonglab/XPlayer/actions/workflows/codeql.yml"><img src="https://github.com/litonglab/XPlayer/actions/workflows/codeql.yml/badge.svg?branch=main" alt="CodeQL status on main"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/litonglab/XPlayer" alt="Apache 2.0 license"></a>
   <a href="#setup"><img src="https://img.shields.io/badge/platform-Linux-blue" alt="Platform Linux"></a>
 </p>
 
@@ -21,8 +21,9 @@
   <a href="README.zh-CN.md">简体中文</a>
 </p>
 
-**XPlayer** is the multi-stream video player we used to implement and evaluate
-**Amphi**, a resilient short-video streaming system against user-swipe and network-induced Uncertainty
+**XPlayer** is the multi-stream video player we built to implement and evaluate **Amphi**, a short-video streaming system designed to handle swipes and network uncertainty.
+
+This is the main repository for the [NSDI ’27 artifact](docs/review.md). We also built [XPlayer for Android](https://github.com/Lazy-Tag/XPlayer_Android) to study playback on live Wi-Fi and cellular networks.
 
 ## How Amphi works
 
@@ -46,7 +47,7 @@ For the full design, see [Amphi: Resilient Short-Video Streaming Against Swipes 
 
 ```bash
 # Clone XPlayer
-git clone https://github.com/Lazy-Tag/XPlayer.git
+git clone https://github.com/litonglab/XPlayer.git
 cd XPlayer
 
 # Install dependencies, build XPlayer, and download the default video
@@ -88,6 +89,8 @@ Generate the paper figures from the [archived results](archive/).
 
 The plots are saved in `result/fig_evaluation/`. To draw a specific figure,
 look up its number in the [figure guide](docs/figures.md).
+
+[Artifact evaluation](docs/review.md) · [Try Amphi on Android (optional)](docs/review.md#6-try-the-android-app-optional)
 
 ## Development
 
