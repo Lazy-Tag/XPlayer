@@ -14,7 +14,7 @@
 | 只用归档数据绘图，跳过视频下载 | `./install.sh --skip-media` |
 | 使用系统中已安装的依赖 | `./install.sh --skip-apt` |
 
-运行[播放实验](experiments.md)时，请以普通用户身份运行，并确保 `sudo -n` 可以免密执行。网络仿真器需要 Linux 网络命名空间和 `/dev/net/tun`。
+运行[播放实验](experiments.md)时，请以普通用户身份运行，并确保 `sudo -n` 可以免密执行。网络仿真器需要 Linux 网络命名空间和 `/dev/net/tun`。安装脚本会安装 `tini`，用于回收实验 PID 命名空间中退出的子进程。
 
 ## 验证
 

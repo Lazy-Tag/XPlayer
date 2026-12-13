@@ -36,7 +36,7 @@ if (( apt )); then
     command -v apt-get >/dev/null || fail "Install system dependencies first and use --skip-apt."
     packages=(build-essential ca-certificates cmake git libevent-dev
               libxml2-dev libcunit1-dev libssl-dev openssl python3 python3-venv
-              protobuf-compiler libprotobuf-dev iproute2 iptables util-linux procps time sudo)
+              protobuf-compiler libprotobuf-dev iproute2 iptables util-linux procps time sudo tini)
     # Some Debian/Ubuntu images provide pkg-config via pkgconf.
     if ! command -v pkg-config >/dev/null && ! command -v pkgconf >/dev/null; then
         packages+=(pkg-config)
@@ -56,7 +56,7 @@ if (( apt )); then
             --no-install-recommends --no-remove "${missing[@]}"
     fi
 fi
-for cmd in git cmake c++ protoc ip iptables flock openssl; do
+for cmd in git cmake c++ protoc ip iptables flock openssl tini; do
     command -v "$cmd" >/dev/null || fail "Missing program: $cmd"
 done
 if (( media )); then

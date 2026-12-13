@@ -20,7 +20,8 @@ install -o root -g "$(id -gn "$1")" -m 4750 ./build/mpshell/mpshell /tmp/ae-bin/
 account=$1
 shift
 # unshare --fork can leave SIGINT and SIGTERM ignored across exec.
-exec sudo -n -H -u "$account" env --default-signal=INT,TERM \
+# Let tini reap orphaned emulator workers as PID 1 inside the namespace.
+exec env --default-signal=INT,TERM tini -- sudo -n -H -u "$account" env \
     PATH="/tmp/ae-bin:$PWD/.venv/bin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin" \
     PYTHONPATH="$PWD/script" PYTHONDONTWRITEBYTECODE=1 MPLBACKEND=Agg OMP_NUM_THREADS=1 \
     "$PWD/.venv/bin/python" -B -c 'from run_test import run_experiment; run_experiment()' "$@"

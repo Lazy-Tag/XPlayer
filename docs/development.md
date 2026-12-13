@@ -19,7 +19,8 @@ tests and downloads [Big Buck Bunny](video-resources.md).
 
 For [playback experiments](experiments.md), use a regular account with
 non-interactive sudo access (`sudo -n`). The network emulator requires
-Linux network namespaces and `/dev/net/tun`.
+Linux network namespaces and `/dev/net/tun`. The installer includes `tini`
+to reap child processes in each experiment’s PID namespace.
 
 ## Validation
 

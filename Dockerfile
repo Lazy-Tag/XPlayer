@@ -26,7 +26,7 @@ ARG XPLAYER_BUILD_JOBS=1
 RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
         build-essential cmake git libevent-dev libxml2-dev libcunit1-dev libssl-dev \
         openssl protobuf-compiler libprotobuf-dev iproute2 iptables util-linux procps \
-        time sudo pkg-config ffmpeg curl && \
+        time sudo tini pkg-config ffmpeg curl && \
     rm -rf /var/lib/apt/lists/*
 COPY requirements.txt ./
 RUN .venv/bin/pip install --timeout 90 --retries 4 -r requirements.txt && .venv/bin/pip check
