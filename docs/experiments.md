@@ -33,7 +33,7 @@ Completed cases remain in the result tables.
 
 ## Figures and batch runs
 
-The 22 rendering tasks use the archive under `result_nsdi27_0901/` with
+The 22 rendering tasks use the archive under `data/nsdi27/` with
 70 CSV tables and 89 logs under `sensitivity_analyze/owd_measurement/run_logs/`.
 The logs use relative paths and retain original packet timestamps. Resource
 plots read `resource_usage/others.csv`. The interaction plot uses the runs
@@ -41,7 +41,7 @@ marked `user_ops=1`.
 
 ```bash
 .venv/bin/python -B script/plot/render_all_figures.py --list
-.venv/bin/python -B script/plot/render_all_figures.py --result-root result_nsdi27_0901
+.venv/bin/python -B script/plot/render_all_figures.py --result-root data/nsdi27
 .venv/bin/python -B script/experiments/overall.py --help
 ```
 
@@ -57,5 +57,6 @@ The renderer replaces old figures under `result/fig_evaluation/`. Use
 | `script/tests/` | Network launchers, build validation and architecture checks |
 | `script/plot/` | Figure tasks and shared plotting code |
 | `script/gamora_training/` | [Gamora training](training.md) and policy serving |
+| `data/nsdi27/` | Archived NSDI 2027 experiment tables and OWD logs |
 | `video_resources/` | [Local video inputs](video-resources.md) |
 | `models/gamora/` | Policy checkpoints |

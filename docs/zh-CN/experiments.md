@@ -22,11 +22,11 @@
 
 ## 绘图与批量实验
 
-使用 `result_nsdi27_0901/` 中的 70 张 CSV 和 `sensitivity_analyze/owd_measurement/run_logs/` 中的 89 份原始日志运行 22 项绘图任务。日志中的个人路径前缀已替换为相对路径，逐包时间戳保留原值。CPU 和内存图直接读取 `resource_usage/others.csv`。用户交互图使用标记为 `user_ops=1` 的实验。
+使用 `data/nsdi27/` 中的 70 张 CSV 和 `sensitivity_analyze/owd_measurement/run_logs/` 中的 89 份原始日志运行 22 项绘图任务。日志中的个人路径前缀已替换为相对路径，逐包时间戳保留原值。CPU 和内存图直接读取 `resource_usage/others.csv`。用户交互图使用标记为 `user_ops=1` 的实验。
 
 ```bash
 .venv/bin/python -B script/plot/render_all_figures.py --list
-.venv/bin/python -B script/plot/render_all_figures.py --result-root result_nsdi27_0901
+.venv/bin/python -B script/plot/render_all_figures.py --result-root data/nsdi27
 .venv/bin/python -B script/experiments/overall.py --help
 ```
 
@@ -40,5 +40,6 @@
 | `script/tests/` | 网络仿真启动脚本、构建验证和架构检查 |
 | `script/plot/` | 绘图任务与共享绘图代码 |
 | `script/gamora_training/` | [Gamora 训练](training.md)和在线推理 |
+| `data/nsdi27/` | NSDI 2027 实验归档，包含 CSV 和 OWD 日志 |
 | `video_resources/` | [本地视频资源](video-resources.md) |
 | `models/gamora/` | 策略模型 |

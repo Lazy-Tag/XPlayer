@@ -64,10 +64,10 @@ cd XPlayer
 如果只需要绘图，安装时使用 `./install.sh --skip-media`。在仓库根目录执行以下命令。
 
 ```bash
-.venv/bin/python -B script/plot/render_all_figures.py --result-root result_nsdi27_0901
+.venv/bin/python -B script/plot/render_all_figures.py --result-root data/nsdi27
 ```
 
-[绘图脚本](docs/zh-CN/experiments.md)从 0901 的 CSV 和 89 份 OWD 日志读取数据，在 `result/fig_evaluation/` 下生成 30 对 PNG 和 PDF。
+[绘图脚本](docs/zh-CN/experiments.md)从 `data/nsdi27/` 读取 CSV 和 89 份 OWD 日志，在 `result/fig_evaluation/` 下生成 30 对 PNG 和 PDF。
 
 ### 试跑一组轨迹
 

@@ -88,7 +88,7 @@ tables. In an existing checkout, run the last command from the project root.
 For figure reproduction alone, install with `./install.sh --skip-media`.
 
 ```bash
-.venv/bin/python -B script/plot/render_all_figures.py --result-root result_nsdi27_0901
+.venv/bin/python -B script/plot/render_all_figures.py --result-root data/nsdi27
 ```
 
 The [renderer](docs/experiments.md) reads the archived tables and 89 OWD
