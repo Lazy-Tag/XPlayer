@@ -73,7 +73,7 @@ for system requirements and installation options.
 | [mpshell](https://github.com/Lazy-Tag/mpshell) | Multipath Mahimahi emulator | `third_party/mpshell/` |
 | [Trace set](https://github.com/litonglab/short-video_streaming_trace_set) | Wi-Fi, cellular, and swipe traces | `third_party/short-video_streaming_trace_set/` |
 
-You can also [use Docker](docs/docker.md) to redraw the figures or run experiments.
+You can also download [prebuilt Docker images from Google Drive](https://drive.google.com/drive/folders/1R6p3kll1UwERTkvdD5GvShl3N-a5a7ZL) and follow the [Docker guide](docs/docker.md) to redraw the figures or run experiments.
 
 ## Experiments
 

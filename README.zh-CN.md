@@ -66,7 +66,7 @@ cd XPlayer
 | [mpshell](https://github.com/Lazy-Tag/mpshell) | 多路径 Mahimahi 仿真器 | `third_party/mpshell/` |
 | [轨迹集](https://github.com/litonglab/short-video_streaming_trace_set) | Wi-Fi、蜂窝网络和用户滑动轨迹 | `third_party/short-video_streaming_trace_set/` |
 
-也可以[使用 Docker](docs/zh-CN/docker.md) 复现图表或运行实验。
+也可以从 [Google Drive](https://drive.google.com/drive/folders/1R6p3kll1UwERTkvdD5GvShl3N-a5a7ZL) 下载预构建的 Docker 镜像，按照 [Docker 指南](docs/zh-CN/docker.md)复现图表或运行实验。
 
 ## 实验
 
