@@ -72,4 +72,4 @@ After the congestion control experiment, run this command to draw Figure 18.
 ```
 
 For other plots, use the task names in the [figure guide](figures.md).
-Figures 6 and 22 use the archived replay and field measurements in `data/nsdi27/`.
+Figures 6 and 22 use the archived replay and field measurements in `archive/`.

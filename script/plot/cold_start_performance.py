@@ -603,7 +603,7 @@ def parse_args() -> argparse.Namespace:
         nargs="?",
         type=Path,
         default=DEFAULT_RESULT_ROOT,
-        help="paired cold-start stats directory, or legacy result_nsdi27 root",
+        help="cold-start results directory or experiment root, e.g. archive/",
     )
     parser.add_argument(
         "--overall-dir",

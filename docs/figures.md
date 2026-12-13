@@ -8,7 +8,7 @@ install with `./install.sh --skip-media`.
 ## All figures
 
 ```bash
-./script/plot/render_all_figures.py --result-root data/nsdi27
+./script/plot/render_all_figures.py --result-root archive
 ```
 
 This command replaces the plots in `result/fig_evaluation/`.
@@ -20,7 +20,7 @@ Find the [paper](assets/amphi.pdf) figure below and run its command.
 `--only` updates the selected plots. To draw all of Figure 15 together, use
 `--only ablation,assembling_delay,ack_owd`.
 
-Input paths start at `data/nsdi27/`. Output paths start at `result/fig_evaluation/`.
+Input paths start at `archive/`. Output paths start at `result/fig_evaluation/`.
 
 ### Figure 6 · Preload decisions and actual swipes
 
@@ -28,7 +28,7 @@ Input paths start at `data/nsdi27/`. Output paths start at `result/fig_evaluatio
 - Output `motivation/preload_switch_mismatch`
 
 ```bash
-./script/plot/render_all_figures.py --result-root data/nsdi27 --only preload_switch_mismatch
+./script/plot/render_all_figures.py --result-root archive --only preload_switch_mismatch
 ```
 
 ### Figure 13 · QoE vs. waste rate for all ten methods
@@ -37,7 +37,7 @@ Input paths start at `data/nsdi27/`. Output paths start at `result/fig_evaluatio
 - Output `overall_performance/overall_performance`
 
 ```bash
-./script/plot/render_all_figures.py --result-root data/nsdi27 --only overall_performance
+./script/plot/render_all_figures.py --result-root archive --only overall_performance
 ```
 
 ### Figure 14 · Metric breakdown for Amphi and the three XLINK baselines
@@ -46,7 +46,7 @@ Input paths start at `data/nsdi27/`. Output paths start at `result/fig_evaluatio
 - Output `overall_performance/performance_breakdown`
 
 ```bash
-./script/plot/render_all_figures.py --result-root data/nsdi27 --only overall_breakdown
+./script/plot/render_all_figures.py --result-root archive --only overall_breakdown
 ```
 
 ### Figure 15a · Ablation study
@@ -55,7 +55,7 @@ Input paths start at `data/nsdi27/`. Output paths start at `result/fig_evaluatio
 - Output `ablation_study/ablation`
 
 ```bash
-./script/plot/render_all_figures.py --result-root data/nsdi27 --only ablation
+./script/plot/render_all_figures.py --result-root archive --only ablation
 ```
 
 ### Figure 15b · Assembling delay for MS and MS+DS
@@ -64,7 +64,7 @@ Input paths start at `data/nsdi27/`. Output paths start at `result/fig_evaluatio
 - Output `ablation_study/delay`
 
 ```bash
-./script/plot/render_all_figures.py --result-root data/nsdi27 --only assembling_delay
+./script/plot/render_all_figures.py --result-root archive --only assembling_delay
 ```
 
 ### Figure 15c · ACK feedback delay
@@ -73,7 +73,7 @@ Input paths start at `data/nsdi27/`. Output paths start at `result/fig_evaluatio
 - Output `ablation_study/ack_owd`, `ablation_study/ack_owd_cdf`
 
 ```bash
-./script/plot/render_all_figures.py --result-root data/nsdi27 --only ack_owd
+./script/plot/render_all_figures.py --result-root archive --only ack_owd
 ```
 
 ### Figure 16a · Single-path playback
@@ -82,7 +82,7 @@ Input paths start at `data/nsdi27/`. Output paths start at `result/fig_evaluatio
 - Output `sensitiviti_analyze/single_path_performance`
 
 ```bash
-./script/plot/render_all_figures.py --result-root data/nsdi27 --only single_path_performance
+./script/plot/render_all_figures.py --result-root archive --only single_path_performance
 ```
 
 ### Figure 16b · Global vs. per-video priors
@@ -91,7 +91,7 @@ Input paths start at `data/nsdi27/`. Output paths start at `result/fig_evaluatio
 - Output `sensitiviti_analyze/cold_start_performance`
 
 ```bash
-./script/plot/render_all_figures.py --result-root data/nsdi27 --only cold_start_performance
+./script/plot/render_all_figures.py --result-root archive --only cold_start_performance
 ```
 
 ### Figure 17a–b · Chunk duration, QoE and waste rate
@@ -100,7 +100,7 @@ Input paths start at `data/nsdi27/`. Output paths start at `result/fig_evaluatio
 - Output `sensitiviti_analyze/chunk_duration_performance_qoe`, `sensitiviti_analyze/chunk_duration_performance_waste`
 
 ```bash
-./script/plot/render_all_figures.py --result-root data/nsdi27 --only chunk_duration_performance
+./script/plot/render_all_figures.py --result-root archive --only chunk_duration_performance
 ```
 
 ### Figure 18a–b · Congestion control, QoE and waste rate
@@ -109,7 +109,7 @@ Input paths start at `data/nsdi27/`. Output paths start at `result/fig_evaluatio
 - Output `sensitiviti_analyze/cca_performance_qoe`, `sensitiviti_analyze/cca_performance_waste`
 
 ```bash
-./script/plot/render_all_figures.py --result-root data/nsdi27 --only cca_performance
+./script/plot/render_all_figures.py --result-root archive --only cca_performance
 ```
 
 ### Figure 19a–b · Packet loss, QoE and waste rate
@@ -118,7 +118,7 @@ Input paths start at `data/nsdi27/`. Output paths start at `result/fig_evaluatio
 - Output `sensitiviti_analyze/loss_rate_performance_qoe`, `sensitiviti_analyze/loss_rate_performance_waste`
 
 ```bash
-./script/plot/render_all_figures.py --result-root data/nsdi27 --only loss_rate_performance
+./script/plot/render_all_figures.py --result-root archive --only loss_rate_performance
 ```
 
 ### Figure 20 · Data OWD, ACK OWD and RTT estimation errors
@@ -127,7 +127,7 @@ Input paths start at `data/nsdi27/`. Output paths start at `result/fig_evaluatio
 - Output `sensitiviti_analyze/owd_measurement_cdf`
 
 ```bash
-./script/plot/render_all_figures.py --result-root data/nsdi27 --only owd_measurement
+./script/plot/render_all_figures.py --result-root archive --only owd_measurement
 ```
 
 ### Figure 21a–b · CPU usage and peak memory
@@ -136,7 +136,7 @@ Input paths start at `data/nsdi27/`. Output paths start at `result/fig_evaluatio
 - Output `sensitiviti_analyze/cpu_usage`, `sensitiviti_analyze/memory_usage`
 
 ```bash
-./script/plot/render_all_figures.py --result-root data/nsdi27 --only resource_usage
+./script/plot/render_all_figures.py --result-root archive --only resource_usage
 ```
 
 ### Figure 22a · Bandwidth distribution
@@ -145,7 +145,7 @@ Input paths start at `data/nsdi27/`. Output paths start at `result/fig_evaluatio
 - Output `real_world/bandwidth_distribution`
 
 ```bash
-./script/plot/render_all_figures.py --result-root data/nsdi27 --only real_world_bandwidth_distribution
+./script/plot/render_all_figures.py --result-root archive --only real_world_bandwidth_distribution
 ```
 
 ### Figure 22b–c · Performance breakdown and QoE CDF
@@ -154,7 +154,7 @@ Input paths start at `data/nsdi27/`. Output paths start at `result/fig_evaluatio
 - Output `real_world/performance_breakdown`, `real_world/qoe_cdf`
 
 ```bash
-./script/plot/render_all_figures.py --result-root data/nsdi27 --only real_world_breakdown
+./script/plot/render_all_figures.py --result-root archive --only real_world_breakdown
 ```
 
 ### Figure 22d–e · Bitrate vs. rebuffering on normal and weak networks
@@ -163,7 +163,7 @@ Input paths start at `data/nsdi27/`. Output paths start at `result/fig_evaluatio
 - Output `real_world/bitrate_rebuffer_normal`, `real_world/bitrate_rebuffer_weak`
 
 ```bash
-./script/plot/render_all_figures.py --result-root data/nsdi27 --only real_world_scatter
+./script/plot/render_all_figures.py --result-root archive --only real_world_scatter
 ```
 
 ### Figure 29a · Concurrent streams K
@@ -172,7 +172,7 @@ Input paths start at `data/nsdi27/`. Output paths start at `result/fig_evaluatio
 - Output `supplementary_experiments/result_smdp_k`
 
 ```bash
-./script/plot/render_all_figures.py --result-root data/nsdi27 --only smdp_k
+./script/plot/render_all_figures.py --result-root archive --only smdp_k
 ```
 
 ### Figure 29b · Planning horizon h
@@ -181,7 +181,7 @@ Input paths start at `data/nsdi27/`. Output paths start at `result/fig_evaluatio
 - Output `supplementary_experiments/result_horizon`
 
 ```bash
-./script/plot/render_all_figures.py --result-root data/nsdi27 --only horizon
+./script/plot/render_all_figures.py --result-root archive --only horizon
 ```
 
 ### Figure 29c · ACK scheduler weight λ
@@ -190,7 +190,7 @@ Input paths start at `data/nsdi27/`. Output paths start at `result/fig_evaluatio
 - Output `supplementary_experiments/result_lambda`
 
 ```bash
-./script/plot/render_all_figures.py --result-root data/nsdi27 --only lambda
+./script/plot/render_all_figures.py --result-root archive --only lambda
 ```
 
 ### Figure 29d · Update interval, CPU usage and QoE
@@ -199,7 +199,7 @@ Input paths start at `data/nsdi27/`. Output paths start at `result/fig_evaluatio
 - Output `supplementary_experiments/result_interval`
 
 ```bash
-./script/plot/render_all_figures.py --result-root data/nsdi27 --only interval
+./script/plot/render_all_figures.py --result-root archive --only interval
 ```
 
 ### Figure 30a–b · ABR comparison, QoE vs. waste and bitrate vs. rebuffering
@@ -208,7 +208,7 @@ Input paths start at `data/nsdi27/`. Output paths start at `result/fig_evaluatio
 - Output `supplementary_experiments/same_abr_qoe_waste`, `supplementary_experiments/same_abr_bitrate_rebuffer`
 
 ```bash
-./script/plot/render_all_figures.py --result-root data/nsdi27 --only same_abr
+./script/plot/render_all_figures.py --result-root archive --only same_abr
 ```
 
 ### Figure 31 · With and without user interactions
@@ -217,5 +217,5 @@ Input paths start at `data/nsdi27/`. Output paths start at `result/fig_evaluatio
 - Output `supplementary_experiments/user_interaction_performance`
 
 ```bash
-./script/plot/render_all_figures.py --result-root data/nsdi27 --only user_interaction
+./script/plot/render_all_figures.py --result-root archive --only user_interaction
 ```

@@ -476,7 +476,7 @@ def parse_args() -> argparse.Namespace:
         nargs="?",
         type=Path,
         default=DEFAULT_RESULT_ROOT,
-        help="result_nsdi27 directory",
+        help="experiment root, e.g. archive/",
     )
     parser.add_argument(
         "--overall-dir",

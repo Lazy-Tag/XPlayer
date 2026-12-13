@@ -15,7 +15,7 @@ XPlayer 通过 HTTP/3 下载视频分片，同时用播放时钟模拟用户观�
 
 ## 实验流程
 
-[run_test.py](../../script/run_test.py) 启动播放器和服务端，[mpshell](../../third_party/mpshell/) 回放[网络轨迹](../../third_party/short-video_streaming_trace_set/)。[实验脚本](../../script/experiments/)将播放和传输指标写入 `result/`。[绘图脚本](../../script/plot/)可以读取新结果或[论文归档数据](../../data/nsdi27/)。
+[run_test.py](../../script/run_test.py) 启动播放器和服务端，[mpshell](../../third_party/mpshell/) 回放[网络轨迹](../../third_party/short-video_streaming_trace_set/)。[实验脚本](../../script/experiments/)将播放和传输指标写入 `result/`。[绘图脚本](../../script/plot/)可以读取新结果或[论文归档数据](../../archive/)。
 
 ## 编译输出
 

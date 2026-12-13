@@ -22,7 +22,7 @@ queue and redistributes bandwidth across active streams.
 [traces](../third_party/short-video_streaming_trace_set/). The
 [experiment scripts](../script/experiments/) write playback and transport
 metrics to `result/`. The [plotting scripts](../script/plot/) read either
-these results or the [paper archive](../data/nsdi27/).
+these results or the [paper archive](../archive/).
 
 ## Build outputs
 

@@ -15,8 +15,10 @@ Read the [architecture guide](docs/architecture.md) before moving module boundar
 
 ## Changes
 
-- Use a branch scoped to the task. Preserve unrelated edits, local media,
-  models and results. Keep runtime files out of submodules.
+- Make routine changes on `main`. For substantial implementation changes,
+  create a branch in the existing working directory. Do not add worktrees.
+- Preserve unrelated edits, local media, models and results. Keep runtime
+  files out of submodules.
 - Preserve playback and experiment defaults unless the task changes them.
   For baseline analyses use Dashlet, DeLoad and Gamora with XLINK.
   Keep Amphi unchanged unless requested.

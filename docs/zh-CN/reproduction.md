@@ -69,4 +69,4 @@ s="$run/sensitivity_analyze"
 ./script/plot/render_all_figures.py --result-root "$run" --only cca_performance
 ```
 
-其他图的任务名见[逐图复现指南](figures.md)。图 6 和图 22 分别使用 `data/nsdi27/` 中的回放数据和真实网络测量数据。
+其他图的任务名见[逐图复现指南](figures.md)。图 6 和图 22 分别使用 `archive/` 中的回放数据和真实网络测量数据。

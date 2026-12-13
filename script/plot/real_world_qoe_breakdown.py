@@ -92,7 +92,7 @@ COLUMN_MAP = {
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description=(
-            "Plot result_nsdi27 real-world results using the same format as "
+            "Plot real-world results using the same format as "
             "qoe_breakdown.py."
         )
     )

@@ -62,10 +62,10 @@ cd XPlayer
 
 ## 复现
 
-用[归档数据](data/nsdi27/)绘制论文图表。
+用[归档数据](archive/)绘制论文图表。
 
 ```bash
-./script/plot/render_all_figures.py --result-root data/nsdi27
+./script/plot/render_all_figures.py --result-root archive
 ```
 
 图表保存在 `result/fig_evaluation/`。单独绘制某张图时，请按图号查阅[逐图复现指南](docs/zh-CN/figures.md)。

@@ -72,10 +72,10 @@ to `result/stats_<timestamp>/`.
 
 ## Reproduction
 
-Generate the paper figures from the [archived results](data/nsdi27/).
+Generate the paper figures from the [archived results](archive/).
 
 ```bash
-./script/plot/render_all_figures.py --result-root data/nsdi27
+./script/plot/render_all_figures.py --result-root archive
 ```
 
 The plots are saved in `result/fig_evaluation/`. To draw a specific figure,
