@@ -44,8 +44,6 @@ For the full design, see [Amphi: Resilient Short-Video Streaming Against Swipes 
 
 ## Setup
 
-You can also [use Docker](docs/docker.md) to redraw the figures or run experiments.
-
 ```bash
 # Clone XPlayer
 git clone https://github.com/Lazy-Tag/XPlayer.git
@@ -62,7 +60,9 @@ for system requirements and installation options.
 | --- | --- | --- |
 | [XQUIC](https://github.com/Lazy-Tag/xquic) | Transport stack and experiment server | `third_party/xquic/` |
 | [mpshell](https://github.com/Lazy-Tag/mpshell) | Multipath Mahimahi emulator | `third_party/mpshell/` |
-| [Trace set](https://github.com/Lazy-Tag/short-video_streaming_trace_set) | Wi-Fi, cellular, and swipe traces | `third_party/short-video_streaming_trace_set/` |
+| [Trace set](https://github.com/litonglab/short-video_streaming_trace_set) | Wi-Fi, cellular, and swipe traces | `third_party/short-video_streaming_trace_set/` |
+
+You can also [use Docker](docs/docker.md) to redraw the figures or run experiments.
 
 ## Experiments
 

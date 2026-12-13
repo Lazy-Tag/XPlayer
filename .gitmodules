@@ -3,7 +3,7 @@
 	url = https://github.com/Lazy-Tag/xquic.git
 [submodule "third_party/short-video_streaming_trace_set"]
 	path = third_party/short-video_streaming_trace_set
-	url = https://github.com/Lazy-Tag/short-video_streaming_trace_set.git
+	url = https://github.com/litonglab/short-video_streaming_trace_set.git
 [submodule "third_party/mpshell"]
 	path = third_party/mpshell
 	url = https://github.com/Lazy-Tag/mpshell.git

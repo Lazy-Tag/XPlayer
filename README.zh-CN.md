@@ -37,8 +37,6 @@ Amphi 将应用层的多流调度与传输层的多路径调度结合起来。�
 
 ## 安装
 
-也可以[使用 Docker](docs/zh-CN/docker.md) 复现图表或运行实验。
-
 ```bash
 # 克隆 XPlayer
 git clone https://github.com/Lazy-Tag/XPlayer.git
@@ -54,7 +52,9 @@ cd XPlayer
 | --- | --- | --- |
 | [XQUIC](https://github.com/Lazy-Tag/xquic) | 传输协议栈和实验服务端 | `third_party/xquic/` |
 | [mpshell](https://github.com/Lazy-Tag/mpshell) | 多路径 Mahimahi 仿真器 | `third_party/mpshell/` |
-| [轨迹集](https://github.com/Lazy-Tag/short-video_streaming_trace_set) | Wi-Fi、蜂窝网络和用户滑动轨迹 | `third_party/short-video_streaming_trace_set/` |
+| [轨迹集](https://github.com/litonglab/short-video_streaming_trace_set) | Wi-Fi、蜂窝网络和用户滑动轨迹 | `third_party/short-video_streaming_trace_set/` |
+
+也可以[使用 Docker](docs/zh-CN/docker.md) 复现图表或运行实验。
 
 ## 实验
 
