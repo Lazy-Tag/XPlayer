@@ -7,6 +7,14 @@
 <p align="center"><strong>Turning concurrency into resilience.</strong></p>
 
 <p align="center">
+  <a href="docs/reproduction.md"><img src="https://img.shields.io/badge/NSDI%20%2727-Artifact-0f766e" alt="NSDI ’27 artifact"></a>
+  <a href="https://github.com/Lazy-Tag/XPlayer/actions/workflows/build.yml"><img src="https://github.com/Lazy-Tag/XPlayer/actions/workflows/build.yml/badge.svg?branch=main" alt="Build status on main"></a>
+  <a href="https://github.com/Lazy-Tag/XPlayer/actions/workflows/codeql.yml"><img src="https://github.com/Lazy-Tag/XPlayer/actions/workflows/codeql.yml/badge.svg?branch=main" alt="CodeQL status on main"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/Lazy-Tag/XPlayer" alt="Apache 2.0 license"></a>
+  <a href="#setup"><img src="https://img.shields.io/badge/platform-Linux-blue" alt="Platform Linux"></a>
+</p>
+
+<p align="center">
   <a href="#how-amphi-works">How Amphi works</a> ·
   <a href="#setup">Setup</a> ·
   <a href="#experiments">Experiments</a> ·

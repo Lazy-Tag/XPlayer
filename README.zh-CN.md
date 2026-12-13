@@ -7,6 +7,14 @@
 <p align="center"><strong>Turning concurrency into resilience.</strong></p>
 
 <p align="center">
+  <a href="docs/zh-CN/reproduction.md"><img src="https://img.shields.io/badge/NSDI%20%2727-Artifact-0f766e" alt="NSDI ’27 实验复现"></a>
+  <a href="https://github.com/Lazy-Tag/XPlayer/actions/workflows/build.yml"><img src="https://github.com/Lazy-Tag/XPlayer/actions/workflows/build.yml/badge.svg?branch=main" alt="主分支构建状态"></a>
+  <a href="https://github.com/Lazy-Tag/XPlayer/actions/workflows/codeql.yml"><img src="https://github.com/Lazy-Tag/XPlayer/actions/workflows/codeql.yml/badge.svg?branch=main" alt="主分支 CodeQL 扫描状态"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/Lazy-Tag/XPlayer" alt="Apache 2.0 许可证"></a>
+  <a href="#安装"><img src="https://img.shields.io/badge/platform-Linux-blue" alt="运行平台 Linux"></a>
+</p>
+
+<p align="center">
   <a href="#amphi-工作原理">Amphi 工作原理</a> ·
   <a href="#安装">安装</a> ·
   <a href="#实验">实验</a> ·
