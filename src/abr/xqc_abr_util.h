@@ -1,9 +1,11 @@
 #ifndef XQC_ABR_UTIL_H
 #define XQC_ABR_UTIL_H
 
+#include "config.h"
 #include "xqc_request_queue.h"
 #include "xplayer_types.h"
 
+#include <math.h>
 #include <stddef.h>
 
 #define XQC_ABR_START_DIST_DT_S 0.1
@@ -38,6 +40,17 @@ double xqc_abr_frame_visible_duration_s(double done_bits,
 double xqc_abr_chunk_visible_duration_s(double done_bits,
                                         double total_bits,
                                         double chunk_duration_s);
+double xqc_abr_mpc_chunk_play_prob(const xqc_switch_model_t *model,
+                                   double chunk_start_s, double watch_start_s);
+
+static inline double
+xqc_abr_mpc_request_play_prob(const xqc_request_state_t *request)
+{
+    if (!XQC_ABR_USE_PLAY_PROB || !request) return 1.0;
+    double p = request->play_prob;
+    return isfinite(p) && p >= 0.0 ? fmin(p, 1.0) : 1.0;
+}
+
 /* MPC lookahead is bounded by a fixed number of pending chunks. */
 int xqc_abr_mpc_horizon_for_duration(double chunk_duration_s,
                                      int max_horizon);

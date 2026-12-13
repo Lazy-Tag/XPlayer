@@ -139,21 +139,12 @@ oracle_initial_playable_buffer_s(xqc_player_ctx_t *player,
 
     int curr = atomic_load_explicit(&player->curr_index,
                                     memory_order_acquire);
-    double watch_remain = oracle_watch_remaining_s(player, video_index,
-                                                   chunk_dur);
-    if (!(watch_remain > 0.0)) return 0.0;
-
-    double buffered = 0.0;
-    if (video_index == curr) {
-        buffered = video->buffered_time;
-    } else {
-        double leave = oracle_leave_ts_s(video, chunk_dur);
-        buffered = video->video_ts;
-        if (buffered > leave) buffered = leave;
-    }
-
+    double buffered = video_index == curr ? video->buffered_time : video->video_ts;
     if (!isfinite(buffered) || buffered < 0.0) buffered = 0.0;
-    if (buffered > watch_remain) buffered = watch_remain;
+    if (XQC_ABR_USE_PLAY_PROB) {
+        buffered = fmin(buffered, oracle_watch_remaining_s(player, video_index,
+                                                           chunk_dur));
+    }
     return buffered;
 }
 
@@ -202,12 +193,14 @@ oracle_init_state(xqc_player_ctx_t *player,
         if (!video) continue;
 
         double start_delay = oracle_start_delay_s(player, v, chunk_dur);
-        double watch_remain = oracle_watch_remaining_s(player, v, chunk_dur);
         double playable = oracle_initial_playable_buffer_s(player, v,
                                                            chunk_dur);
 
         state->buffer_s[v] = start_delay + playable;
-        state->active_until_s[v] = start_delay + watch_remain;
+        if (XQC_ABR_USE_PLAY_PROB) {
+            state->active_until_s[v] = start_delay
+                                    + oracle_watch_remaining_s(player, v, chunk_dur);
+        }
         state->last_rep_index[v] = video->last_rep_index;
     }
 }
@@ -499,12 +492,9 @@ oracle_eval_qoe(const int *seq,
             ? dur
             : xqc_abr_mpc_qoe_media_duration_s(evaluated_media_s, dur);
         if (!(qoe_media_s > ORACLE_EPS)) break;
-        double visible_dur =
-            oracle_chunk_visible_duration_s(player, st, dur);
-        double scored_visible_dur = visible_dur;
-        if (scored_visible_dur > qoe_media_s) {
-            scored_visible_dur = qoe_media_s;
-        }
+        double scored_visible_dur = XQC_ABR_USE_PLAY_PROB
+            ? fmin(qoe_media_s, oracle_chunk_visible_duration_s(player, st, dur))
+            : qoe_media_s;
         double visible_frac = dur > ORACLE_EPS
                             ? scored_visible_dur / dur : 0.0;
         if (visible_frac < 0.0) visible_frac = 0.0;

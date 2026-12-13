@@ -261,15 +261,29 @@ mpc_build_start_dist(xqc_player_ctx_t *player,
     return xqc_abr_start_dist_finalize(dist);
 }
 
-static double
-mpc_request_play_prob(const xqc_player_ctx_t *player,
-                      const xqc_request_state_t *req,
-                      double chunk_duration_s)
+static void
+mpc_prepare_play_probabilities(const xqc_player_ctx_t *player,
+                              xqc_request_queue_t *q, int n,
+                              double chunk_duration_s)
 {
-    (void)player;
-    (void)req;
-    (void)chunk_duration_s;
-    return 1.0;
+    if (!XQC_ABR_USE_PLAY_PROB || !player) return;
+
+    int curr = atomic_load_explicit(&player->curr_index, memory_order_acquire);
+    for (int i = 0; i < n; ++i) {
+        xqc_request_state_t *req = &q->data[(q->head + (size_t)i) % q->capacity];
+        req->play_prob = 1.0;
+        int v = req->video_index;
+        if (v < 0 || v >= VIDEO_SIZE || req->chunk_index < 0) continue;
+
+        const xqc_video_ctx_t *video = player->videos[v];
+        if (!video) continue;
+        const xqc_switch_model_t *model = video->smdp_switch_model
+            ? video->smdp_switch_model : video->switch_model;
+        double dur = req->duration > EPS ? req->duration : chunk_duration_s;
+        double watch_start_s = v == curr ? fmax(0.0, video->wall_ts) : 0.0;
+        req->play_prob = xqc_abr_mpc_chunk_play_prob(
+            model, (double)req->chunk_index * dur, watch_start_s);
+    }
 }
 
 static void
@@ -524,7 +538,7 @@ eval_mpc_qoe(const int *seq,
             br_mbps, size_mbit,
             bw_mbps, &elapsed_s, &stall_delta, &startup_delta);
 
-        double p = mpc_request_play_prob(player, st, dur);
+        double p = xqc_abr_mpc_request_play_prob(st);
         stall += p * stall_delta;
         startup_stall += p * startup_delta;
         sum_br_mbps += xqc_abr_bitrate_reward_mbps(
@@ -695,6 +709,7 @@ mpc_select_quality(const xqc_player_ctx_t *player,
     int L = mpc_request_sim_len(
         request_queue, chunk_duration_s, pending_horizon);
     if (L <= 0) return 0;
+    mpc_prepare_play_probabilities(player, request_queue, L, chunk_duration_s);
     int decision_count = mpc_request_decision_count(request_queue, L);
 
     const xqc_request_state_t *head = q_peek_nth(request_queue, 0);

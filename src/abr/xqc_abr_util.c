@@ -195,6 +195,20 @@ xqc_abr_chunk_visible_duration_s(double done_bits,
     return visible;
 }
 
+double
+xqc_abr_mpc_chunk_play_prob(const xqc_switch_model_t *model,
+                            double chunk_start_s, double watch_start_s)
+{
+    if (!XQC_ABR_USE_PLAY_PROB || !model
+        || chunk_start_s <= watch_start_s + 1e-12)
+    {
+        return 1.0;
+    }
+
+    double p = xqc_switch_model_cond_survival(model, chunk_start_s, watch_start_s);
+    return isfinite(p) && p > 0.0 ? fmin(p, 1.0) : 0.0;
+}
+
 int
 xqc_abr_mpc_horizon_for_duration(double chunk_duration_s, int max_horizon)
 {
@@ -262,7 +276,7 @@ xqc_abr_mpc_next_buffer_checkpoint_s(
         downloaded_s = chunk_duration_s;
     }
 
-    double interval_s = XQC_MPC_BUFFER_COMMIT_INTERVAL_S;
+    double interval_s = XQC_ABR_BUFFER_COMMIT_INTERVAL_S;
     if (!(interval_s > ABR_UTIL_EPS) || !isfinite(interval_s)) {
         if (commit_buffer_s) *commit_buffer_s = chunk_duration_s - downloaded_s;
         return chunk_duration_s;

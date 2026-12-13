@@ -238,15 +238,16 @@ deload_mpc_eval_qoe(const int *sequence,
             bitrate_mbps, size_mbit, bandwidth_mbps,
             &elapsed_s, &stall_delta, &startup_delta);
 
-        stall_s += stall_delta;
-        startup_s += startup_delta;
+        double p = xqc_abr_mpc_request_play_prob(request);
+        stall_s += p * stall_delta;
+        startup_s += p * startup_delta;
         bitrate_reward += xqc_abr_bitrate_reward_mbps(
-            bitrate_mbps, qoe_media_s);
+            bitrate_mbps, p * qoe_media_s);
 
         int previous_rep = state.last_rep_index;
         if (previous_rep >= 0 && previous_rep < rates_count) {
             double previous_mbps = bitrates_kbps[previous_rep] / 1000.0;
-            switch_penalty += xqc_abr_switch_penalty_mbps(
+            switch_penalty += p * xqc_abr_switch_penalty_mbps(
                 bitrate_mbps - previous_mbps);
         }
         state.last_rep_index = rep_index;

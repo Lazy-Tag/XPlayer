@@ -830,12 +830,7 @@ xqc_amphi_view_chunk_play_probability(
     int video_index,
     int chunk_index)
 {
-#if !XQC_AMPHI_ABR_USE_PLAY_PROB
-    (void)view;
-    (void)video_index;
-    (void)chunk_index;
-    return 1.0;
-#else
+    if (!XQC_ABR_USE_PLAY_PROB) return 1.0;
     if (!view || video_index < 0 || video_index >= VIDEO_SIZE) return 1.0;
     if (chunk_index < 0) return 1.0;
 
@@ -847,22 +842,9 @@ xqc_amphi_view_chunk_play_probability(
     if (!(chunk_dur > 1e-9)) chunk_dur = 1.0;
 
     double chunk_start_s = (double)chunk_index * chunk_dur;
-    if (chunk_start_s < 0.0) chunk_start_s = 0.0;
-
-    double p = 1.0;
-    if (video_index == view->curr_vidx) {
-        double ts = xqc_amphi_nonnegative_s(vv->wall_ts);
-        p = chunk_start_s <= ts + 1e-12
-            ? 1.0
-            : xqc_switch_model_cond_survival(vv->model, chunk_start_s, ts);
-    } else {
-        p = xqc_switch_model_cond_survival(vv->model, chunk_start_s, 0.0);
-    }
-
-    if (!isfinite(p) || p < 0.0) p = 0.0;
-    if (p > 1.0) p = 1.0;
-    return p;
-#endif
+    double watch_start_s = video_index == view->curr_vidx
+        ? xqc_amphi_nonnegative_s(vv->wall_ts) : 0.0;
+    return xqc_abr_mpc_chunk_play_prob(vv->model, chunk_start_s, watch_start_s);
 }
 
 static int
@@ -1127,22 +1109,6 @@ xqc_amphi_q_peek_nth(const xqc_request_queue_t *q, int n)
     if (n < 0 || (size_t)n >= q->size) return NULL;
     size_t idx = (q->head + (size_t)n) % q->capacity;
     return &q->data[idx];
-}
-
-static double
-xqc_amphi_request_play_prob(const xqc_request_state_t *req)
-{
-#if !XQC_AMPHI_ABR_USE_PLAY_PROB
-    (void)req;
-    return 1.0;
-#else
-    if (!req) return 1.0;
-
-    double p = req->play_prob;
-    if (!isfinite(p) || p < 0.0) return 1.0;
-    if (p > 1.0) return 1.0;
-    return p;
-#endif
 }
 
 static int
@@ -1610,7 +1576,7 @@ xqc_amphi_eval_mpc_qoe_once(const int *seq,
             sim_start_time_s, &stall_threshold, &stall_delta,
             &startup_delta);
 
-        double p = xqc_amphi_request_play_prob(req);
+        double p = xqc_abr_mpc_request_play_prob(req);
         stall += p * stall_delta;
         startup_stall += p * startup_delta;
         sum_br_mbps += xqc_abr_bitrate_reward_mbps(
@@ -1711,7 +1677,7 @@ xqc_amphi_eval_mpc_qoe_capacity(const int *seq,
             &cumulative_mbit, &playable, dist, &max_threshold_s,
             &stall_delta, &startup_delta);
 
-        double p = xqc_amphi_request_play_prob(req);
+        double p = xqc_abr_mpc_request_play_prob(req);
         stall += p * stall_delta;
         startup_stall += p * startup_delta;
         sum_br_mbps += xqc_abr_bitrate_reward_mbps(
