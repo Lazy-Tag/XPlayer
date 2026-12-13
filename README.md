@@ -2,9 +2,7 @@
   <a href="docs/assets/Amphi-Crest-Vector.pdf"><img src="docs/assets/amphi-crest.png" width="200" alt="Amphi crest"></a>
 </p>
 
-<h1 align="center">XPlayer</h1>
-
-<p align="center"><strong>Turning concurrency into resilience.</strong></p>
+<h1 align="center">XPlayer — Turning concurrency into resilience.</h1>
 
 <p align="center">
   <a href="docs/reproduction.md"><img src="https://img.shields.io/badge/NSDI%20%2727-Artifact-0f766e" alt="NSDI ’27 artifact"></a>
@@ -23,8 +21,8 @@
   <a href="README.zh-CN.md">简体中文</a>
 </p>
 
-**XPlayer** is a multi-stream short-video player. We used it to
-implement and evaluate **Amphi**, our short-video streaming system.
+**XPlayer** is the multi-stream video player we used to implement and evaluate
+**Amphi**, a resilient short-video streaming system against user-swipe and network-induced Uncertainty
 
 ## How Amphi works
 

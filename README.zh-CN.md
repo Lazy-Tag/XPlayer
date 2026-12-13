@@ -2,9 +2,7 @@
   <a href="docs/assets/Amphi-Crest-Vector.pdf"><img src="docs/assets/amphi-crest.png" width="200" alt="Amphi 徽标"></a>
 </p>
 
-<h1 align="center">XPlayer</h1>
-
-<p align="center"><strong>Turning concurrency into resilience.</strong></p>
+<h1 align="center">XPlayer — Turning concurrency into resilience.</h1>
 
 <p align="center">
   <a href="docs/zh-CN/reproduction.md"><img src="https://img.shields.io/badge/NSDI%20%2727-Artifact-0f766e" alt="NSDI ’27 实验复现"></a>
@@ -23,7 +21,7 @@
   <a href="README.md">English</a>
 </p>
 
-**XPlayer** 是一款支持多流并发下载的短视频播放器。我们用它实现并评估了短视频传输系统 **Amphi**。
+我们用多流视频播放器 **XPlayer** 实现并评估了短视频传输系统 **Amphi**，其目标是让用户在滑动切换视频或遇到网络波动时依然能流畅观看。
 
 ## Amphi 工作原理
 
