@@ -1,62 +1,43 @@
-# Experiment scripts
+# Run experiments
 
-[简体中文](zh-CN/experiments.md)
+[简体中文](zh-CN/experiments.md) · [Project home](../README.md)
 
-Run these commands from the XPlayer root after [setup](development.md#experiment-setup).
-The launcher uses `.venv/bin/python` and `build/mpshell/mpshell`.
+After [setup](development.md#experiment-setup), run `./script/run_test.py`
+from the repository root. The launcher uses all trace groups and runs
+cases sequentially by default. Press Ctrl+C to stop and keep completed cases.
 
-## Run a comparison
+## Choose a comparison
 
-```bash
-./script/run_test.py --only-group 1
-./script/run_test.py -m 5 --only-group 1
-```
-
-The first command runs Amphi on one trace pair. The second adds Dashlet-XLINK,
-DeLoad-XLINK and Gamora-XLINK. Cases run one at a time by default. Add
-`--jobs 2` to run two cases concurrently. Use Ctrl+C to stop the run.
-Completed cases remain in the result tables.
-
-## Results and temporary files
-
-- Each launch creates `result/stats_<timestamp>/`. Set `--out-dir` to select
-  a different directory. Relative output paths start at the caller's directory.
-- The result directory contains `qoe.csv`, `waste_rate.csv`, `transport.csv`,
-  `others.csv` and the completed client logs under `run_logs/`.
-- The client and server use a private `build/qoe-*/` directory for transport
-  logs, TLS session state and emulator files. Parallel cases use separate
-  subdirectories. Normal completion and handled interrupts remove the working
-  directory. Failed cases may retain diagnostic files in the result directory.
-- Add `--archive-transport-logs` to keep `clog.log`, `slog.log` and
-  `skeys.log` for each completed case in `transport_logs/`. Keep these
-  logs private because the key log may contain TLS secrets.
-
-## Figures and batch runs
-
-The 22 rendering tasks use the archive under `data/nsdi27/` with
-70 CSV tables and 89 logs under `sensitivity_analyze/owd_measurement/run_logs/`.
-The logs use relative paths and retain original packet timestamps. Resource
-plots read `resource_usage/others.csv`. The interaction plot uses the runs
-marked `user_ops=1`.
-
-```bash
-.venv/bin/python -B script/plot/render_all_figures.py --list
-.venv/bin/python -B script/plot/render_all_figures.py --result-root data/nsdi27
-.venv/bin/python -B script/experiments/overall.py --help
-```
-
-The renderer replaces old figures under `result/fig_evaluation/`. Use
-`--only` to select tasks. The batch suite writes to
-`result/overall_tests_<dataset-name>/` unless `--out-root` is set.
-
-## Directory layout
-
-| Path | Contents |
+| Command | Comparison |
 | --- | --- |
-| `script/experiments/` | Runtime configuration, trace selection, process management and reporting |
-| `script/tests/` | Network launchers, build validation and architecture checks |
-| `script/plot/` | Figure tasks and shared plotting code |
-| `script/gamora_training/` | [Gamora training](training.md) and policy serving |
-| `data/nsdi27/` | Archived NSDI 2027 experiment tables and OWD logs |
-| `video_resources/` | [Local video inputs](video-resources.md) |
-| `models/gamora/` | Policy checkpoints |
+| `./script/run_test.py -m 0` | Amphi alone |
+| `./script/run_test.py -m 1` | Amphi and all nine baselines |
+| `./script/run_test.py -m 2` | Amphi ablation study (RU, MS, MS+DS, MS+DS+AS) |
+| `./script/run_test.py -m 3` | Single-path playback |
+| `./script/run_test.py -m 4` | Amphi and the three XLINK baselines |
+
+Add `--ccas` to compare BBR, BBRv2, CUBIC, Reno and Copa. This example
+runs the comparison for Amphi and the three XLINK baselines.
+
+```bash
+./script/run_test.py -m 4 --ccas
+```
+
+See [commands by paper figure](reproduction.md) or run `./script/run_test.py --help`
+for all options.
+
+## Read the results
+
+Each run writes four tables and client logs to `result/stats_<timestamp>/`.
+Use `--out-dir` to choose a directory. Compare `test_name` values within
+the same trace group (`group`) and experimental settings.
+
+| File | Metrics | Key columns |
+| --- | --- | --- |
+| `qoe.csv` | Playback quality | `avg_qoe`, `avg_bitrate`, `rebuffering_time`, `ttff` |
+| `waste_rate.csv` | Wasted traffic | `avg_waste_rate`, `consume_data_mb`, `recv_video_data_mb` |
+| `transport.csv` | Delay and loss | `avg_assembling_delay`, `avg_ack_owd`, `lost_count` |
+| `others.csv` | Bandwidth estimates and buffer levels | `avg_bw_sample`, `avg_harmonic_est_bandwidth`, `buffer_levels` |
+
+For packet-level analysis, use the client logs in `run_logs/`.
+The [figure guide](figures.md) lists the inputs for each plot.

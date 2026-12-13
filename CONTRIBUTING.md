@@ -1,19 +1,16 @@
 # Contributing to XPlayer
 
-[简体中文](CONTRIBUTING.zh-CN.md)
+[简体中文](CONTRIBUTING.zh-CN.md) · [Project home](README.md)
 
-Read AGENTS.md and [development guidance](docs/development.md). Keep changes
-focused and use a descriptive working branch. Preserve the existing C style:
-4-space indentation, no tabs or `//` comments, and an 80-column target.
+1. Start a branch for one change. The [architecture guide](docs/architecture.md)
+   maps playback, scheduling and transport code to their source directories.
+2. Add tests for the expected behavior and relevant failure cases. Update
+   the examples when commands, paths or output formats change.
+3. Run `./script/tests/validate.sh test`. Describe the change and report the
+   [checks](docs/development.md#validation) you ran in the pull request.
 
-Build with `./script/tests/validate.sh build` and test with
-`./script/tests/validate.sh test`. Record actual results, including existing
-failures. Update documentation when paths, commands or contracts change.
-Use short commit subjects naming one concrete change, such as
-`Refactor script layout`. Put necessary detail in the body and avoid long
-sentences in the subject. Leave edits uncommitted unless the user explicitly
-requests a commit for the current work. Commit, publish or merge only when
-requested; a previous publication request does not apply to later work.
+Use four spaces for C indentation, block comments and an 80-column target.
+Write a short commit subject that names the change, such as `Fix ACK path selection`.
 
-XQUIC source changes belong in its own repository and follow its own
-CONTRIBUTING.md and AGENTS.md. Normal XPlayer changes do not inherit them.
+For changes to XQUIC itself, follow its [contribution guide](third_party/xquic/CONTRIBUTING.md).
+Coding agents should also read [AGENTS.md](AGENTS.md).

@@ -2,10 +2,10 @@
 
 [English](CONTRIBUTING.md) · [项目首页](README.zh-CN.md)
 
-先阅读[智能体指南](AGENTS.zh-CN.md)和[开发指南](docs/zh-CN/development.md)。使用能说明任务范围的分支名，每次改动聚焦一个目标。C 代码沿用四个空格缩进，不用制表符或 `//` 注释，尽量将每行控制在 80 列以内。
+1. 为本次改动创建分支。在[架构说明](docs/zh-CN/architecture.md)中查找播放、调度和传输模块的源码位置。
+2. 为正常流程和相关的异常情况补充测试。命令、路径或输出格式有变动时，同步更新示例。
+3. 运行 `./script/tests/validate.sh test`。在拉取请求中说明改动和[测试结果](docs/zh-CN/development.md#验证)。
 
-用 `./script/tests/validate.sh build` 构建，用 `./script/tests/validate.sh test` 测试。如实记录结果，包括原有失败项。路径、命令或接口约定变化时同步更新文档。
+C 代码使用四个空格缩进和块注释，每行尽量控制在 80 列以内。提交标题用短语说明具体改动，例如 `Fix ACK path selection`。
 
-提交标题用短语概括一项具体改动，例如 `Refactor script layout`，细节放入正文。用户明确要求提交当前工作时才提交。提交、发布和合并分别以用户的请求为准，之前的发布请求不适用于后续工作。
-
-XQUIC 源码变更在其独立仓库中完成，遵循该仓库的 `CONTRIBUTING.md` 和 `AGENTS.md`。常规 XPlayer 改动遵循本项目规则。
+修改 XQUIC 源码时，请参阅其[贡献指南](third_party/xquic/CONTRIBUTING.md)。编程助手还应阅读 [AGENTS.md](AGENTS.md)。

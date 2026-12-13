@@ -1,10 +1,9 @@
-# Security reporting
+# Report a security issue
 
-[简体中文](SECURITY.zh-CN.md)
+[简体中文](SECURITY.zh-CN.md) · [Project home](README.md)
 
-Report XPlayer vulnerabilities privately to the repository owner. Include
-the affected revision, reproduction steps and impact. Do not post sensitive
-reports, credentials or private experiment data in public issues.
+Contact the XPlayer repository owner privately. Include the affected
+version, steps to reproduce the issue and its impact. Remove credentials,
+TLS keys and private experiment data from any logs you share.
 
-For a vulnerability in the XQUIC dependency, follow its
-[security policy](third_party/xquic/SECURITY.md).
+For issues in XQUIC, follow its [security policy](third_party/xquic/SECURITY.md).
