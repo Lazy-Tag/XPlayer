@@ -4,3 +4,6 @@ script/plan/patches/**/*.patch -whitespace
 # Preserve recorded CSV bytes, including CRLF endings.
 archive/**/*.csv -text whitespace=cr-at-eol
 archive/**/run_logs/*.log -text -whitespace
+
+# These Python entry points use sh to launch the project virtual environment.
+*.py linguist-language=Python
