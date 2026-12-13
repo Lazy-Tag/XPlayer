@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+#!/usr/bin/env -S sh -c 'exec "$(dirname -- "$0")/../../.venv/bin/python" -B "$0" "$@"'
 """Plot RU/Equal/MS/DS/AS Amphi ablations with current run_test.py results.
 
 The script accepts split result directories or merged CSV files. It compares:

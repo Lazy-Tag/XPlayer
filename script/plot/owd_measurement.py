@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+#!/usr/bin/env -S sh -c 'exec "$(dirname -- "$0")/../../.venv/bin/python" -B "$0" "$@"'
 """Validate Data OWD, ACK OWD, and SRTT estimates against host-clock truth.
 
 Data OWD is sampled from the server's data-path estimate and matched to the

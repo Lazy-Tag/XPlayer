@@ -1,3 +1,4 @@
+#!/usr/bin/env -S sh -c 'exec "$(dirname -- "$0")/../../.venv/bin/python" -B "$0" "$@"'
 """Prepare local DASH resources from the public sources in source_catalog.json."""
 
 import argparse

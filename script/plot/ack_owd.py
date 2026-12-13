@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+#!/usr/bin/env -S sh -c 'exec "$(dirname -- "$0")/../../.venv/bin/python" -B "$0" "$@"'
 """Plot ACK one-way delay for MS+DS and MS+DS+AS.
 
 Both the boxplot and CDF pool individual ack_owd samples in milliseconds.

@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+#!/usr/bin/env -S sh -c 'exec "$(dirname -- "$0")/../../.venv/bin/python" -B "$0" "$@"'
 """Plot Amphi QoE or score and SMDP runtime across planning horizons.
 
 This is the split-result adapter for

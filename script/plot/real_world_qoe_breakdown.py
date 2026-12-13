@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+#!/usr/bin/env -S sh -c 'exec "$(dirname -- "$0")/../../.venv/bin/python" -B "$0" "$@"'
 """Plot real-world QoE results with the qoe_breakdown visual format.
 
 The real-world result table uses presentation-oriented column names and stores

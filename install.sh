@@ -99,7 +99,7 @@ cmake --build build/boringssl --target ssl crypto --parallel "$XPLAYER_BUILD_JOB
 
 if (( media )); then
     echo "[5/5] Preparing default video from the original source"
-    "$XPLAYER_PYTHON" -B script/experiments/prepare_media.py
+    ./script/experiments/prepare_media.py
 fi
 exec 9<&-
 if (( smoke )); then

@@ -45,7 +45,7 @@ HORIZON_DEFAULT = 3
 
 SMDP_KS: List[int] = [2, 3, 4, 5]
 SMDP_K_DEFAULT = 3
-SMDP_RUN_INTERVALS_MS: List[int] = [10, 20, 50, 100, 200, 500, 1000]
+SMDP_RUN_INTERVALS_MS: List[int] = [10, 20, 50, 100, 200, 500]
 SMDP_RUN_INTERVAL_DEFAULT_MS = 100
 PLAY_VIDEO_COUNT = 10
 
@@ -65,9 +65,7 @@ MODE_GROUPS = {
     ],
     2: ["RU", "MS", "MS+DS", "MS+DS+AS"],
     3: ["Dashlet", "DeLoad", "Gamora", "Amphi-S"],
-    4: ["MS+DS"],
-    5: ["Dashlet-XLINK", "DeLoad-XLINK", "Gamora-XLINK", "Amphi"],
-    6: ["Dashlet-Chorus", "DeLoad-Chorus", "Gamora-Chorus", "Amphi"],
+    4: ["Dashlet-XLINK", "DeLoad-XLINK", "Gamora-XLINK", "Amphi"],
 }
 
 MODES: List[Tuple[str, Dict[str, str]]] = [

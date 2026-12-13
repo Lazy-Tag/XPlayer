@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+#!/usr/bin/env -S sh -c 'exec "$(dirname -- "$0")/../../.venv/bin/python" -B "$0" "$@"'
 """Plot Amphi QoE or score across SMDP stream-count settings.
 
 The script follows ``param_setting_horizon.py`` for aggregation and visual

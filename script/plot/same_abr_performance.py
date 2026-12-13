@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+#!/usr/bin/env -S sh -c 'exec "$(dirname -- "$0")/../../.venv/bin/python" -B "$0" "$@"'
 # -*- coding: utf-8 -*-
 
 """Plot Same/Default-ABR QoE/waste and bitrate/rebuffering scatter figures."""
@@ -168,6 +168,22 @@ def output_paths(output: Path) -> Tuple[Path, Path]:
         else output
     )
     return base.with_suffix(".png"), base.with_suffix(".pdf")
+
+
+def load_comparison(result_dir: Path) -> pd.DataFrame:
+    """Read either a combined table pair or separate runs for each ABR policy."""
+    if not any((result_dir / mode).is_dir() for mode in ABR_LABELS):
+        return load_metrics(result_dir)
+    if any((result_dir / name).exists() for name in ("qoe.csv", "waste_rate.csv")):
+        raise ValueError(f"found both combined and separate ABR results in {result_dir}")
+
+    frames = []
+    for mode in ABR_LABELS:
+        metrics = load_metrics(result_dir / mode)
+        if "abr_mode" in metrics and not metrics["abr_mode"].eq(mode).all():
+            raise ValueError(f"unexpected ABR labels in {result_dir / mode}")
+        frames.append(metrics.assign(abr_mode=mode))
+    return pd.concat(frames, ignore_index=True)
 
 
 def load_metrics(result_dir: Path) -> pd.DataFrame:
@@ -681,7 +697,7 @@ def main() -> None:
         raise ValueError(f"unsupported preload schemes: {unknown}")
 
     result_dir = resolve_same_abr_dir(args.result_root, args.same_abr_dir)
-    metrics = filter_max_group(load_metrics(result_dir), args.max_group)
+    metrics = filter_max_group(load_comparison(result_dir), args.max_group)
     points = build_points(
         metrics, preloads, args.scheduler, args.ci_level, args.abr_mode
     )

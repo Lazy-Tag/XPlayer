@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+#!/usr/bin/env -S sh -c 'exec "$(dirname -- "$0")/../../.venv/bin/python" -B "$0" "$@"'
 # -*- coding: utf-8 -*-
 """
 Batch QoE runner.
@@ -165,7 +165,7 @@ CCA_NAMES = {
     "P": "Copa",
 }
 CCA_CHOICES = tuple(CCA_NAMES)
-CCA_SWEEP_CHOICES = ("b", "B", "r", "P")
+CCA_SWEEP_CHOICES = CCA_CHOICES
 
 
 class ProgressReporter:
@@ -422,7 +422,7 @@ def parse_args() -> argparse.Namespace:
         ),
     )
     ap.add_argument("--smdp-k", dest="smdp_k_sweep", action="store_true",
-                    help="sweep SMDP active concurrent slots; pass -J with values 3,4,5")
+                    help="sweep SMDP active concurrent slots; pass -J with values 2,3,4,5")
     ap.add_argument(
         "--smdp-run-interval", "--smdp-run-interval-ms",
         dest="smdp_run_intervals_ms", nargs="*", type=int,
@@ -471,7 +471,7 @@ def parse_args() -> argparse.Namespace:
                     help="override only server congestion control")
     ap.add_argument("--ccas", "--all-ccas", dest="cca_sweep",
                     action="store_true",
-                    help=f"run every selected mode with {'/'.join(CCA_SWEEP_CHOICES)} on both client and server")
+                    help=f"run every selected mode with {', '.join(CCA_NAMES.values())} on both client and server")
     ap.add_argument("--jobs", type=int, default=1,
                     help="number of parallel cases; submit parameters/modes then "
                          "network groups within each repeat, finishing the "
@@ -1319,7 +1319,7 @@ def run_experiment(args: argparse.Namespace, work_dir: str) -> None:
     if args.server_cc:
         SERVER_ARGS["-c"] = args.server_cc
     cca_values: Tuple[Optional[str], ...] = (
-        tuple(CCA_SWEEP_CHOICES) if args.cca_sweep else (None,)
+        CCA_SWEEP_CHOICES if args.cca_sweep else (None,)
     )
     args.record_amphi_min_play_prob = any(
         mode_uses_amphi(extra) for _mode_name, extra in modes

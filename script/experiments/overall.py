@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+#!/usr/bin/env -S sh -c 'exec "$(dirname -- "$0")/../../.venv/bin/python" -B "$0" "$@"'
 # -*- coding: utf-8 -*-
 """Run the overall Amphi experiment suite through run_test.py.
 
@@ -36,9 +36,9 @@ GROUP_OVERALL = 1
 GROUP_ABLATION = 2
 GROUP_SINGLE_PATH = 3
 GROUP_XLINK_SENSITIVITY = 4
-GROUP_RESOURCE_SENSITIVITY = 5
-GROUP_USER_OPS = 5
-GROUP_LOSS_SENSITIVITY = 6
+GROUP_RESOURCE_SENSITIVITY = GROUP_XLINK_SENSITIVITY
+GROUP_USER_OPS = GROUP_XLINK_SENSITIVITY
+GROUP_LOSS_SENSITIVITY = GROUP_XLINK_SENSITIVITY
 
 
 SECTIONS = (
@@ -64,7 +64,7 @@ CC_NAMES = {
     "r": "reno",
     "P": "copa",
 }
-CC_SWEEP = ("b", "B", "r", "P")
+CC_SWEEP = tuple(CC_NAMES)
 
 
 def mode_group_arg(group_id: int, purpose: str) -> List[str]:
@@ -228,7 +228,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--all-ccas",
         action="store_true",
-        help="run transport sensitivity with BBR, BBRv2, Reno, and Copa (CUBIC excluded)",
+        help="run transport sensitivity with BBR, BBRv2, CUBIC, Reno, and Copa",
     )
     parser.add_argument(
         "--fast-swipe-sec",
@@ -272,7 +272,7 @@ def qoe_base_cmd(
     dataset: str,
     force_serial: bool = False,
 ) -> List[str]:
-    cmd = [sys.executable, str(RUN_TEST), dataset]
+    cmd = [str(RUN_TEST), dataset]
     if args.resource is not None:
         cmd.append("--resource")
         cmd.extend(args.resource)
@@ -534,7 +534,7 @@ def main() -> None:
                 [
                     "No chunk-size dataset variants were provided.",
                     "Use --chunk-size-dataset LABEL=PATH for each prepared video/trace dataset.",
-                    "Each variant will be run with run_test.py -m 4 (*-X baselines + Amphi).",
+                    f"Modes: {', '.join(MODE_GROUPS[GROUP_XLINK_SENSITIVITY])}.",
                 ],
             )
         for label, dataset in chunk_size_datasets:
@@ -560,7 +560,7 @@ def main() -> None:
                 loss_dir,
                 "Packet-loss sensitivity",
                 [
-                    "Modes: Dashlet-Chorus, Deload-Chorus, Gamora-Chorus, and Amphi.",
+                    f"Modes: {', '.join(MODE_GROUPS[GROUP_LOSS_SENSITIVITY])}.",
                     "Loss rates: "
                     + ", ".join(f"{rate * 100:g}%" for rate in LOSS_RATES)
                     + ".",
@@ -640,8 +640,7 @@ def main() -> None:
                 resource_dir,
                 "Resource usage sensitivity (CPU and memory)",
                 [
-                    "Modes: Dashlet-Chorus, Deload-Chorus, "
-                    "Gamora-Chorus, and Amphi.",
+                    f"Modes: {', '.join(MODE_GROUPS[GROUP_RESOURCE_SENSITIVITY])}.",
                     "total_cpu_usage_pct includes player, server, and the "
                     "Gamora policy process when present.",
                     "CPU usage is aggregate single-core-equivalent usage and "

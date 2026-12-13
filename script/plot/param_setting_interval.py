@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+#!/usr/bin/env -S sh -c 'exec "$(dirname -- "$0")/../../.venv/bin/python" -B "$0" "$@"'
 """Plot the CPU/QoE tradeoff of allocation intervals, without CI error bars.
 
 Read run_test.py split results or merged CSVs. Pool all repeats, first averaging

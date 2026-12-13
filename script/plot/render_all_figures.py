@@ -1,12 +1,12 @@
-#!/usr/bin/env python3
+#!/usr/bin/env -S sh -c 'exec "$(dirname -- "$0")/../../.venv/bin/python" -B "$0" "$@"'
 """Clear old PNG/PDF outputs, then render figures from the experiment results."""
 
 from __future__ import annotations
 
 import argparse
+import csv
 import shlex
 import subprocess
-import sys
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import dataclass
 from pathlib import Path
@@ -271,6 +271,15 @@ def paired_outputs(base: Path) -> Tuple[str, str]:
     return str(base.with_suffix(".png")), str(base.with_suffix(".pdf"))
 
 
+def first_repeat_args(table: Path) -> Tuple[str, ...]:
+    """Single-run tables have no repeat column. Keep the paper selection for archived tables."""
+    if table.is_file():
+        with table.open(encoding="utf-8-sig", newline="") as source:
+            if "repeat" in next(csv.reader(source), ()):
+                return ("--repeat", "1")
+    return ()
+
+
 def build_tasks(result_root: Path, *, show_ms_as: bool = False) -> List[FigureTask]:
     evaluation = EVALUATION_ROOT
     supplementary = SUPPLEMENTARY_ROOT
@@ -278,6 +287,7 @@ def build_tasks(result_root: Path, *, show_ms_as: bool = False) -> List[FigureTa
     sensitivity_figures = evaluation / "sensitiviti_analyze"
 
     ablation = result_root / "ablation_study"
+    transport_args = first_repeat_args(ablation / "transport.csv")
     preload_switch_replay = (
         result_root / "motivation" / "preload_switch_replay.csv"
     )
@@ -332,7 +342,7 @@ def build_tasks(result_root: Path, *, show_ms_as: bool = False) -> List[FigureTa
             "ablation",
             "ablation.py",
             (str(ablation), "--baseline-input", str(overall),
-             "--repeat", "1",
+             *first_repeat_args(ablation / "qoe.csv"),
              "-o", str(ablation_out), *(["--show-ms-as"] if show_ms_as else [])),
             paired_outputs(ablation_out),
         ),
@@ -341,8 +351,7 @@ def build_tasks(result_root: Path, *, show_ms_as: bool = False) -> List[FigureTa
             "ack_owd.py",
             (
                 str(ablation),
-                "--repeat",
-                "1",
+                *transport_args,
                 "-o",
                 str(ack_owd_out),
                 "--cdf-out",
@@ -358,8 +367,7 @@ def build_tasks(result_root: Path, *, show_ms_as: bool = False) -> List[FigureTa
             "assembling_delay.py",
             (
                 str(ablation),
-                "--repeat",
-                "1",
+                *transport_args,
                 "--test-names",
                 "MS,MS+DS",
                 "--cdf-out",
@@ -572,7 +580,7 @@ def build_tasks(result_root: Path, *, show_ms_as: bool = False) -> List[FigureTa
 
 
 def script_command(script: str, arguments: Sequence[str] = ()) -> List[str]:
-    return [sys.executable, str(PLOT_ROOT / script), *arguments]
+    return [str(PLOT_ROOT / script), *arguments]
 
 
 def task_command(task: FigureTask) -> List[str]:

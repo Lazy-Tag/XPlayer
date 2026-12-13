@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+#!/usr/bin/env -S sh -c 'exec "$(dirname -- "$0")/../../.venv/bin/python" -B "$0" "$@"'
 # -*- coding: utf-8 -*-
 
 """Compare per-video and all-video prior QoE/waste performance.
