@@ -37,6 +37,8 @@ Amphi 将应用层的多流调度与传输层的多路径调度结合起来。�
 
 ## 安装
 
+也可以[使用 Docker](docs/zh-CN/docker.md) 复现图表或运行实验。
+
 ```bash
 # 克隆 XPlayer
 git clone https://github.com/Lazy-Tag/XPlayer.git

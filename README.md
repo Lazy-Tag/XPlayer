@@ -44,6 +44,8 @@ For the full design, see [Amphi: Resilient Short-Video Streaming Against Swipes 
 
 ## Setup
 
+You can also [use Docker](docs/docker.md) to redraw the figures or run experiments.
+
 ```bash
 # Clone XPlayer
 git clone https://github.com/Lazy-Tag/XPlayer.git

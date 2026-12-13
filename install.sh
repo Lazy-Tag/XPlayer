@@ -4,15 +4,17 @@ set -euo pipefail
 cd -- "$(dirname -- "${BASH_SOURCE[0]}")"
 ROOT=$PWD
 apt=1
+submodules=1
 media=1
 smoke=0
 for option in "$@"; do
     case "$option" in
+        --skip-submodules) submodules=0 ;;
         --skip-apt) apt=0 ;;
         --skip-media) media=0 ;;
         --smoke-test) smoke=1 ;;
         -h|--help)
-            echo "Usage: ./install.sh [--skip-apt] [--skip-media] [--smoke-test]"
+            echo "Usage: ./install.sh [--skip-apt] [--skip-submodules] [--skip-media] [--smoke-test]"
             echo "Set PYTHON to a Python 3.10-3.12 executable and XPLAYER_BUILD_JOBS to the build parallelism."
             echo "The optional smoke test runs Amphi on one trace pair."
             exit 0 ;;
@@ -65,8 +67,14 @@ fi
 exec 9<script/run_test.py
 flock -n 9 || fail "An experiment or installation is already running."
 echo "[1/5] Initializing pinned dependencies"
-git submodule sync --recursive
-git submodule update --init --recursive
+if (( submodules )); then
+    git submodule sync --recursive
+    git submodule update --init --recursive
+fi
+for input in xquic/CMakeLists.txt xquic/third_party/boringssl/CMakeLists.txt \
+             mpshell/mpshell.cc short-video_streaming_trace_set/trace_set/wifi/00.down; do
+    [[ -f "third_party/$input" ]] || fail "Missing third_party/$input. Run git submodule update --init --recursive before building."
+done
 
 echo "[2/5] Preparing Python packages"
 if [[ ! -x "$XPLAYER_PYTHON" ]]; then

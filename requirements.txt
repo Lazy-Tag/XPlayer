@@ -2,9 +2,4 @@
 --find-links https://download.pytorch.org/whl/cpu/torch/
 torch==2.4.1+cpu ; sys_platform == "linux" and platform_machine == "x86_64"
 torch==2.4.1 ; sys_platform != "linux" or platform_machine != "x86_64"
-numpy==1.26.4
-pandas==2.1.4
-scipy==1.13.1
-matplotlib==3.10.1
-Pillow==11.1.0
-tqdm==4.67.1
+-r requirements-figures.txt
