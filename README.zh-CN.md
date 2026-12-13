@@ -13,6 +13,7 @@
 </p>
 
 <p align="center">
+  <a href="#ae-评审指南">AE 评审指南</a> ·
   <a href="#amphi-工作原理">Amphi 工作原理</a> ·
   <a href="#安装">安装</a> ·
   <a href="#实验">实验</a> ·
@@ -23,7 +24,11 @@
 
 **XPlayer** 是我们用于实现和评估 **Amphi** 的多流视频播放器。Amphi 面向短视频场景，旨在应对用户滑动切换和网络波动带来的不确定性。
 
-这里是 [NSDI ’27 论文实验的主仓库](docs/zh-CN/review.md)。我们还开发了 [XPlayer Android 版](https://github.com/Lazy-Tag/XPlayer_Android/blob/main/README.zh-CN.md)，用于在真实 Wi-Fi 和蜂窝网络下研究播放体验。
+这里是 Amphi 论文（NSDI ’27）的主仓库。我们还开发了 [XPlayer Android 版](https://github.com/Lazy-Tag/XPlayer_Android/blob/main/README.zh-CN.md)，用于在真实 Wi-Fi 和蜂窝网络下研究播放体验。
+
+## AE 评审指南
+
+建议从[评审指南](docs/zh-CN/review.md)开始。指南介绍了如何用归档数据重绘论文图表、验证端到端播放，以及重新运行主要对比实验。消融实验和敏感性分析可按图号选做，指南中列出了各项实验的预计耗时。
 
 ## Amphi 工作原理
 
@@ -80,7 +85,7 @@ cd XPlayer
 
 图表保存在 `result/fig_evaluation/`。单独绘制某张图时，请按图号查阅[逐图复现指南](docs/zh-CN/figures.md)。
 
-[评审指南](docs/zh-CN/review.md) · [在 Android 上体验 Amphi（可选）](docs/zh-CN/review.md#6-在-android-上体验-amphi可选)
+[在 Android 上体验 Amphi（可选）](docs/zh-CN/review.md#6-在-android-上体验-amphi可选)
 
 ## 开发
 

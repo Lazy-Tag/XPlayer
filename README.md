@@ -13,6 +13,7 @@
 </p>
 
 <p align="center">
+  <a href="#guide-for-ae-reviewers">Guide for AE Reviewers</a> ·
   <a href="#how-amphi-works">How Amphi works</a> ·
   <a href="#setup">Setup</a> ·
   <a href="#experiments">Experiments</a> ·
@@ -23,7 +24,11 @@
 
 **XPlayer** is the multi-stream video player we built to implement and evaluate **Amphi**, a short-video streaming system designed to handle swipes and network uncertainty.
 
-This is the main repository for the [NSDI ’27 artifact](docs/review.md). We also built [XPlayer for Android](https://github.com/Lazy-Tag/XPlayer_Android) to study playback on live Wi-Fi and cellular networks.
+This is the main repository for the Amphi artifact (NSDI ’27). We also built [XPlayer for Android](https://github.com/Lazy-Tag/XPlayer_Android) to study playback on live Wi-Fi and cellular networks.
+
+## Guide for AE Reviewers
+
+Start with the [Artifact Evaluation Guide](docs/review.md). It walks you through redrawing the paper figures from the archive, checking end-to-end playback and rerunning the main comparison. For the optional ablation and sensitivity studies, the guide lists estimated runtimes by figure.
 
 ## How Amphi works
 
@@ -90,7 +95,7 @@ Generate the paper figures from the [archived results](archive/).
 The plots are saved in `result/fig_evaluation/`. To draw a specific figure,
 look up its number in the [figure guide](docs/figures.md).
 
-[Artifact evaluation](docs/review.md) · [Try Amphi on Android (optional)](docs/review.md#6-try-the-android-app-optional)
+[Try Amphi on Android (optional)](docs/review.md#6-try-the-android-app-optional)
 
 ## Development
 

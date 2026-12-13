@@ -2,9 +2,7 @@
 
 [English](../review.md) · [XPlayer](../../README.zh-CN.md) · [NSDI ’27 论文](../assets/amphi.pdf)
 
-建议先看**图 13**。用户随时可能划走，播放器能否在改善播放体验的同时，降低流量浪费率？九种基线中，Gamora-XLINK 的播放体验最好，Gamora-Chorus 浪费的流量最少。可以先看 Amphi 和这两种方法的差距。
-
-安装完成后，只需几分钟就能重绘实验图表并跑完一次播放实验。完整对比十种方法约需 **13 小时 20 分钟**。如果还有时间做一项实验，推荐图 15 的消融实验，可以看出三个调度器分别起了什么作用。
+安装完成后，重绘论文图表和验证一次端到端播放只需几分钟。主要实验建议从图 13 和图 14 开始。在一台主机上串行对比 Amphi 和九种基线，约需 **13 小时 20 分钟**。
 
 - **Available**　[播放器源码](../../src/)、[轨迹集](../../third_party/short-video_streaming_trace_set)、[实验数据](../../archive/)和[绘图脚本](../../script/plot/)均已公开。
 - **Functional**　第 1–3 步完成安装、绘图和端到端播放。
@@ -28,9 +26,7 @@ cd XPlayer
 ./script/plot/render_all_figures.py --result-root archive
 ```
 
-在我们的主机上，绘图约需 1 分钟。先打开 `result/fig_evaluation/overall_performance/overall_performance.pdf`。图中每个点代表一种方法，越靠上表示播放体验越好，越靠左表示流量浪费越少。Amphi 位于九种基线的左上方。
-
-同一目录下的 `performance_breakdown.pdf` 对应图 14。与三种使用 XLINK 的基线相比，Amphi 的平均码率更高、卡顿时间更短，代价是码率切换惩罚更大。其他图的输入和输出文件见[逐图复现指南](figures.md)。
+在我们的主机上，绘图约需 1 分钟。[逐图复现指南](figures.md)列出了每张图的输入文件和输出路径。图 13 和图 14 对应的 PDF 分别是 `result/fig_evaluation/overall_performance/` 下的 `overall_performance.pdf` 和 `performance_breakdown.pdf`。
 
 ## 3. 跑一次端到端播放
 
@@ -61,15 +57,9 @@ tail -n +2 "$run/overall_performance/qoe.csv" | cut -d, -f1,2 | sort -u | cut -d
 ./script/plot/overall_performance.py "$run/overall_performance" --out "$run/figure13"
 ```
 
-看 `QoEImp` 和 `WasteRed` 两列。两项都为正，说明 QoE 提高了，浪费率也降低了。论文实验中，相比九种基线，Amphi 的平均 QoE 提高了 **36.5%–195.7%**，平均浪费率相对下降了 **4.5%–8.6%**。
+**如何看图 13？** 我们关心的是，Amphi 能否在改善播放体验的同时降低流量浪费率。论文实验中，Amphi 位于各基线的左上方，表示平均 QoE 更高、流量浪费率更低。终端里的 `QoEImp` 和 `WasteRed` 分别给出相对各基线的 QoE 变化和浪费率降幅。
 
-| 方法 | 平均 QoE | 平均浪费率 |
-| --- | ---: | ---: |
-| Amphi | 33.19 | 43.79% |
-| Gamora-XLINK | 24.31 | 46.24% |
-| Gamora-Chorus | 19.59 | 45.84% |
-
-以 Gamora-XLINK 为例，浪费率从 46.24% 降到 43.79%，下降了 2.45 个百分点，相对降幅为 **5.31%**。可以用同样的方式对照新实验的结果。如果某种基线表现更好，可以用下面的命令绘制图 14，再按 `group` 查看 `qoe.csv` 中同一组轨迹上的码率、卡顿时间和首帧时延。
+图 14 可以帮助理解这种取舍。与三种采用 XLINK 的基线相比，Amphi 的平均码率更高、卡顿时间更短，代价是码率切换惩罚更大。要看不同网络条件下的表现，可以按 `group` 对照 `qoe.csv` 中同一组轨迹的记录。
 
 ```bash
 ./script/plot/render_all_figures.py --result-root "$run" --only overall_breakdown
@@ -77,33 +67,29 @@ tail -n +2 "$run/overall_performance/qoe.csv" | cut -d, -f1,2 | sort -u | cut -d
 
 ## 5. 复现更多结果（可选）
 
-**三个调度器分别带来了哪些改善？** 图 15 的实验约需 **5 小时 20 分钟**。绘制图 15a 时还会用到第 4 步的基线结果。
+**如何区分三个调度器的作用？** 图 15 的实验约需 **5 小时 20 分钟**。绘制图 15a 时还会用到第 4 步的基线结果。
 
 ```bash
 ./script/run_test.py -m 2 --out-dir "$run/ablation_study"
 ./script/plot/render_all_figures.py --result-root "$run" --only ablation,assembling_delay,ack_owd
 ```
 
-| 图号 | 对比 | 归档结果 |
-| --- | --- | --- |
-| 15a | RU → MS | 跨视频流规划带宽后，平均 QoE 从 29.71 提高到 32.20。 |
-| 15b | MS → MS+DS | 加入数据调度器后，平均组装时延从 73.84 ms 降至 58.31 ms。 |
-| 15c | MS+DS → MS+DS+AS | 加入 ACK 调度器后，平均 ACK 单向时延从 30.40 ms 降至 27.36 ms。 |
+图 15a 对比四种配置的播放体验。图 15b 对比 MS 和 MS+DS 的组装时延，用来评估数据调度器。图 15c 对比 MS+DS 和 MS+DS+AS 的 ACK 单向时延，用来评估 ACK 调度器。
 
-**换一种网络或播放条件，结论还成立吗？** 其他实验耗时较长，建议按兴趣选取[对应图号的命令](reproduction.md)。下表按串行运行估算，不含视频准备时间。
+其余实验有些需要一天以上，可根据时间选择[对应图号的命令](reproduction.md)。下表按串行运行估算，不含视频准备时间。
 
-| 图号 | 归档结果 | 预计耗时 |
+| 图号 | 实验内容 | 预计耗时 |
 | --- | --- | ---: |
-| 16a | 只用一条路径时，Amphi-S 和 Gamora 的平均 QoE 分别为 6.53 和 2.76。 | 5 小时 20 分钟 |
-| 16b | 所有视频共用一个观看时长分布时，Amphi 的 QoE 仍然最高。 | 10 小时 40 分钟 |
-| 17 | 在五种[视频分块时长](video-resources.md)下，Amphi 的 QoE 均最高。 | 26 小时 40 分钟 |
-| 18 | 分别使用 BBR、BBRv2、CUBIC、Reno 和 Copa 时，Amphi 的 QoE 均最高。 | 26 小时 40 分钟 |
-| 19 | 丢包率为 5% 时，Amphi 和 Gamora-XLINK 的平均 QoE 分别为 26.96 和 20.39。 | 32 小时 |
-| 20 | 单向时延的相对估计误差大于 RTT 的相对估计误差。 | 1 小时 20 分钟 |
-| 21 | Amphi 客户端的 CPU 占用和峰值内存均低于 Gamora。 | 5 小时 20 分钟 |
-| 29a–d | 分别调整并发流数和前瞻步数时，两项实验的 QoE 都在参数取 3 时达到最高。 | 共 34 小时 40 分钟 |
-| 30 | 统一使用基于吞吐量的码率策略后，Amphi 和 DeLoad-XLINK 的平均 QoE 分别为 27.61 和 22.67。 | 10 小时 40 分钟 |
-| 31 | 加入暂停、跳转和回看等操作后，Amphi 仍有 QoE 优势。 | 5 小时 20 分钟 |
+| 16a | 单路径播放 | 5 小时 20 分钟 |
+| 16b | 全局与单个视频的观看时长分布 | 10 小时 40 分钟 |
+| 17 | [视频分块时长](video-resources.md) | 26 小时 40 分钟 |
+| 18 | 拥塞控制 | 26 小时 40 分钟 |
+| 19 | 丢包率 | 32 小时 |
+| 20 | 单向时延和 RTT 估计 | 1 小时 20 分钟 |
+| 21 | CPU 占用和峰值内存 | 5 小时 20 分钟 |
+| 29a–d | 调度器参数 | 共 34 小时 40 分钟 |
+| 30 | 码率选择策略 | 10 小时 40 分钟 |
+| 31 | 用户交互 | 5 小时 20 分钟 |
 
 ## 6. 在 Android 上体验 Amphi（可选）
 
